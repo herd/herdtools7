@@ -96,7 +96,8 @@
   (re_export base)
   str
   aslref
-  zarith)
+  zarith
+  yojson)
  (modules_without_implementation
   myRel
   sign
