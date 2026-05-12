@@ -125,7 +125,7 @@ let seq_sd sd1 sd2 =
   | Same,Same -> Some Same
   | Diff,_|_,Diff -> Some Diff
 
-let fold_ie wildcard f r = let r = if wildcard then (f UnspecCom r) else r in f Ext (f Int r)
+let fold_ie f r = f Int (f Ext r)
 let fold_sd wildcard f r = let r = if wildcard then (f UnspecLoc r) else r in f Diff (f Same r)
 let fold_extr wildcard f r =
   let r = if wildcard then f Irr r else r in
