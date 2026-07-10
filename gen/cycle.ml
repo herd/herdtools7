@@ -1371,8 +1371,7 @@ let finish n =
     let st = 0,Env.empty in
     match sd with
     | Diff -> set_diff_loc st n
-    | Same -> set_same_loc st n
-    | UnspecLoc -> assert false in
+    | Same -> set_same_loc st n in
 
   (* Check if the cycle is valid, function may fail hence
      terminate the program *)
