@@ -34,7 +34,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
     let do_morello = Variant_gen.has Variant_gen.Morello Cfg.variant
 
     let naturalsize =
-      if do_morello then MachSize.Quad else TypBase.get_size Cfg.typ
+      if do_morello then MachSize.Double else TypBase.get_size Cfg.typ
 
     module A64 =
       AArch64Arch_gen.Make
@@ -178,7 +178,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
     let vloc = let open TypBase in
       let sz = match Cfg.typ with
       | Std (_,MachSize.S128) -> V128
-      | Std (_,MachSize.Quad) -> V64
+      | Std (_,MachSize.Double) -> V64
       | Int |Std (_,MachSize.Word) -> V32
       | Std (_,(MachSize.Short|MachSize.Byte)) -> V32
       | Pteval -> V64 in
@@ -189,14 +189,14 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       let open MachSize in
       function
         | Byte|Short|Word -> V32
-        | Quad -> V64
+        | Double -> V64
         | S128 -> V128
 
     and v2sz =
       let open MachSize in
       function
       | V128 -> S128
-      | V64 -> Quad
+      | V64 -> Double
       | V32 -> Word
 
     let szloc = v2sz vloc
@@ -208,8 +208,8 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       let sz =
         let open MachSize in
         match sz with
-        | S128 -> Quad (* MOV C?,#X is not recognized *)
-        | Byte|Short|Word|Quad -> sz in
+        | S128 -> Double (* MOV C?,#X is not recognized *)
+        | Byte|Short|Word|Double -> sz in
       let v = sz2v sz in I_MOV (v,r,i)
 
     let mov_reg_addr r1 r2 =  I_MOV (V64,r1,RV (V64,r2))
@@ -296,7 +296,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_LDRBH (B,r1,r2,idx)
       | Short -> I_LDRBH (H,r1,r2,idx)
       | Word -> I_LDR (V32,r1,r2,idx)
-      | Quad -> I_LDR (V64,r1,r2,idx)
+      | Double -> I_LDR (V64,r1,r2,idx)
       | S128 -> I_LDR (V128,r1,r2,idx)
 
     let ldg r1 r2 = I_LDG (r1,r2,0)
@@ -328,7 +328,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_LDRBH (B,r1,r2,idx)
       | Short -> I_LDRBH (H,r1,r2,idx)
       | Word -> I_LDR (V32,r1,r2,idx)
-      | Quad -> I_LDR (V64,r1,r2,idx)
+      | Double -> I_LDR (V64,r1,r2,idx)
       | S128 -> I_LDR (V128,r1,r2,idx)
 
     let str_mixed sz o r1 r2 =
@@ -338,7 +338,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_STRBH (B,r1,r2,idx)
       | Short -> I_STRBH (H,r1,r2,idx)
       | Word -> I_STR (V32,r1,r2,idx)
-      | Quad -> I_STR (V64,r1,r2,idx)
+      | Double -> I_STR (V64,r1,r2,idx)
       | S128 -> I_STR (V128,r1,r2,idx)
 
     let do_str v r1 r2 = I_STR (v,r1,r2,MemExt.Imm (0,Idx))
@@ -373,7 +373,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_STXRBH (B,t,r1,r2,r3)
       | Short -> I_STXRBH (H,t,r1,r2,r3)
       | Word -> I_STXR (V32,t,r1,r2,r3)
-      | Quad -> I_STXR (V64,t,r1,r2,r3)
+      | Double -> I_STXR (V64,t,r1,r2,r3)
       | S128 -> I_STXR (V128,t,r1,r2,r3)
 
     let stxr = stxr_sz YY naturalsize
@@ -385,7 +385,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_LDARBH (B,t,r1,r2)
       | Short -> I_LDARBH (H,t,r1,r2)
       | Word -> I_LDAR (V32,t,r1,r2)
-      | Quad -> I_LDAR (V64,t,r1,r2)
+      | Double -> I_LDAR (V64,t,r1,r2)
       | S128 -> I_LDAR (V128,t,r1,r2)
 
     let ldxr = ldxr_sz XX naturalsize
@@ -406,7 +406,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_STRBH (B,r1,r2,idx)
       | Short -> I_STRBH (H,r1,r2,idx)
       | Word -> I_STR (V32,r1,r2,idx)
-      | Quad -> I_STR (V64,r1,r2,idx)
+      | Double -> I_STR (V64,r1,r2,idx)
       | S128 -> I_STR (V128,r1,r2,idx)
 
     let swp_mixed sz a rS rT rN =
@@ -415,7 +415,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_SWPBH (B,a,rS,rT,rN)
       | Short ->  I_SWPBH (H,a,rS,rT,rN)
       | Word ->  I_SWP (V32,a,rS,rT,rN)
-      | Quad ->  I_SWP (V64,a,rS,rT,rN)
+      | Double ->  I_SWP (V64,a,rS,rT,rN)
       | S128 ->  I_SWP (V128,a,rS,rT,rN)
 
     let sctag a rN rM = I_SC (SCTAG,a,rN,rM)
@@ -426,7 +426,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_CASBH (B,a,rS,rT,rN)
       | Short ->  I_CASBH (H,a,rS,rT,rN)
       | Word ->  I_CAS (V32,a,rS,rT,rN)
-      | Quad ->  I_CAS (V64,a,rS,rT,rN)
+      | Double ->  I_CAS (V64,a,rS,rT,rN)
       | S128 ->  I_CAS (V128,a,rS,rT,rN)
 
     let ldop_mixed op sz a rS rT rN =
@@ -435,7 +435,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_LDOPBH (op,B,a,rS,rT,rN)
       | Short ->  I_LDOPBH (op,H,a,rS,rT,rN)
       | Word ->  I_LDOP (op,V32,a,rS,rT,rN)
-      | Quad ->  I_LDOP (op,V64,a,rS,rT,rN)
+      | Double ->  I_LDOP (op,V64,a,rS,rT,rN)
       | S128 ->  I_LDOP (op,V128,a,rS,rT,rN)
 
     let stop_mixed op sz a rS rN =
@@ -444,7 +444,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte -> I_STOPBH (op,B,a,rS,rN)
       | Short ->  I_STOPBH (op,H,a,rS,rN)
       | Word ->  I_STOP (op,V32,a,rS,rN)
-      | Quad ->  I_STOP (op,V64,a,rS,rN)
+      | Double ->  I_STOP (op,V64,a,rS,rN)
       | S128 ->  I_STOP (op,V128,a,rS,rN)
 
     let do_sum_addr v st rA idx =
@@ -462,7 +462,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Byte  -> I_STLRBH (B,r1,r2)
       | Short -> I_STLRBH (H,r1,r2)
       | Word -> I_STLR (V32,r1,r2)
-      | Quad -> I_STLR (V64,r1,r2)
+      | Double -> I_STLR (V64,r1,r2)
       | S128 -> I_STLR (V128,r1,r2)
 
     let stlr_mixed sz o st r1 r2 =
@@ -481,7 +481,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
         | Byte -> I_LDARBH (B,t,r1,rA)
         | Short -> I_LDARBH (H,t,r1,rA)
         | Word -> I_LDAR (V32,t,r1,rA)
-        | Quad -> I_LDAR (V64,t,r1,rA)
+        | Double -> I_LDAR (V64,t,r1,rA)
         | S128 -> I_LDAR (V128,t,r1,rA) in
       cs@[ld],st
 
@@ -494,7 +494,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
         | Byte -> I_LDARBH (B,t,r1,rA)
         | Short -> I_LDARBH (H,t,r1,rA)
         | Word -> I_LDAR (V32,t,r1,rA)
-        | Quad -> I_LDAR (V64,t,r1,rA)
+        | Double -> I_LDAR (V64,t,r1,rA)
         | S128 -> I_LDAR (V128,t,r1,rA) in
       cs1@cs2@[ld],st
 
@@ -1709,7 +1709,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
     | Code.Pte->
         fun st p init loc ->
           let r,init,cs,st =
-            LDR.emit_load_var MachSize.Quad st p init (Misc.add_pte loc) in
+            LDR.emit_load_var MachSize.Double st p init (Misc.add_pte loc) in
         r,init,cs,st
     | Code.Tag -> LDG.emit_load
     | Code.CapaTag -> LDCT.emit_load
@@ -1953,7 +1953,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
             | `Acquire -> LDAR.emit_load_var
             | `AcquirePC -> LDAPR.emit_load_var in
             let r,init,cs,st =
-              emit MachSize.Quad st p init (Misc.add_pte loc) in
+              emit MachSize.Double st p init (Misc.add_pte loc) in
             Some (Some r,init,cs,st)
         | R,PteAccess (ReadHA `Plain) ->
             let r,init,cs,st = LDR.emit_load st p init loc in
@@ -2548,7 +2548,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
               let loc = Misc.add_pte loc in
               let rA,init,st = U.next_init st p init loc in
               let rA,cs1,st = do_sum_addr vdep st rA r2 in
-              let r,init,cs,st = emit MachSize.Quad st p init rA in
+              let r,init,cs,st = emit MachSize.Double st p init rA in
               Some (Some r,init,pseudo cs0@pseudo cs1@cs,st)
           | W,MorelloTagAccess ->
               (* TODO: don't waste r2 *)

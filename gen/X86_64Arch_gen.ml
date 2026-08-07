@@ -81,7 +81,7 @@ module Make
       let fold_acc f k = f Atomic (f NonTemporal k)
 
       let apply_mix f acc m r = match acc,m with
-      | (NonTemporal,(None|Some ((MachSize.Quad|MachSize.Word),_)))
+      | (NonTemporal,(None|Some ((MachSize.Double|MachSize.Word),_)))
       | ((Plain|Atomic),_) ->
           f (acc,m) r
       |  (NonTemporal,Some ((MachSize.Short|MachSize.Byte),_))

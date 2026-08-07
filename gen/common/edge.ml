@@ -642,7 +642,7 @@ let fold_tedges f r =
         | 'b' -> Some MachSize.Byte
         | 'h' -> Some MachSize.Short
         | 'w' -> Some MachSize.Word
-        | 'q' -> Some MachSize.Quad
+        | 'd' -> Some MachSize.Double
         | 's' -> Some MachSize.S128
         | _ -> None in
       match size,int_of_string_opt (String.sub annotation 1 (len - 1)) with
