@@ -59,7 +59,7 @@ module
       let unit64 mop sz =
         let open MachSize in
         match sz with
-        | S128 -> Warn.fatal "S128 size for RISCV"
+        | Quad -> Warn.fatal "Quad size for RISCV"
         | Double -> M.unitT
         | sz -> mop sz
 

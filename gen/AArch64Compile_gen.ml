@@ -177,7 +177,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
 
     let vloc = let open TypBase in
       let sz = match Cfg.typ with
-      | Std (_,MachSize.S128) -> V128
+      | Std (_,MachSize.Quad) -> V128
       | Std (_,MachSize.Double) -> V64
       | Int |Std (_,MachSize.Word) -> V32
       | Std (_,(MachSize.Short|MachSize.Byte)) -> V32
@@ -190,12 +190,12 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       function
         | Byte|Short|Word -> V32
         | Double -> V64
-        | S128 -> V128
+        | Quad -> V128
 
     and v2sz =
       let open MachSize in
       function
-      | V128 -> S128
+      | V128 -> Quad
       | V64 -> Double
       | V32 -> Word
 
@@ -208,7 +208,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       let sz =
         let open MachSize in
         match sz with
-        | S128 -> Double (* MOV C?,#X is not recognized *)
+        | Quad -> Double (* MOV C?,#X is not recognized *)
         | Byte|Short|Word|Double -> sz in
       let v = sz2v sz in I_MOV (v,r,i)
 
@@ -297,7 +297,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_LDRBH (H,r1,r2,idx)
       | Word -> I_LDR (V32,r1,r2,idx)
       | Double -> I_LDR (V64,r1,r2,idx)
-      | S128 -> I_LDR (V128,r1,r2,idx)
+      | Quad -> I_LDR (V128,r1,r2,idx)
 
     let ldg r1 r2 = I_LDG (r1,r2,0)
     let ldct r1 r2 = I_LDCT(r1,r2)
@@ -329,7 +329,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_LDRBH (H,r1,r2,idx)
       | Word -> I_LDR (V32,r1,r2,idx)
       | Double -> I_LDR (V64,r1,r2,idx)
-      | S128 -> I_LDR (V128,r1,r2,idx)
+      | Quad -> I_LDR (V128,r1,r2,idx)
 
     let str_mixed sz o r1 r2 =
       let idx = MemExt.Imm (o,Idx) in
@@ -339,7 +339,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_STRBH (H,r1,r2,idx)
       | Word -> I_STR (V32,r1,r2,idx)
       | Double -> I_STR (V64,r1,r2,idx)
-      | S128 -> I_STR (V128,r1,r2,idx)
+      | Quad -> I_STR (V128,r1,r2,idx)
 
     let do_str v r1 r2 = I_STR (v,r1,r2,MemExt.Imm (0,Idx))
     let str32 = do_str V32
@@ -374,7 +374,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_STXRBH (H,t,r1,r2,r3)
       | Word -> I_STXR (V32,t,r1,r2,r3)
       | Double -> I_STXR (V64,t,r1,r2,r3)
-      | S128 -> I_STXR (V128,t,r1,r2,r3)
+      | Quad -> I_STXR (V128,t,r1,r2,r3)
 
     let stxr = stxr_sz YY naturalsize
     and stlxr = stxr_sz LY naturalsize
@@ -386,7 +386,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_LDARBH (H,t,r1,r2)
       | Word -> I_LDAR (V32,t,r1,r2)
       | Double -> I_LDAR (V64,t,r1,r2)
-      | S128 -> I_LDAR (V128,t,r1,r2)
+      | Quad -> I_LDAR (V128,t,r1,r2)
 
     let ldxr = ldxr_sz XX naturalsize
     let ldaxr = ldxr_sz AX naturalsize
@@ -407,7 +407,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_STRBH (H,r1,r2,idx)
       | Word -> I_STR (V32,r1,r2,idx)
       | Double -> I_STR (V64,r1,r2,idx)
-      | S128 -> I_STR (V128,r1,r2,idx)
+      | Quad -> I_STR (V128,r1,r2,idx)
 
     let swp_mixed sz a rS rT rN =
       let open MachSize in
@@ -416,7 +416,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short ->  I_SWPBH (H,a,rS,rT,rN)
       | Word ->  I_SWP (V32,a,rS,rT,rN)
       | Double ->  I_SWP (V64,a,rS,rT,rN)
-      | S128 ->  I_SWP (V128,a,rS,rT,rN)
+      | Quad ->  I_SWP (V128,a,rS,rT,rN)
 
     let sctag a rN rM = I_SC (SCTAG,a,rN,rM)
 
@@ -427,7 +427,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short ->  I_CASBH (H,a,rS,rT,rN)
       | Word ->  I_CAS (V32,a,rS,rT,rN)
       | Double ->  I_CAS (V64,a,rS,rT,rN)
-      | S128 ->  I_CAS (V128,a,rS,rT,rN)
+      | Quad ->  I_CAS (V128,a,rS,rT,rN)
 
     let ldop_mixed op sz a rS rT rN =
       let open MachSize in
@@ -436,7 +436,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short ->  I_LDOPBH (op,H,a,rS,rT,rN)
       | Word ->  I_LDOP (op,V32,a,rS,rT,rN)
       | Double ->  I_LDOP (op,V64,a,rS,rT,rN)
-      | S128 ->  I_LDOP (op,V128,a,rS,rT,rN)
+      | Quad ->  I_LDOP (op,V128,a,rS,rT,rN)
 
     let stop_mixed op sz a rS rN =
       let open MachSize in
@@ -445,7 +445,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short ->  I_STOPBH (op,H,a,rS,rN)
       | Word ->  I_STOP (op,V32,a,rS,rN)
       | Double ->  I_STOP (op,V64,a,rS,rN)
-      | S128 ->  I_STOP (op,V128,a,rS,rN)
+      | Quad ->  I_STOP (op,V128,a,rS,rN)
 
     let do_sum_addr v st rA idx =
       let r,st = tempo1 st in
@@ -463,7 +463,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | Short -> I_STLRBH (H,r1,r2)
       | Word -> I_STLR (V32,r1,r2)
       | Double -> I_STLR (V64,r1,r2)
-      | S128 -> I_STLR (V128,r1,r2)
+      | Quad -> I_STLR (V128,r1,r2)
 
     let stlr_mixed sz o st r1 r2 =
       let rA,cs_sum,st = sumi_addr st r2 o in
@@ -482,7 +482,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
         | Short -> I_LDARBH (H,t,r1,rA)
         | Word -> I_LDAR (V32,t,r1,rA)
         | Double -> I_LDAR (V64,t,r1,rA)
-        | S128 -> I_LDAR (V128,t,r1,rA) in
+        | Quad -> I_LDAR (V128,t,r1,rA) in
       cs@[ld],st
 
     let do_ldar_mixed_idx v t sz o st r1 r2 idx =
@@ -495,7 +495,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
         | Short -> I_LDARBH (H,t,r1,rA)
         | Word -> I_LDAR (V32,t,r1,rA)
         | Double -> I_LDAR (V64,t,r1,rA)
-        | S128 -> I_LDAR (V128,t,r1,rA) in
+        | Quad -> I_LDAR (V128,t,r1,rA) in
       cs1@cs2@[ld],st
 
     let ldar_mixed_idx = do_ldar_mixed_idx vloc
@@ -544,7 +544,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       | ArrayCellAccess (_,i) -> szloc,i * MachSize.nbytes szloc
       | _ -> match get_access_atom (Some atom) with
       | Some sz -> sz
-      | None -> MachSize.S128,0
+      | None -> MachSize.Quad,0
 
     let is_morello_access = function
       | MorelloAccess _ -> true
@@ -1714,7 +1714,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
     | Code.Tag -> LDG.emit_load
     | Code.CapaTag -> LDCT.emit_load
     | Code.CapaSeal -> fun st p init x ->
-      let r,init,cs,st = emit_load_mixed MachSize.S128 0 st p init x in
+      let r,init,cs,st = emit_load_mixed MachSize.Quad 0 st p init x in
       let cs2 = lift_code [gctype r r] in
       r,init,cs@cs2,st
     | Code.VecReg n ->
@@ -1881,7 +1881,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
             let r,init,cs,st = LDCT.emit_load st p init loc in
             Some (Some r,init,cs,st)
         | R,MorelloSealAccess ->
-            let r,init,cs,st = emit_load_mixed MachSize.S128 0 st p init loc in
+            let r,init,cs,st = emit_load_mixed MachSize.Quad 0 st p init loc in
             Some (Some r,init,cs@lift_code [gctype r r],st)
         | R,NeonAccess n ->
            let emit_load = match n with
@@ -1998,7 +1998,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
             let init,cs,st =
               emit_str_addon
                 st p init rB rA true {e with C.cseal = (Value.to_int e.C.v)} in
-            Some (None,init,csi@cs@lift_code [str_mixed MachSize.S128 0 rB rA],st)
+            Some (None,init,csi@cs@lift_code [str_mixed MachSize.Quad 0 rB rA],st)
         | W,NeonAccess n ->
            let emit_store = match n with
              | SIMD.NeAcqPc -> Warn.fatal "No store acquirePc"
@@ -2183,7 +2183,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
       if is_morello then begin
         if not (Misc.is_none sz) then
           Warn.fatal "Mixed-size Morello atomic operation is not supported";
-        Some (MachSize.S128,0)
+        Some (MachSize.Quad,0)
       end else sz
 
     let emit_data_rmw_simple _sz _rW st = [],st
@@ -2420,7 +2420,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
               (* TODO: don't waste r2 *)
               let (_,rA),init,cs,st = seal_dp_addr init p loc st rd e.C.dep in
               let rB,st = next_reg st in
-              Some (Some rB,init,cs@lift_code [ldr_mixed rB rA MachSize.S128 0; gctype rB rB],st)
+              Some (Some rB,init,cs@lift_code [ldr_mixed rB rA MachSize.Quad 0; gctype rB rB],st)
           | R,NeonAccess n ->
               let emit_load_idx = match n with
                 | SIMD.NeRel -> Warn.fatal "No laod release"
@@ -2562,7 +2562,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
               let init,cs,st = emit_str_addon st p init rC rA true
                 {e with C.cseal = (Value.to_int e.C.v)} in
               Some (None,init,
-                csi@csi2@cs@lift_code [str_mixed MachSize.S128 0 rC rB],st)
+                csi@csi2@cs@lift_code [str_mixed MachSize.Quad 0 rC rB],st)
           | W,NeonAccess n ->
              let emit_store_idx = match n with
                | SIMD.NeAcqPc -> Warn.fatal "No store acquirePc"
@@ -2784,7 +2784,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
               let init,cs,st =
                 emit_str_addon
                   st p init r2 rA true {e with C.cseal = (Value.to_int e.C.v)} in
-              Some (None,init,cs2@cs@lift_code [str_mixed MachSize.S128 0 r2 rA],st)
+              Some (None,init,cs2@cs@lift_code [str_mixed MachSize.Quad 0 r2 rA],st)
           | NeonAccess n ->
              let rA,init,st = U.next_init st p init loc in
              let emit_store_dep = match n with

@@ -45,7 +45,7 @@ let has_pair_access =
   let open MachSize in
   match C.naturalsize with
   | Word|Double -> true
-  | Byte|Short|S128 -> false
+  | Byte|Short|Quad -> false
 
 
 open Code
@@ -723,7 +723,7 @@ end = struct
     let fold_size sz r =
       List.fold_right (fun o r -> f (sz,o) r) (get_off sz) r in
     r |> fold_size Byte |> fold_size Short |> fold_size Word
-      |> fold_size Double |> fold_size S128
+      |> fold_size Double |> fold_size Quad
 
   let fold_accesses f r =
     let add_orders make r =

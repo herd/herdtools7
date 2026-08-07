@@ -86,7 +86,7 @@ module Make
           f (acc,m) r
       |  (NonTemporal,Some ((MachSize.Short|MachSize.Byte),_))
         -> r
-      | (NonTemporal,Some (MachSize.S128,_)) -> assert false
+      | (NonTemporal,Some (MachSize.Quad,_)) -> assert false
 
       let fold_atom f r =
         let r = MixedImpl.fold_mixed (fun mix r -> f (Plain,Some mix) r) r in
