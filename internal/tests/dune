@@ -1,0 +1,14 @@
+(cram
+ (package herdtools7)
+ (applies_to catalogue-timeout)
+ (deps ../herd_catalogue_regression_test.exe %{bin:mapply7}))
+
+(cram
+ (package herdtools7)
+ (applies_to diycross-results)
+ (deps ../herd_diycross_regression_test.exe %{bin:mapply7}))
+
+(cram
+ (package herdtools7)
+ (applies_to instruction-promote-timeout)
+ (deps ../herd_regression_test.exe ../herd_promote.exe %{bin:mapply7}))

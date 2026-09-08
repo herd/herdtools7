@@ -26,8 +26,8 @@ let with_mock f =
     Unix.symlink mapply (Filename.concat dir "mapply7") ;
     f dir herd)
 
-let check_results ~herd inputs expected =
-  match TestHerd.run_herd_parallel ~herd ~args:[] ~j:2 inputs with
+let check_results ?j ~herd inputs expected =
+  match TestHerd.run_herd ?j ~herd ~args:[] inputs with
   | Error (HerdResult.Source_error e) -> Test.fail (Command.string_of_error e)
   | Error (HerdResult.Frame_error msg) -> Test.fail msg
   | Error (HerdResult.Callback_exception exn) -> raise exn
@@ -39,16 +39,17 @@ let check_results ~herd inputs expected =
       if actual <> expected then Test.fail "Unexpected litmus paths or output"
 
 let tests = [
-  "Parallel results follow input order", (fun () ->
+  "Results follow input order with one or two workers", (fun () ->
     with_mock (fun _ herd ->
       let inputs = ["z.litmus"; "a.litmus"] in
-      check_results ~herd inputs inputs)) ;
+      check_results ~herd inputs inputs ;
+      check_results ~j:2 ~herd inputs inputs)) ;
   "Parallel results expand index files", (fun () ->
     with_mock (fun dir herd ->
       let index = Filename.concat dir "@all" in
       Filesystem.write_file index (fun out ->
         output_string out "# Tests\nz.litmus\n\na.litmus\n") ;
-      check_results ~herd ["before.litmus"; index; "after.litmus"]
+      check_results ~j:2 ~herd ["before.litmus"; index; "after.litmus"]
         ["before.litmus"; Filename.concat dir "z.litmus";
          Filename.concat dir "a.litmus"; "after.litmus"])) ;
 ]

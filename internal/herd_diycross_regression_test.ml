@@ -76,20 +76,22 @@ let show_tests ?j flags =
         (List.map command_of_litmus litmus_paths)
   | Some j ->
       let index = [Filename.concat tmp_dir "@all"] in
-      let args =
-        TestHerd.herd_args
-          ~bell:None ~cat:None
-          ~variants:flags.variants
-          ~conf:flags.herd_conf
-          ~libdir:flags.libdir
-          ~timeout:None ~checkfilter:None ~speedcheck:None in
-      let herd_dir = Filename.dirname flags.herd in
-      let mapply = Filename.concat herd_dir "mapply7" in
-      let args = String.concat " "
-        (TestHerd.mapply_herd_redirect_args
-          ~litmuses:index ~j ~herd:flags.herd args)
-      in
-      Channel.write_lines stdout [Printf.sprintf "%s %s" mapply args;]
+      let command =
+        TestHerd.herd_command
+          ~bell:None ~cat:None ~conf:flags.herd_conf
+          ~variants:flags.variants ~libdir:flags.libdir flags.herd ~j index in
+      Channel.write_lines stdout [command]
+
+let run_herd ?j flags litmuses =
+  let args =
+    TestHerd.herd_args ~bell:None ~cat:None ~conf:flags.herd_conf
+      ~variants:flags.variants ~libdir:flags.libdir ~timeout:None
+      ~speedcheck:None ~checkfilter:None in
+  match TestHerd.run_herd ~verbose:flags.verbose ?j ~herd:flags.herd ~args litmuses with
+  | Ok results -> results
+  | Error (HerdResult.Source_error e) -> raise_e e
+  | Error (HerdResult.Frame_error message) -> failwith message
+  | Error (HerdResult.Callback_exception exn) -> raise exn
 
 let run_tests ?j flags =
   let tmp_dir,litmuses = run_diycross flags in
@@ -116,49 +118,26 @@ let run_tests ?j flags =
     (List.map TestHerd.expected_of_litmus in_both)
   in
 
-  let is_result_expected = function
-    | Ok () -> true
-    | Error (_ : TestHerd.run_error) -> false
+  let all_passed =
+    List.fold_left2
+      (fun passed (TestHerd.{litmus; status; stderr; _} as result) expected ->
+        let warning = TestHerd.expected_warn_of_litmus (Filename.remove_extension expected) in
+        let expected_warn = if Sys.file_exists warning then Some warning else None in
+        match TestHerd.output_matches_expected ~nohash:flags.nohash
+            result expected None expected_warn with
+        | Ok () -> passed
+        | Error error ->
+            Printf.eprintf "Test not ok: %s (%s, herd exit status %d)\n%!"
+              litmus (TestHerd.pp_expectation_error error) status ;
+            List.iter prerr_endline stderr ;
+            false)
+      true (run_herd ?j flags litmus_paths) expected_paths
   in
-  let results =
-    let les = List.combine litmus_paths expected_paths in
-    match j with
-    | None ->
-       List.map
-         (fun (l, e) ->
-           (* check if a `*.expected-warn` exists *)
-           let warn_file = Filename.remove_extension e
-                           |> TestHerd.expected_warn_of_litmus in
-           let warn_file = if Sys.file_exists warn_file then Some warn_file else None in
-           TestHerd.herd_output_matches_expected
-             ~verbose:flags.verbose
-             ~nohash:flags.nohash
-             ~bell:None ~cat:None
-             ~conf:flags.herd_conf
-             ~variants:flags.variants
-             ~libdir:flags.libdir
-             flags.herd l e None warn_file
-           |> is_result_expected
-         )
-         les
-    | Some j ->
-       ignore
-         (TestHerd.run_herd_concurrent
-            ~verbose:flags.verbose ~bell:None ~cat:None
-            ~conf:flags.herd_conf
-            ~variants:flags.variants
-            ~libdir:flags.libdir
-            flags.herd ~j:j litmus_paths) ;
-       List.map
-         (fun (l,e) -> TestHerd.output_matches_expected ~nohash:flags.nohash l e)
-         les
-  in
-  let passed x = x in
 
   let ok =
     (List.length only_in_expected = 0) &&
     (List.length only_in_got = 0) &&
-    (List.for_all passed results) in
+    all_passed in
   if ok then begin
     (* Clean up and exit cleanly. *)
     Filesystem.remove_recursive tmp_dir
@@ -169,8 +148,15 @@ let run_tests ?j flags =
   end
 
 let promote_tests ?j flags =
-  (* Run diycross *)
   let tmp_dir,litmuses = run_diycross flags in
+  let outputs = run_herd ?j flags (concat_dir tmp_dir litmuses) in
+  List.iter
+    (function
+      | TestHerd.{status = 0; stdout = _ :: _; _} -> ()
+      | TestHerd.{litmus; status; _} ->
+          Printf.eprintf "Cannot promote %s (herd exit status %d)\n" litmus status ;
+          exit 1)
+    outputs ;
 
   (* Old reference files *)
   let old_paths =
@@ -178,44 +164,18 @@ let promote_tests ?j flags =
       (List.filter TestHerd.is_expected (list_dir flags.expected_dir))in
   List.iter Sys.remove old_paths ;
 
-  let litmus_paths = concat_dir tmp_dir litmuses in
-
-  let outputs =
-    match j with
-    |  None ->
-        let output_of_litmus l =
-          TestHerd.run_herd ~bell:None ~cat:None
-            ~conf:flags.herd_conf
-            ~variants:flags.variants
-            ~libdir:flags.libdir
-            flags.herd [l]
-          |> Result.fold ~ok:Fun.id ~error:raise_e
-        in
-        List.map (fun l -> output_of_litmus l) litmus_paths
-  | Some j ->
-     ignore
-       (TestHerd.run_herd_concurrent  ~bell:None ~cat:None
-          ~conf:flags.herd_conf
-          ~variants:flags.variants
-          ~libdir:flags.libdir
-          flags.herd ~j:j litmus_paths) ;
-     List.map
-       (fun l ->
-         0,
-         TestHerd.read_file (TestHerd.outname l),
-         TestHerd.read_file (TestHerd.errname l))
-     litmus_paths in
-
   (* New reference expected and warn files *)
   let references = concat_dir flags.expected_dir litmuses
     |> List.map (fun filename ->
         TestHerd.expected_of_litmus filename, TestHerd.expected_warn_of_litmus filename
       ) in
 
-  let write_file ((expected_path,warning_path), (_,lines,errs)) =
-    Filesystem.write_file expected_path (fun o -> Channel.write_lines o lines);
-    if List.length errs <> 0 then
-      Filesystem.write_file warning_path (fun o -> Channel.write_lines o errs)
+  let write_file ((expected_path,warning_path), result) =
+    Filesystem.write_file expected_path
+      (fun o -> Channel.write_lines o result.TestHerd.stdout);
+    if result.TestHerd.stderr <> [] then
+      Filesystem.write_file warning_path
+        (fun o -> Channel.write_lines o result.TestHerd.stderr)
   in
   List.combine references outputs |> List.iter write_file ;
   Filesystem.remove_recursive tmp_dir

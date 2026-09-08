@@ -128,17 +128,18 @@ let show_tests_par j flags =
     | Some j -> show_tests_par j flags
 
   let run_tests_seq flags =
+    let args =
+      TestHerd.herd_args ~bell:None ~cat:None ~conf:flags.conf
+        ~variants:flags.variants ~libdir:flags.libdir ~timeout:None
+        ~speedcheck:None ~checkfilter:None in
     let test_passes l =
-      TestHerd.herd_output_matches_expected
-        ~verbose:flags.verbose
-        ~check:flags.check ~nohash:flags.nohash ~bell:None ~cat:None
-        ~conf:flags.conf
-        ~variants:flags.variants
-        ~libdir:flags.libdir
-        flags.herd l
-      (TestHerd.expected_of_litmus l)
-      (Some (TestHerd.expected_failure_of_litmus l))
-      (Some (TestHerd.expected_warn_of_litmus l))
+      match TestHerd.run_herd_one ~verbose:flags.verbose ~herd:flags.herd ~args l with
+      | Error e -> Error (TestHerd.Command_error e)
+      | Ok result ->
+          TestHerd.output_matches_expected ~check:flags.check ~nohash:flags.nohash
+            result (TestHerd.expected_of_litmus l)
+            (Some (TestHerd.expected_failure_of_litmus l))
+            (Some (TestHerd.expected_warn_of_litmus l))
   in
   let found_errors = ref [] in
   for_each_litmus_in_dir flags.litmus_dir (fun l ->
@@ -146,7 +147,7 @@ let show_tests_par j flags =
       | Ok () -> ()
       | Error e ->
           Printf.printf "Test not ok: %s; error %s\n%!"
-            l (TestHerd.pp_run_error e) ;
+            l (TestHerd.pp_expectation_error e) ;
           found_errors := e :: !found_errors
     ) ;
   if !found_errors <> [] then begin
@@ -195,20 +196,19 @@ let run_tests ?j flags =
 
 
 let promote_tests_seq flags =
-  let output_of_litmus l =
-    TestHerd.run_herd ~bell:None ~cat:None
-      ~conf:flags.conf
-      ~variants:flags.variants
-      ~libdir:flags.libdir
-      flags.herd [l]
+  let args =
+    TestHerd.herd_args ~bell:None ~cat:None ~conf:flags.conf
+      ~variants:flags.variants ~libdir:flags.libdir ~timeout:None
+      ~speedcheck:None ~checkfilter:None
   in
+  let output_of_litmus l = TestHerd.run_herd_one ~herd:flags.herd ~args l in
   let everything_ok = ref true in
   for_each_litmus_in_dir flags.litmus_dir
     (fun litmus ->
       let ok =
-        (output_of_litmus litmus)
-        |> Result.fold ~ok:(TestHerd.promote litmus) ~error:(fun _ -> false)
-  in
+        output_of_litmus litmus
+        |> Result.fold ~ok:TestHerd.promote ~error:(fun _ -> false)
+      in
       if not ok then everything_ok := false) ;
   if not !everything_ok then begin
     Printf.printf "Some tests had errors\n" ;
