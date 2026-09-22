@@ -22,6 +22,12 @@ type path = string
 
 type stdout_lines = string list
 type stderr_lines = string list
+type run_result = {
+  litmus:path ;
+  status:int ;
+  stdout:stdout_lines ;
+  stderr:stderr_lines ;
+}
 type speedcheck = [`True | `False | `Fast]
 
 let outname l = l ^ ".out"
@@ -256,10 +262,9 @@ let check_tags s =
 
 let check line = if check_tags line then prerr_endline line
 
-let ( let* ) = Result.bind
+let ( let+ ) r f = Result.map f r
 
-let do_run_herd_args verbose herd args ?j litmuses =
-  let litmuses = Internal.Base.Iter.of_list litmuses in
+let run_herd_batch ?(verbose=false) ~herd ~args litmuses =
   (*
    * Record stdout and stderr to two sources if we need
    * to reason about them separately.
@@ -272,18 +277,32 @@ let do_run_herd_args verbose herd args ?j litmuses =
     else
       fun line -> lines := line :: !lines in
   let read_err_line line = err_lines := line :: !err_lines in
-  let* r =
+  let stdin = Internal.Base.Iter.of_list litmuses in
+  let+ status =
+    Command.NonBlock.run_status
+      ~stdin ~stdout:read_line ~stderr:read_err_line herd args in
+  status, List.rev !lines, List.rev !err_lines
+
+let run_herd_one ?verbose ~herd ~args litmus =
+  let+ status, stdout, stderr = run_herd_batch ?verbose ~herd ~args [litmus] in
+  {
+    litmus ;
+    status ;
+    stdout = without_unstable_lines stdout ;
+    stderr ;
+  }
+
+let do_run_herd_args verbose herd args ?j litmuses =
+  let herd, args =
     match j with
-    | None ->
-       Command.NonBlock.run_status
-         ~stdin:litmuses ~stdout:read_line ~stderr:read_err_line herd args
+    | None -> herd, args
     | Some j ->
        let j = max 2 j in
        let mapply = Filename.concat (Filename.dirname herd) "mapply7" in
-       let args = mapply_args ~j ~com:herd args in
-       Command.NonBlock.run_status
-         ~stdin:litmuses ~stdout:read_line ~stderr:read_err_line mapply args in
-  Ok (r,without_unstable_lines (List.rev !lines), (List.rev !err_lines))
+       mapply, mapply_args ~j ~com:herd args
+  in
+  let+ status, stdout, stderr = run_herd_batch ~verbose ~herd ~args litmuses in
+  (status, without_unstable_lines stdout, stderr)
 
 let run_herd_args ?(verbose=false) herd args litmus =
   do_run_herd_args verbose herd args [litmus]

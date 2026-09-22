@@ -21,6 +21,13 @@ type path = string
 type stdout_lines = string list
 type stderr_lines = string list
 
+type run_result = {
+  litmus:path ;
+  status:int ;
+  stdout:stdout_lines ;
+  stderr:stderr_lines ;
+}
+
 (** Type for speedcheck argument *)
 type speedcheck = [`True | `False | `Fast]
 
@@ -144,6 +151,17 @@ val run_herd_concurrent :
   variants : string list ->
   libdir   : path ->
      path -> j:int-> path list -> (int, Command.error) result
+val run_herd_one : ?verbose:bool -> herd:path -> args:string list -> path
+  -> (run_result, Command.error) result
+(** [run_herd_one ?verbose ~herd ~args litmus] is similar in functionality to
+    [run_herd_args], but only a single [litmus] test is run *)
+
+val run_herd_batch : ?verbose:bool -> herd:path -> args:string list -> path list
+  -> (int * stdout_lines * stderr_lines, Command.error) result
+(** [run_herd_batch ~herd ~args litmuses] sends all [litmuses] to one herd
+    process and returns its exit status and unfiltered output streams.
+    [~verbose] follows the conventions of {!run_herd}. *)
+
 
 (** [herd_output_matches_expected ?check ?nohash litmus expected] returns true
     when the output file produced by running [litmus] matches reference
