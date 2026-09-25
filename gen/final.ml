@@ -117,7 +117,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
     let show_in_cond n =
       match n.C.C.evt.C.C.dir,n.C.C.evt.C.C.check_fault with
       (* A faulting read produces no value, even with -nooptcond. *)
-      | Some Dir.R,Some (_,true) -> false
+      | Some Dir.R,Some {C.C.state=C.C.Pos;_} -> false
       | _ ->
       if O.optcond then
         let valid_edge m =
@@ -129,7 +129,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
           | Rmw rmw -> RMW.show_rmw_reg rmw
           | Po _ | Fenced _ | Dp _ ->
             Code.is_same_loc @@ loc_sd e
-          |Insert _|Store|Node _ -> false
+          |Insert _|Store|Node _|Exception _ -> false
           | Id -> assert false in
         let is_ord_event m =
             let open C.E in
