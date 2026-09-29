@@ -386,6 +386,12 @@ Direction-specific defaults are retained by explicit legacy dependency targets
   
   ***reject***
   
+  $ diy7 -arch AArch64 -relax ExpObs -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  Rfe Fre Coe
+  ***safe***
+  ***reject***
+
   $ diy7 -arch AArch64 -relax Rmw -unfold-only 2>&1
   ***relax***
   LxSx
