@@ -196,13 +196,10 @@ let desugar_case_stmt e0 cases otherwise =
     (* End *)
   in
   (* Begin DesugarCaseStmt *)
-  match e0.desc with
-  | E_Var _ -> (cases_to_cond e0 cases).desc
-  | _ ->
-      let x = fresh_var "__case__linearisation" in
-      let decl_x = S_Decl (LDK_Let, LDI_Var x, None, Some e0) in
-      let var_x = E_Var x |> add_pos_from e0 in
-      S_Seq (decl_x |> add_pos_from e0, cases_to_cond var_x cases)
+  let x = fresh_var "__case_discriminant_snapshot" in
+  let decl_x = S_Decl (LDK_Let, LDI_Var x, None, Some e0) in
+  let var_x = E_Var x |> add_pos_from e0 in
+  S_Seq (decl_x |> add_pos_from e0, cases_to_cond var_x cases)
 (* End *)
 
 (* -------------------------------------------------------------------------
