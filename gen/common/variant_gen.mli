@@ -41,7 +41,7 @@ type t =
 (* Enhanced Translation Synchronisation *)
   | ETS2 | ETS3
 (* Synchronisation mode *)
-  | Sync | Async
+  | Sync | Async | Asym
 (* Store-only mode *)
   | StoreOnly
 (* Neon AArch64 extension *)
