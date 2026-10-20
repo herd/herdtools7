@@ -276,6 +276,7 @@ module StructuredAtom : sig
     | MorelloTagAccess
     | MorelloSealAccess
     | MemoryTagAccess
+    | MemoryTagFaultAccess
     | PairAccess of [ld_pair_opt | st_pair_opt]
     | InstrAccess
 
@@ -332,6 +333,7 @@ end = struct
     | MorelloTagAccess
     | MorelloSealAccess
     | MemoryTagAccess
+    | MemoryTagFaultAccess
     | PairAccess of [ld_pair_opt | st_pair_opt]
     | InstrAccess
 
@@ -374,9 +376,10 @@ end = struct
     | MorelloTagAccess -> 6
     | MorelloSealAccess -> 7
     | MemoryTagAccess -> 8
-    | PairAccess _ -> 9
-    | InstrAccess -> 10
-    | ArrayCellAccess _ -> 11
+    | MemoryTagFaultAccess -> 9
+    | PairAccess _ -> 10
+    | InstrAccess -> 11
+    | ArrayCellAccess _ -> 12
 
   let access_order = function
     | OrdinaryAccess o|MixedSizeAccess (o,_)|MorelloAccess o -> Some o
@@ -384,6 +387,7 @@ end = struct
     | PteAccess (Read o|ReadHA o) -> Some (o :> access_order)
     | PteAccess (Set (o,_)) -> Some (o :> access_order)
     | Atomic _|MorelloTagAccess|MorelloSealAccess|MemoryTagAccess
+    | MemoryTagFaultAccess
     | NeonAccess _|PairAccess _|InstrAccess -> None
 
   let compare a1 a2 =
@@ -404,6 +408,7 @@ end = struct
         | MorelloTagAccess,MorelloTagAccess
         | MorelloSealAccess,MorelloSealAccess
         | MemoryTagAccess,MemoryTagAccess
+        | MemoryTagFaultAccess,MemoryTagFaultAccess
         | InstrAccess,InstrAccess -> 0
         | _,_ -> assert false
       end
@@ -445,6 +450,7 @@ end = struct
     | MorelloTagAccess -> "Ct"
     | MorelloSealAccess -> "Cs"
     | MemoryTagAccess -> "T"
+    | MemoryTagFaultAccess -> "RevT"
     | PteAccess (Read access_order) ->
         sprintf "Pte%s" (pp_access_order "" access_order)
     | PteAccess (ReadHA access_order) ->
@@ -556,6 +562,7 @@ end = struct
       |MorelloAccess `Plain),(R|W)
     | Atomic _,(R|W)
     | (MemoryTagAccess|MorelloTagAccess|MorelloSealAccess),(R|W)
+    | MemoryTagFaultAccess,W
     | NeonAccess _,(R|W) -> true
     | PairAccess (`Pa|`PaN|`PaIQ|`PaA),R -> true
     | PairAccess (`Pa|`PaN|`PaIL|`PaL),W -> true
@@ -594,7 +601,7 @@ end = struct
     WPTESet.mem HD fields || WPTESet.mem HA fields
 
   let to_bank = function
-    | MemoryTagAccess -> Code.Tag
+    | MemoryTagAccess|MemoryTagFaultAccess -> Code.Tag
     | PteAccess (Set (_,p))
       when is_tthm p -> Code.Ord
     | PteAccess (ReadHA _) -> Code.Ord
@@ -722,7 +729,8 @@ end = struct
     let r = fold_accesses f r in
     let r = if do_mixed || not has_pair_access then r
       else fold_pair_access f r in
-    let r = if do_memtag then f MemoryTagAccess r else r in
+    let r =
+      if do_memtag then f MemoryTagAccess (f MemoryTagFaultAccess r) else r in
     let r = if do_self then f InstrAccess r else r in
     if do_morello then f MorelloTagAccess (f MorelloSealAccess r) else r
 
@@ -874,6 +882,10 @@ module Value = struct
       let open AArch64PteVal in
       pte_val.valid = 0 || pte_val.af = 0 || (dir = Dir.W && pte_val.db = 0)
 
+    let is_tag_fault = function
+      | Some StructuredAtom.MemoryTagFaultAccess -> true
+      | _ -> false
+
     (* check if an pte annotation `pte` will affect a pte `field` *)
     let affect_pte_field field pte =
       let open WPTE in
@@ -890,7 +902,7 @@ module Value = struct
     let need_check_fault atom =
       let open WPTE in
       match atom with
-      | Some StructuredAtom.MemoryTagAccess -> Irr
+      | Some (StructuredAtom.MemoryTagAccess|StructuredAtom.MemoryTagFaultAccess) -> Irr
       | Some (StructuredAtom.PteAccess pte)
         when (affect_pte_field AF pte || affect_pte_field VALID pte) -> Irr
       | Some (StructuredAtom.PteAccess pte)
