@@ -678,29 +678,11 @@ module Make
 (* Memory Tagging *)
 (******************)
 
-
-(* Decompose tagged location *)
-      let tag_extract a = M.op1 Op.TagExtract a
       let loc_extract a = M.op1 Op.LocExtract a
 
       let mte_untag_address tagchecked ma =
         if memtag && not tagchecked then ma >>= fun a -> loc_extract a
         else ma
-
-(*  Low level tag access *)
-      let do_read_tag a ii =
-        M.read_loc Port.No
-          (fun loc v -> access_ord Dir.R loc v Access.TAG)
-          (A.Location_global a) ii
-      and do_read_tag_nexp a ii =
-        M.read_loc Port.No
-          (fun loc v -> access_anexp AArch64.nexp_annot Dir.R loc v Access.TAG)
-          (A.Location_global a) ii
-      and do_write_tag a v ii =
-        let loc = A.Location_global a in
-        M.mk_singleton_es
-          (access_ord Dir.W loc v Access.TAG)
-          ii
 
       let do_read_morello_tag a ii =
         M.add_atomic_tag_read (M.unitT M.A.V.one) a
@@ -710,39 +692,9 @@ module Make
         M.add_atomic_tag_write (M.unitT ()) a v
           (fun loc v -> Act.tag_access quad Dir.W loc v) ii
 
-(* Read tag from memory *)
-      let read_tag_mem a ii =
-        M.op1 Op.TagLoc a >>= fun atag -> do_read_tag_nexp atag ii
-
 (*******************)
 (* Memory accesses *)
 (*******************)
-
-     (* Tag checking, MTE *)
-
-      let delayed_check_tags a_virt a_phy ma ii m1 m2 =
-        let (+++) = M.data_input_union in
-        let rtag  =
-          read_tag_mem (match a_phy with None -> a_virt | Some a -> a) ii in
-        let commit =  commit_pred_txt (Some "color") ii in
-        let choice c ma = M.choiceT c (m1 ma) (m2 ma) in
-        let m =
-          rtag +++ fun tag1 -> tag_extract a_virt +++ fun tag2 ->
-          M.op Op.Eq tag1 tag2 in
-        let m =
-          let (>>=) = match a_phy with None -> (+++) | Some _ -> (>>=) in
-          m >>= fun cond -> commit +++ fun _ -> M.unitT cond in
-        M.delay_kont "check_tags" m
-          (fun c m ->
-            let ma = (* NB output to initial ma *)
-              match a_phy with
-              | None ->
-                if pac
-                then ma >>*== fun a -> m >>== fun _ -> loc_extract a
-                else ma >>== fun a -> m >>== fun _ -> loc_extract a
-              | Some _ ->
-                M.bind_ctrldata ma (fun a -> m >>== fun _ -> M.unitT a) in
-            choice c ma)
 
       (* Tag checking Morello *)
       let do_append_commit ma txt ii =
@@ -1561,6 +1513,9 @@ module Make
         | None -> false
         | Some rB -> AArch64.reg_compare rA rB=0
 
+      (***************************)
+      (*      Memory tagging     *)
+      (***************************)
       module MTE = struct
         module Tagcheck : sig
           type t = private B.reg -> bool
@@ -1604,6 +1559,58 @@ module Make
 
           let unless_sp rA = rA <> AArch64Base.SP
         end
+
+        (* Decompose tagged location *)
+        let tag_extract a = M.op1 Op.TagExtract a
+
+        (* Low level tag access *)
+        let do_read_tag a ii =
+          M.read_loc Port.No
+          (fun loc v -> access_ord Dir.R loc v Access.TAG)
+          (A.Location_global a) ii
+
+        let do_read_tag_nexp a ii =
+          M.read_loc Port.No
+            (fun loc v -> access_anexp AArch64.nexp_annot Dir.R loc v Access.TAG)
+            (A.Location_global a) ii
+
+        let do_write_tag a v ii =
+          let loc = A.Location_global a in
+          M.mk_singleton_es
+            (access_ord Dir.W loc v Access.TAG)
+            ii
+
+        (* Read tag from memory *)
+        let read_tag_mem a ii =
+          M.op1 Op.TagLoc a >>= fun atag -> do_read_tag_nexp atag ii
+
+        let _unprivillaged_translation = true
+
+        (* Tag checking, MTE *)
+        let delayed_check_tags a_virt a_phy ma ii m1 m2 =
+          let (+++) = M.data_input_union in
+          let rtag  =
+            (* This will currently access physical tag address *)
+            read_tag_mem (match a_phy with None -> a_virt | Some a -> a) ii in
+          let commit = commit_pred_txt (Some "color") ii in
+          let choice c ma = M.choiceT c (m1 ma) (m2 ma) in
+          let m =
+            rtag +++ fun tag1 -> tag_extract a_virt +++ fun tag2 ->
+            M.op Op.Eq tag1 tag2 in
+          let m =
+            let (>>=) = match a_phy with None -> (+++) | Some _ -> (>>=) in
+            m >>= fun cond -> commit +++ fun _ -> M.unitT cond in
+          M.delay_kont "check_tags" m
+            (fun c m ->
+              let ma = (* NB output to initial ma *)
+                match a_phy with
+                | None ->
+                  if pac
+                  then ma >>*== fun a -> m >>== fun _ -> loc_extract a
+                  else ma >>== fun a -> m >>== fun _ -> loc_extract a
+                | Some _ ->
+                  M.bind_ctrldata ma (fun a -> m >>== fun _ -> M.unitT a) in
+              choice c ma)
 
         let lift_fault_async mfault ii ma =
           let set_tfsr = write_reg AArch64Base.tfsr V.one ii in
@@ -3580,7 +3587,7 @@ Arguments:
         let do_ldg ac ma mv =
           let _do_ldg (a, v) =
             let* atag = M.op1 Op.TagLoc a in
-            let* tag = do_read_tag atag ii in
+            let* tag = MTE.do_read_tag atag ii in
             let* v = M.op Op.SetTag v tag in
             let* () = write_reg rt v ii in
             B.nextT in
@@ -3635,8 +3642,8 @@ Arguments:
           )
 
       let do_stg d rt rn ii ma =
-        let mv = read_reg_data rt ii >>= tag_extract in
-        let do_stg _ac a v =  M.op1 Op.TagLoc a >>= fun tag_addr -> do_write_tag tag_addr v ii in
+        let mv = read_reg_data rt ii >>= MTE.tag_extract in
+        let do_stg _ac a v =  M.op1 Op.TagLoc a >>= fun tag_addr -> MTE.do_write_tag tag_addr v ii in
         do_store_tag_op d rn do_stg ma mv ii
 
       let do_stz d rn ii ma =
