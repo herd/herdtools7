@@ -1516,7 +1516,27 @@ module Make
       (***************************)
       (*      Memory tagging     *)
       (***************************)
-      module MTE = struct
+      module MTE : sig
+        module Tagcheck : sig
+          type t = private B.reg -> bool
+          type access = Direction of Dir.dirn | ReadModifyWrite
+
+          val fault : access -> Dir.dirn * bool
+          val permission_direction : access -> Dir.dirn
+
+          val always : t
+          val never : t
+          val unless_sp : t
+        end
+
+        (* Decompose a tagged location *)
+        val tag_extract  : V.v -> V.v M.t
+        val do_read_tag  : V.v -> A.inst_instance_id -> V.v M.t
+        val do_write_tag : V.v -> V.v -> A.inst_instance_id -> unit M.t
+        val lift_phy     : A.reg -> Tagcheck.access -> (Access.t -> V.v M.t -> 'a M.t) -> V.v M.t -> Annot.t -> A.inst_instance_id -> ((V.v * ipte) M.t -> V.v -> branch M.t) -> (V.v * ipte) M.t -> V.v -> branch M.t
+        val lift_virt    : (Access.t -> V.v M.t -> 'a M.t) -> V.v M.t -> Tagcheck.access -> Annot.t -> A.inst_instance_id -> ('a M.t -> branch M.t) -> branch M.t
+      end = struct
+
         module Tagcheck : sig
           type t = private B.reg -> bool
 
