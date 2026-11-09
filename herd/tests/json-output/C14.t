@@ -66,6 +66,7 @@ currently only describes plain memory and register accesses.
       {
         "id": "execution-0",
         "is_valid": true,
+        "failed_checks": [],
         "satisfies_post_condition": true,
         "final_state_id": "state-0",
         "instructions": {
@@ -110,6 +111,7 @@ currently only describes plain memory and register accesses.
       {
         "id": "execution-1",
         "is_valid": true,
+        "failed_checks": [],
         "satisfies_post_condition": true,
         "final_state_id": "state-0",
         "instructions": {
