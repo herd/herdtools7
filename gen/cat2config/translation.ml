@@ -1253,9 +1253,9 @@ let translate_seq ~modes ~communication_state (Seq l : seq_item Ir.seq) :
               match rest with [] -> true | Rel _ :: _ -> true | _ -> false
             in
             if should_try_match then
-              let paths =
-                List.concat_map
-                  (fun path ->
+              let matched,paths =
+                List.fold_left
+                  (fun (matched,paths) path ->
                     match
                       try_match_edge ~terminal:(rest = []) ~modes
                         ~communication_state
@@ -1263,17 +1263,23 @@ let translate_seq ~modes ~communication_state (Seq l : seq_item Ir.seq) :
                         st.core (Ir.get_inter st.right)
                     with
                     | Some edge_alts ->
-                        List.map
-                          (fun (edge, left_event,edge_mode_specific) ->
-                            let mode_specific =
-                              path.mode_specific || edge_mode_specific in
-                            { relax = append_relax path.relax edge;
-                              left_event = Some left_event; mode_specific })
-                          edge_alts
-                    | None -> [])
-                  st.paths in
-              let left = st.right in
-              { paths; left; core = []; right = Inter [] }
+                        let paths = List.rev_append
+                          (List.map
+                             (fun (edge, left_event,edge_mode_specific) ->
+                               let mode_specific =
+                                 path.mode_specific || edge_mode_specific in
+                               { relax = append_relax path.relax edge;
+                                 left_event = Some left_event; mode_specific })
+                             edge_alts)
+                          paths in
+                        true,paths
+                    | None -> matched,paths)
+                  (false,[]) st.paths in
+              if matched then
+                let left = st.right in
+                let paths = List.sort_uniq compare paths in
+                { paths; left; core = []; right = Inter [] }
+              else st
             else st
         | core, Rel r ->
             let core =
