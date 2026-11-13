@@ -102,7 +102,7 @@ AArch64 model descriptions.
     \item One of the following applies:
       \begin{itemize}
       \item \M{E\textsubscript{1}}.
-      \item \DCCVAU{E\textsubscript{1}}.
+      \item \DCbyaddr{E\textsubscript{1}}.
       \item \IC{E\textsubscript{1}}.
       \item \TLBI{E\textsubscript{1}}.
       \end{itemize}
@@ -121,7 +121,7 @@ AArch64 model descriptions.
     \item One of the following applies:
       \begin{itemize}
       \item \M{E\textsubscript{1}}.
-      \item \DCCVAU{E\textsubscript{1}}.
+      \item \DCbyaddr{E\textsubscript{1}}.
       \item \IC{E\textsubscript{1}}.
       \item \TLBI{E\textsubscript{1}}.
       \end{itemize}
@@ -274,18 +274,6 @@ AArch64 model descriptions.
     \item \ImpInstrR{E\textsubscript{2}}.
     \end{itemize}
   \item \expandafter{\MakeUppercase\ICafter{E\textsubscript{1}}{E\textsubscript{2}}}.
-  \item All of the following apply:
-    \begin{itemize}
-    \item \DCCVAU{E\textsubscript{1}}.
-    \item \expandafter{\MakeUppercase\DCafter{E\textsubscript{1}}{E\textsubscript{2}}}.
-    \item \W{E\textsubscript{2}}.
-    \end{itemize}
-  \item All of the following apply:
-    \begin{itemize}
-    \item \W{E\textsubscript{1}}.
-    \item \expandafter{\MakeUppercase\DCafter{E\textsubscript{1}}{E\textsubscript{2}}}.
-    \item \DCCVAU{E\textsubscript{2}}.
-    \end{itemize}
   \item \expandafter{\MakeUppercase\ICca{E\textsubscript{1}}{E\textsubscript{2}}}.
   \end{itemize}
 
@@ -447,7 +435,7 @@ AArch64 model descriptions.
     \item \ImpTagR{E\textsubscript{2}}.
     \item \ImpTTDM{E\textsubscript{2}}.
     \item \TLBI{E\textsubscript{2}}.
-    \item \DCCVAU{E\textsubscript{2}}.
+    \item \DCbyaddr{E\textsubscript{2}}.
     \item \ICIVAU{E\textsubscript{2}}.
     \end{itemize}
   \end{itemize}
@@ -489,6 +477,7 @@ AArch64 model descriptions.
       \begin{itemize}
       \item \ExpM{E\textsubscript{1}}.
       \item \ImpTagR{E\textsubscript{1}}.
+      \item \DCbyaddr{E\textsubscript{1}}.
       \end{itemize}
     \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{3}}}.
     \item \DMBFULL{E\textsubscript{3}}.
@@ -497,32 +486,9 @@ AArch64 model descriptions.
       \begin{itemize}
       \item \ExpM{E\textsubscript{2}}.
       \item \ImpTagR{E\textsubscript{2}}.
+      \item \DCbyaddr{E\textsubscript{2}}.
       \item \MMUFAULT{E\textsubscript{2}}.
       \end{itemize}
-    \end{itemize}
-  \item All of the following apply:
-    \begin{itemize}
-    \item \ExpM{E\textsubscript{1}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{3}}}.
-    \item \DMBFULL{E\textsubscript{3}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{3}}{E\textsubscript{2}}}.
-    \item \DCCVAU{E\textsubscript{2}}.
-    \end{itemize}
-  \item All of the following apply:
-    \begin{itemize}
-    \item \DCCVAU{E\textsubscript{1}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{3}}}.
-    \item \DMBFULL{E\textsubscript{3}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{3}}{E\textsubscript{2}}}.
-    \item \ExpM{E\textsubscript{2}}.
-    \end{itemize}
-  \item All of the following apply:
-    \begin{itemize}
-    \item \DCCVAU{E\textsubscript{1}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{3}}}.
-    \item \DMBFULL{E\textsubscript{3}}.
-    \item \expandafter{\MakeUppercase\po{E\textsubscript{3}}{E\textsubscript{2}}}.
-    \item \DCCVAU{E\textsubscript{2}}.
     \end{itemize}
   \item All of the following apply:
     \begin{itemize}
@@ -646,7 +612,7 @@ AArch64 model descriptions.
       \item \ExpW{E\textsubscript{2}}.
       \item \ImpTTDW{E\textsubscript{2}}.
       \item \TLBI{E\textsubscript{2}}.
-      \item \DCCVAU{E\textsubscript{2}}.
+      \item \DCbyaddr{E\textsubscript{2}}.
       \item \IC{E\textsubscript{2}}.
       \end{itemize}
     \end{itemize}
@@ -847,6 +813,7 @@ AArch64 model descriptions.
   \item \Tagobs{E\textsubscript{1}}{either  E\textsubscript{2}} or \sca{an Effect which}{E\textsubscript{2}}.
   \item \expandafter{\MakeUppercase\TTDobs{E\textsubscript{1}}{E\textsubscript{2}}}.
   \item \expandafter{\MakeUppercase\Instrobs{E\textsubscript{1}}{E\textsubscript{2}}}.
+  \item \expandafter{\MakeUppercase\DCafter{E\textsubscript{1}}{E\textsubscript{2}}}.
   \end{itemize}
 
   $ show_relation pick-addr-dep
@@ -864,7 +831,7 @@ AArch64 model descriptions.
     \item \ImpTagR{E\textsubscript{2}}.
     \item \ImpTTDM{E\textsubscript{2}}.
     \item \TLBI{E\textsubscript{2}}.
-    \item \DCCVAU{E\textsubscript{2}}.
+    \item \DCbyaddr{E\textsubscript{2}}.
     \item \ICIVAU{E\textsubscript{2}}.
     \end{itemize}
   \end{itemize}
@@ -946,24 +913,26 @@ AArch64 model descriptions.
   \begin{itemize}
   \item All of the following apply:
     \begin{itemize}
-    \item \ExpM{E\textsubscript{1}}.
+    \item \ExpMiWB{E\textsubscript{1}}.
     \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{2}}}.
     \item \expandafter{\MakeUppercase\scl{E\textsubscript{1}}{E\textsubscript{2}}}.
-    \item \DCCVAU{E\textsubscript{2}}.
+    \item \expandafter{\MakeUppercase\samecacheability{E\textsubscript{1}}{E\textsubscript{2}}}.
+    \item \DCbyVA{E\textsubscript{2}}.
     \end{itemize}
   \item All of the following apply:
     \begin{itemize}
-    \item \DCCVAU{E\textsubscript{1}}.
+    \item \DCbyVA{E\textsubscript{1}}.
     \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{2}}}.
     \item \expandafter{\MakeUppercase\scl{E\textsubscript{1}}{E\textsubscript{2}}}.
-    \item \ExpM{E\textsubscript{2}}.
+    \item \expandafter{\MakeUppercase\samecacheability{E\textsubscript{1}}{E\textsubscript{2}}}.
+    \item \ExpMiWB{E\textsubscript{2}}.
     \end{itemize}
   \item All of the following apply:
     \begin{itemize}
-    \item \DCCVAU{E\textsubscript{1}}.
+    \item \DCbyaddr{E\textsubscript{1}}.
     \item \expandafter{\MakeUppercase\po{E\textsubscript{1}}{E\textsubscript{2}}}.
     \item \expandafter{\MakeUppercase\scl{E\textsubscript{1}}{E\textsubscript{2}}}.
-    \item \DCCVAU{E\textsubscript{2}}.
+    \item \DCbyaddr{E\textsubscript{2}}.
     \end{itemize}
   \end{itemize}
 
@@ -978,7 +947,7 @@ AArch64 model descriptions.
       \item \ExpW{E\textsubscript{2}}.
       \item \ImpTTDW{E\textsubscript{2}}.
       \item \TLBI{E\textsubscript{2}}.
-      \item \DCCVAU{E\textsubscript{2}}.
+      \item \DCbyaddr{E\textsubscript{2}}.
       \item \IC{E\textsubscript{2}}.
       \end{itemize}
     \end{itemize}
@@ -991,7 +960,7 @@ AArch64 model descriptions.
       \item \ExpW{E\textsubscript{2}}.
       \item \ImpTTDW{E\textsubscript{2}}.
       \item \TLBI{E\textsubscript{2}}.
-      \item \DCCVAU{E\textsubscript{2}}.
+      \item \DCbyaddr{E\textsubscript{2}}.
       \item \IC{E\textsubscript{2}}.
       \end{itemize}
     \end{itemize}
@@ -1038,6 +1007,8 @@ AArch64 model descriptions.
     \begin{itemize}
     \item \ExpM{E\textsubscript{2}}.
     \item \ImpTagR{E\textsubscript{2}}.
+    \item \DCbyaddr{E\textsubscript{2}}.
+    \item \ICIVAU{E\textsubscript{2}}.
     \item \MMUFAULT{E\textsubscript{2}}.
     \item \TagCheckFAULT{E\textsubscript{2}}.
     \end{itemize}
