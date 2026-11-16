@@ -1,6 +1,3 @@
-(rule
- (copy ../../Version.ml Version.ml))
-
 (executable
  (package herdtools7)
  (name mcat2config)
