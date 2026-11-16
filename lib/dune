@@ -98,6 +98,8 @@
   str
   aslref
   zarith)
+ (modules
+  (:standard \ libdir herdtools_paths root_path))
  (modules_without_implementation
   myRel
   sign
@@ -113,7 +115,19 @@
   wideScalar
   hashInfo))
 
+(library
+ (name libdir)
+ (modules libdir herdtools_paths root_path)
+ (libraries dune-site))
+
 (generate_sites_module
  (module herdtools_paths)
  (sourceroot)
  (sites herdtools7))
+
+(rule
+ (target root_path.ml)
+ (action
+  (write-file
+   %{target}
+   "let v = {source_root|%{env:DUNE_SOURCEROOT=}|source_root}\n")))
