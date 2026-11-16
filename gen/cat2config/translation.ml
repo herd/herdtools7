@@ -327,6 +327,11 @@ type concrete_relax = E.edge predicate_edge list
    [Concrete] and may subsequently be replaced with [Macro] leaves. *)
 type macro_relax = relax_item predicate_edge list
 
+module PredicateShapeMap = Map.Make (struct
+  type t = int * (int * relax) list
+  let compare = compare
+end)
+
 let compare_relax_item lhs rhs =
   match (lhs, rhs) with
   | Concrete lhs, Concrete rhs -> E.compare lhs rhs
@@ -413,12 +418,15 @@ let find_sized_window_with_prefix_suffix size predicate list =
    macro family occurs in this context. Return the first such context. *)
 let find_common_prefix_suffix choices relaxs =
   let size = List.length (R.Set.choose choices) in
+  let relax_table = Hashtbl.create (List.length relaxs) in
+  List.iter (fun relax -> Hashtbl.replace relax_table relax ()) relaxs;
   List.find_map
     (fun relax ->
       find_sized_window_with_prefix_suffix size
         (fun prefix _window suffix ->
           R.Set.for_all
-            (fun choice -> List.mem (insert_choice prefix choice suffix) relaxs)
+            (fun choice ->
+              Hashtbl.mem relax_table (insert_choice prefix choice suffix))
             choices)
         relax)
     relaxs
@@ -428,14 +436,16 @@ let replace_macro_once name choices relaxs =
   match candidate with
   | None -> None
   | Some (prefix, suffix) ->
-      let matched =
+      let matched = Hashtbl.create (R.Set.cardinal choices) in
+      let () =
         R.Set.fold
-          (fun choice matched -> insert_choice prefix choice suffix :: matched)
-          choices []
+          (fun choice () ->
+            Hashtbl.replace matched (insert_choice prefix choice suffix) ())
+          choices ()
       in
       let replacement = prefix @ (Plain (Macro name) :: suffix) in
       let relaxs =
-        List.filter (fun relax -> not (List.mem relax matched)) relaxs
+        List.filter (fun relax -> not (Hashtbl.mem matched relax)) relaxs
       in
       Some (List.sort compare_folded_relax (replacement :: relaxs))
 
@@ -591,7 +601,31 @@ let fold_relaxes relaxs =
         | Predicate relax -> Predicate relax))
       relaxs
   in
-  fold_macros macro_relaxs |> List.map macro_relax_to_ast |> factor_relaxes
+  let predicate_shape relax =
+    let _, predicates =
+      List.fold_left
+        (fun (position,predicates) -> function
+          | Plain _ -> (position + 1,predicates)
+          | Predicate predicate ->
+              (position,(position,predicate) :: predicates))
+        (0,[]) relax in
+    match predicates with
+    | [] -> (0,[])
+    (* The fold prepends predicates, so restore their source order. *)
+    | predicates -> (List.length relax,List.rev predicates) in
+  let groups =
+    List.fold_left
+      (fun groups relax ->
+        PredicateShapeMap.update (predicate_shape relax)
+          (function
+            | None -> Some [relax]
+            | Some relaxs -> Some (relax :: relaxs))
+          groups)
+      PredicateShapeMap.empty macro_relaxs in
+  PredicateShapeMap.bindings groups
+  |> List.concat_map (fun (_,relaxs) -> fold_macros relaxs)
+  |> List.sort compare_folded_relax
+  |> List.map macro_relax_to_ast |> factor_relaxes
 
 let covered_by_pos_star_w = function
   | Plain edge -> begin
@@ -1393,14 +1427,31 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
   let nf = Ir.expand_rmw nf in
   Log.debug (fun m ->
       m "`%s` after expanding RMW endpoints:@.%a" binding Ir.pp_rel_nf nf);
-  let relaxs =
+  let prepare l relaxs =
+    let relaxs =
+      if List.mem Communication prune then
+        add_external_communication_edges l relaxs
+      else relaxs in
+    if List.mem Communication_state prune then
+      add_external_communication_states l relaxs
+    else relaxs in
+  let finish kind relaxs =
+    let relaxs = List.sort_uniq compare relaxs in
+    let relaxs =
+      if List.mem Pos_w prune then prune_relaxes relaxs else relaxs in
+    let relaxs =
+      if List.mem Dpctrl prune then prune_dpctrl_relaxes relaxs else relaxs in
+    let relaxs =
+      if List.mem Dsb_ob prune then prune_dsb_ob_relaxes relaxs else relaxs in
+    List.map (fun relax -> {kind;relax}) (fold_relaxes relaxs) in
+  let safe,mode =
     List.fold_left
-      (fun acc (Ir.Seq _ as seq) ->
+      (fun (safe,mode) (Ir.Seq _ as seq) ->
         match
           resolve_rmw ~partial:(List.mem Amo_m prune)
             ~all:(List.mem Amo_all prune) seq
         with
-        | None -> acc
+        | None -> (safe,mode)
         | Some (Ir.Seq l as seq) ->
             let (Ir.Union seqs) = Ir.compress (Ir.Union [ seq ]) in
             let classified_relaxs =
@@ -1408,33 +1459,16 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
                 (translate_seq ~modes
                    ~communication_state:(List.mem Communication_state prune))
                 seqs in
-            let finish kind relaxs =
-              let relaxs =
-                if List.mem Communication prune then
-                  add_external_communication_edges l relaxs
-                else relaxs in
-              let relaxs =
-                if List.mem Communication_state prune then
-                  add_external_communication_states l relaxs
-                else relaxs in
-              let relaxs = List.sort_uniq compare relaxs in
-              let relaxs =
-                if List.mem Pos_w prune then prune_relaxes relaxs else relaxs in
-              let relaxs =
-                if List.mem Dpctrl prune then prune_dpctrl_relaxes relaxs
-                else relaxs in
-              let relaxs =
-                if List.mem Dsb_ob prune then prune_dsb_ob_relaxes relaxs
-                else relaxs in
-              List.map (fun relax -> {kind;relax}) (fold_relaxes relaxs) in
-            let safe,mode =
+            let seq_safe,seq_mode =
               List.partition_map
                 (fun (mode_specific,relax) ->
                   if mode_specific then Right relax else Left relax)
                 classified_relaxs in
-            acc @ finish Safe safe @ finish Relax mode)
-      [] (Ir.get_union nf)
+            (List.rev_append (prepare l seq_safe) safe,
+             List.rev_append (finish Relax (prepare l seq_mode)) mode))
+      ([],[]) (Ir.get_union nf)
   in
+  let relaxs = finish Safe safe @ mode in
   let outputs = List.sort_uniq compare relaxs in
   let safe = List.filter_map (fun output -> match output.kind with
     | Safe -> Some output.relax
