@@ -22,6 +22,7 @@ Requirements
 
 - OCaml (version >= 4.14.0)
 - dune (version >= 3.14.0)
+- dune-site (version >= 3.14.0)
 - menhir (version >= 20231231)
 - zarith
 - logs
@@ -41,6 +42,8 @@ Build
 -----
 
     % make all
+
+Before installation, executables use the resources (libdirs) in the repository.
 
 Testing
 -------

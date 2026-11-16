@@ -46,9 +46,9 @@ jobs:
       - name: Build
         run: |
           mkdir /artifacts
-          opam exec -- make build PREFIX=binaries DUNE_PROFILE=static
+          opam exec -- make build DUNE_PROFILE=static
           opam exec -- make install PREFIX=/artifacts DUNE_PROFILE=static
-          opam exec -- make build-aslref PREFIX=binaries DUNE_PROFILE=static
+          opam exec -- make build-aslref DUNE_PROFILE=static
           opam exec -- make install-aslref PREFIX=/artifacts DUNE_PROFILE=static
 
       # NOTE: -set-libdir will need to be passed to various binaries, including `herd7` and `litmus7`
