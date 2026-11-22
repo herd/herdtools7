@@ -14,91 +14,68 @@
 // Map-related definitions
 
 constant empty_func
-{
-  "the \hyperlink{def-emptyfunc}{empty function}",
-  math_macro = \emptyfunc,
-};
+  @description "the \hyperlink{def-emptyfunc}{empty function}"
+  @math_macro \emptyfunc;
 
 operator bindings[A,B](f: partial A -> B) -> list0((A, B))
-{
-  math_macro = \bindings,
-  prose_application = "the \hyperlink{relation-bindings}{input-output pairs} of {f}",
-};
+  @math_macro \bindings
+  @application "the \hyperlink{relation-bindings}{input-output pairs} of {f}";
 
 operator bindings_to_map[A,B](bindings: list0((A,B))) -> (partial A -> B)
-{
-  math_macro = \bindingstomap,
-  prose_application = "the \hyperlink{def-bindingstomap}{map whose set of input-output pairs} is given by {bindings}",
-};
+  @math_macro \bindingstomap
+  @application "the \hyperlink{def-bindingstomap}{map whose set of input-output pairs} is given by {bindings}";
 
 operator restrict_map[A,B](f: partial A -> B, dom: powerset(A)) -> (partial A -> B)
-{
-  math_macro = \restrictmapop,
-  custom = true,
-  prose_application = "the \hyperlink{def-restrictfunc}{restriction} of {f} to {dom}",
-};
+  @math_macro \restrictmapop
+  @custom
+  @application "the \hyperlink{def-restrictfunc}{restriction} of {f} to {dom}";
 
-constant none { "the empty \optionalterm{}" };
+constant none @description "the empty \optionalterm{}";
 
 typedef CheckResult
-{
-  "check result",
-  math_macro = \CheckResult,
-} = (True);
+  @description "check result"
+  @math_macro \CheckResult = (True);
 
 typedef Bit
-{ "bit" };
+  @description "bit";
 
 typedef N
-{  "natural number",
-    math_macro = \N,
-} = (N_pos);
+  @description "natural number"
+  @math_macro \N = (N_pos);
 
-constant zero : N { math_macro = \zero, };
-constant one : N { math_macro = \one, };
-constant two : N { math_macro = \two, };
-constant rational_zero : Q { math_macro = \zero, };
+constant zero : N @math_macro \zero;
+constant one : N @math_macro \one;
+constant two : N @math_macro \two;
+constant rational_zero : Q @math_macro \zero;
 
 typedef N_pos
-{
-  "positive natural number",
-  math_macro = \Npos,
-};
+  @description "positive natural number"
+  @math_macro \Npos;
 
 typedef Z
-{
-  "integer",
-  math_macro = \Z,
-} =
+  @description "integer"
+  @math_macro \Z =
   // A subset of the integers:
   | (N);
 
 typedef Q
-{
-  "rational",
-  math_macro = \Q,
-} =
+  @description "rational"
+  @math_macro \Q =
   // A subset of the rational numbers:
-  | Q_nonzero { "non-zero rational", math_macro = \Qnonzero }
+  | Q_nonzero @description "non-zero rational" @math_macro \Qnonzero
 ;
 
 typedef ascii
-{
-  "ASCII character",
-  math_macro = \REasciichar,
-};
+  @description "ASCII character"
+  @math_macro \REasciichar;
 
 typedef Identifier
-{
-  "identifier",
-  math_macro = \Identifier,
-} = list0(ascii);
+  @description "identifier"
+  @math_macro \Identifier = list0(ascii);
 
 typedef Strings
-{
-  "string",
-  math_macro = \Strings,
-} =
+  @description "string"
+  @math_macro \Strings =
   // Identifiers are a subset of strings but distinguishing
   // between proper identifiers and non-identifier strings
   // is too complicated to achieve with a type system.
@@ -106,47 +83,38 @@ typedef Strings
 ;
 
 constant line_feed : Strings
-{
-  "the string consisting of the line feed character",
-  math_macro = \linefeed,
-};
+  @description "the string consisting of the line feed character"
+  @math_macro \linefeed;
 
 constant main : Identifier
-{
-  "the subprogram name \texttt{main}",
-  math_macro = \vmain,
-};
+  @description "the subprogram name \texttt{main}"
+  @math_macro \vmain;
 
 constant discard_var : Identifier
-{
-  "the discard identifier \discardvar{}",
-  math_macro = \discardvar,
-};
+  @description "the discard identifier \discardvar{}"
+  @math_macro \discardvar;
 
 typedef ASTLabels
-{
-  "\hyperlink{type-ASTLabels}{AST label}",
-  math_macro = \ASTLabels,
-};
+  @description "\hyperlink{type-ASTLabels}{AST label}"
+  @math_macro \ASTLabels;
 
 // Note: This is a simplification of the data type used
 // by the implementation. Specifically, the scope field
 // in the implementation can be derived from the name,
 // and is thus dropped.
 // Further, we replace the implementation record with a pair.
-typedef TAbsField {
-  "\absolutebitfields",
-  math_macro = \TAbsField
-} =
+typedef TAbsField
+  @description "\absolutebitfields"
+  @math_macro \TAbsField =
   (name: list0(Identifier), slice: list0(Z))
-  { "the absolute field with name given by {name} and slice given by {slice}" }
+    @description "the absolute field with name given by {name} and slice given by {slice}"
 ;
 
-typedef def_use_name { "subprogram identifier kind" } =
+typedef def_use_name @description "subprogram identifier kind" =
     | Subprogram(id: Identifier)
-    { "the subprogram identifier given by {id}" }
+      @description "the subprogram identifier given by {id}"
     | Other(id: Identifier)
-    { "the non-subprogram identifier given by {id}" }
+      @description "the non-subprogram identifier given by {id}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -155,787 +123,598 @@ typedef def_use_name { "subprogram identifier kind" } =
 // are made available to ordinary relations.
 
 operator fresh_identifier() -> Identifier
-{
-  math_macro = \freshidentifier,
-  prose_application = "a \hyperlink{def-freshvariables}{fresh identifier}",
-};
+  @math_macro \freshidentifier
+  @application "a \hyperlink{def-freshvariables}{fresh identifier}";
 
 // Converts a list to the sequence of its indices, starting from 0.
 operator indices[T](l: list0(T)) -> (indices: list0(N))
-{
-  math_macro = \indicesop,
-  prose_application = "the \hyperlink{def-listrange}{list of indices} for {l}",
-};
+  @math_macro \indicesop
+  @application "the \hyperlink{def-listrange}{list of indices} for {l}";
 
 operator ast_label[T](node: T) -> ASTLabels
-{
-  math_macro = \astlabelop,
-  prose_application = "the \astlabelterm{} for {node}",
-};
+  @math_macro \astlabelop
+  @application "the \astlabelterm{} for {node}";
 
 typedef TStructured = (T_Record(list0(field))) | (T_Exception(list0(field))) | (T_Collection(list0(field)));
 operator make_structured(l: ASTLabels, fields: list0(field)) -> TStructured
-{
-  math_macro = \makestructured,
-  custom = true,
-  prose_application = "the \structuredtypeterm{} with \astlabelterm{} {l} and fields given by {fields}",
-};
+  @math_macro \makestructured
+  @custom
+  @application "the \structuredtypeterm{} with \astlabelterm{} {l} and fields given by {fields}";
 
 operator map_update[K,V](map: partial K -> V, key: K, value: V) -> (partial K -> V)
-{
-  math_macro = \mapupdate,
-  custom = true,
-  prose_application = "the map given by {map} \hyperlink{def-mapupdate}{updated} by binding {key} to {value}",
-};
+  @math_macro \mapupdate
+  @custom
+  @application "the map given by {map} \hyperlink{def-mapupdate}{updated} by binding {key} to {value}";
 
 operator dom[K,V](map: partial K -> V) -> powerset(K)
-{
-  math_macro = \domop,
-  prose_application = "the \hyperlink{def-dom}{domain} of the map given by {map}",
-};
+  @math_macro \domop
+  @application "the \hyperlink{def-dom}{domain} of the map given by {map}";
 
 operator map_apply[K,V](map: partial K -> V, key: K) -> V
-{
-  custom = true,
-  math_macro = \mapapplyop,
-  prose_application = "the application of the map given by {map} to {key}",
-};
+  @custom
+  @math_macro \mapapplyop
+  @application "the application of the map given by {map} to {key}";
 
 operator sort[T](unsorted: list0(T), comparator: fun T -> Sign) -> list0(T)
-{
-  math_macro = \sortop,
-  custom = true,
-  prose_application = "the list given by {unsorted} sorted according to {comparator}",
-};
+  @math_macro \sortop
+  @custom
+  @application "the list given by {unsorted} sorted according to {comparator}";
 
 operator sign(q: Q) -> Sign
-{
-  custom = true,
-  math_macro = \signop,
-  prose_application = "the \hyperlink{def-sign}{sign} of {q}",
-};
+  @custom
+  @math_macro \signop
+  @application "the \hyperlink{def-sign}{sign} of {q}";
 
 ////////////////////////////////////////
 // Set-related definitions
 
 operator list_map[A,B](bound_variable: A, elements: list0(A), body: B) -> (new_elements: list0(B))
-{
-  math_macro = \listmap,
-  prose_application = "the list where for each {bound_variable} in {elements} the corresponding value is given by {body}",
-};
+  @math_macro \listmap
+  @application "the list where for each {bound_variable} in {elements} the corresponding value is given by {body}";
 
 operator list_map_union[A,B](bound_variable: A, elements: list0(A), body: powerset(B)) -> (new_elements: powerset(B))
-{
-  math_macro = \listmapunion,
-  prose_application = "the union of sets where for each {bound_variable} in {elements} the corresponding set is given by {body}",
-};
+  @math_macro \listmapunion
+  @application "the union of sets where for each {bound_variable} in {elements} the corresponding set is given by {body}";
 
 operator list_filter[T](bound_variable: T, elements: list0(T), condition: Bool) -> (new_elements: list0(T))
-{
-  math_macro = \listfilter,
-  prose_application = "the sublist of {elements} containing each {bound_variable} such that {condition}"
-};
+  @math_macro \listfilter
+  @application "the sublist of {elements} containing each {bound_variable} such that {condition}";
 
 operator filter_option_list[T](elements: list0(option(T))) -> (new_elements: list0(T))
-{
-  math_macro = \filteroptionlist,
-  prose_application = "the non-$\none$ elements of {elements} in the order of appearance",
-};
+  @math_macro \filteroptionlist
+  @application "the non-$\none$ elements of {elements} in the order of appearance";
 
 // Constructs a list out of a finite number of arguments.
 variadic operator make_list[T](elements: list1(T)) -> list1(T)
-{
-  math_macro = \makelist,
-  prose_application = "the list consisting of {elements}",
-};
+  @math_macro \makelist
+  @application "the list consisting of {elements}";
 
 variadic operator match_list[T](elements: list0(T)) -> list0(T)
-{
-  math_macro = \makelist,
-  prose_application = "the list consisting of {elements}",
-};
+  @math_macro \makelist
+  @application "the list consisting of {elements}";
 
 operator make_singleton_list[T](e: T) -> list1(T)
-{
-  math_macro = \makelist,
-  prose_application = "the singleton list for {e}",
-};
+  @math_macro \makelist
+  @application "the singleton list for {e}";
 
 operator match_singleton_list[T](e: T) -> list0(T)
-{
-  math_macro = \makelist,
-  prose_application = "the singleton list for {e}",
-};
+  @math_macro \makelist
+  @application "the singleton list for {e}";
 
 operator range_list(from: Z, to: Z) -> list1(Z)
-{
-  math_macro = \rangelistop,
-  custom = true,
-  prose_application = "the \hyperlink{def-range}{range} of integers from {from} to {to}",
-};
+  @math_macro \rangelistop
+  @custom
+  @application "the \hyperlink{def-range}{range} of integers from {from} to {to}";
 
 operator list_len[T](l: list0(T)) -> N
-{
-  math_macro = \listlen,
-  prose_application = "the length of {l}"
-};
+  @math_macro \listlen
+  @application "the length of {l}";
 
 operator same_length[A,B](lhs: list0(A), rhs: list0(B)) -> Bool
-{
-  math_macro = \samelengthop,
-  custom = true,
-  prose_application = "the lists given by {lhs} and {rhs} have the same length",
-};
+  @math_macro \samelengthop
+  @custom
+  @application "the lists given by {lhs} and {rhs} have the same length";
 
 // Concatenates a fixed number of lists into a single list.
 variadic operator concat[T](lists: list0(list0(T))) -> list0(T)
-{
-  associative = true,
-  math_macro = \concat,
-  prose_application = "the concatenation of {lists}",
-};
+  @associative
+  @math_macro \concat
+  @application "the concatenation of {lists}";
 
 // Flattens a list of lists into one list that concatenates
 // all of the input lists.
 operator list_flatten[T](ll: list0(list0(T))) -> list0(T)
-{
-  math_macro = \concatlist,
-  prose_application = "the \hyperlink{relation-concatlist}{flattening} of the list of lists given by {ll}",
-};
+  @math_macro \concatlist
+  @application "the \hyperlink{relation-concatlist}{flattening} of the list of lists given by {ll}";
 
 operator list_set[T](s: powerset(T)) -> list0(T)
-{
-  math_macro = \listset,
-  prose_application = "the listing of members of the set given by {s}",
-};
+  @math_macro \listset
+  @application "the listing of members of the set given by {s}";
 
 operator cons[T](head: T, tail: list0(T)) -> list1(T)
-{
-  math_macro = \cons,
-  prose_application = "the list whose \head{} is given by {head} and \tail{} is given by {tail}",
-};
+  @math_macro \cons
+  @application "the list whose \head{} is given by {head} and \tail{} is given by {tail}";
 
 // The output type has to be list0, not list1,
 // since we are matching the output to deconstruct it.
 operator match_cons[T](head: T, tail: list0(T)) -> list0(T)
-{
-  math_macro = \cons,
-  prose_application = "the non-empty list whose \head{} is given by {head} and \tail{} is given by {tail}",
-};
+  @math_macro \cons
+  @application "the non-empty list whose \head{} is given by {head} and \tail{} is given by {tail}";
 
 operator match_non_empty_cons[T](head: T, tail: list0(T)) -> list1(T)
-{
-  math_macro = \cons,
-  prose_application = "the non-empty list whose \head{} is given by {head} and \tail{} is given by {tail}",
-};
+  @math_macro \cons
+  @application "the non-empty list whose \head{} is given by {head} and \tail{} is given by {tail}";
 
 operator list_combine[A,B](lst_a: list0(A), lst_b: list0(B)) -> list0((A, B))
-{
-  math_macro = \listcombine,
-  custom = true,
-  prose_application = "the \hyperlink{relation-listcombine}{list of pairs consisting of corresponding elements} from {lst_a} and {lst_b}",
-};
+  @math_macro \listcombine
+  @custom
+  @application "the \hyperlink{relation-listcombine}{list of pairs consisting of corresponding elements} from {lst_a} and {lst_b}";
 
 operator list_cross[A,B](lhs: list0(A), rhs: list0(B)) -> list0((A, B))
-{
-  math_macro = \listcrossop,
-  prose_application = "the \hyperlink{relation-listcross}{list cross-product} of {lhs} and {rhs}",
-};
+  @math_macro \listcrossop
+  @application "the \hyperlink{relation-listcross}{list cross-product} of {lhs} and {rhs}";
 
 operator list_fst[A,B](list_of_pairs: list0((A, B))) -> list0(A)
-{
-  math_macro = \listfst,
-  prose_application = "the list consisting of the first component from each pair in the list of pairs given by {list_of_pairs}",
-};
+  @math_macro \listfst
+  @application "the list consisting of the first component from each pair in the list of pairs given by {list_of_pairs}";
 
 operator list_combine_three[A,B,C](lst1:list0(A), lst2: list0(B), lst3: list0(C)) -> list0((A, B, C))
-{
-  math_macro = \listcombinethree,
-  custom = true,
-  prose_application = "the \hyperlink{relation-listcombinethree}{list of triples consisting of corresponding elements} from {lst1}, {lst2}, and {lst3}",
-};
+  @math_macro \listcombinethree
+  @custom
+  @application "the \hyperlink{relation-listcombinethree}{list of triples consisting of corresponding elements} from {lst1}, {lst2}, and {lst3}";
 
 operator list_max[T](lst: list0(T)) -> Z
-{
-  math_macro = \listmax,
-  prose_application = "the maximal integer in {lst}",
-};
+  @math_macro \listmax
+  @application "the maximal integer in {lst}";
 
 operator assoc_opt[T](lst: list0((Identifier, T)), id: Identifier) -> option(T)
-{
-  math_macro = \assocopt,
-  custom = true,
-  prose_application = "the element of {lst} associated with {id}",
-};
+  @math_macro \assocopt
+  @custom
+  @application "the element of {lst} associated with {id}";
 
 operator listprefix[T](lhs: list0(T), rhs: list0(T)) -> Bool
-{
-  math_macro = \listprefix,
-  custom = true,
-  prose_application = "the list given by {lhs} is a prefix of the list given by {rhs}",
-};
+  @math_macro \listprefix
+  @custom
+  @application "the list given by {lhs} is a prefix of the list given by {rhs}";
 
 // A type conversion in case we know that the input
 // list must be non-empty.
 operator match_non_empty_list[T](lst: list0(T)) -> list1(T)
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{lst}"
-};
+  @math_macro \identityop
+  @typecast
+  @application "{lst}";
 
 // Constructs a set out of a fixed list of expressions.
 variadic operator make_set[T](members: list1(T)) -> powerset_finite(T)
-{
-  math_macro = \makeset,
-  prose_application = "the set consisting of {members}",
-};
+  @math_macro \makeset
+  @application "the set consisting of {members}";
 
 variadic operator match_set[T](members: list1(T)) -> powerset(T)
-{
-  math_macro = \makeset,
-  prose_application = "the set consisting of {members}",
-};
+  @math_macro \makeset
+  @application "the set consisting of {members}";
 
 operator list_to_set[T](s: list0(T)) -> powerset_finite(T)
-{
-  math_macro = \listassetop,
-  prose_application = "the list {s} viewed as a set",
-};
+  @math_macro \listassetop
+  @application "the list {s} viewed as a set";
 
 operator range(from: Z, to: Z) -> list1(Z)
-{
-  math_macro = \rangeop,
-  custom = true,
-  prose_application = "the \hyperlink{def-range}{range} of values between {from} and {to}, inclusive",
-};
+  @math_macro \rangeop
+  @custom
+  @application "the \hyperlink{def-range}{range} of values between {from} and {to}, inclusive";
 
 ////////////////////////////////////////
 // Set-related definitions
 
 operator set_as_finite[T](s: powerset(T)) -> powerset_finite(T)
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{s}",
-};
+  @math_macro \identityop
+  @typecast
+  @application "{s}";
 
 operator set_from_list[A,B](bound_variable: A, elements: list0(A), mapped_elem: B) -> (new_elements: powerset(B))
-{
-  math_macro = \setfromlist,
-  prose_application = "the set where for each binding of {bound_variable} to an element of {elements},
-   there is a corresponding element for {mapped_elem}",
-};
+  @math_macro \setfromlist
+  @application "the set where for each binding of {bound_variable} to an element of {elements},
+   there is a corresponding element for {mapped_elem}";
 
 operator range_set(low: Z, high: Z) -> powerset_finite(Z)
-{
-  math_macro = \rangesetop,
-  custom = true,
-  prose_application = "the set of values between {low} and {high}, inclusive",
-};
+  @math_macro \rangesetop
+  @custom
+  @application "the set of values between {low} and {high}, inclusive";
 
 // The size of a finite set.
 operator cardinality[T](s: powerset(T)) -> N
-{
-  math_macro = \cardinality,
-  prose_application = "the \hyperlink{relation-cardinality}{cardinality} of the set given by {s}",
-};
+  @math_macro \cardinality
+  @application "the \hyperlink{relation-cardinality}{cardinality} of the set given by {s}";
 
 operator member[T](x: T, s: powerset(T)) -> Bool
-{
-  math_macro = \member,
-  prose_application = "{x} is in {s}",
-};
+  @math_macro \member
+  @application "{x} is in {s}";
 
 operator not_member[T](x: T, s: powerset(T)) -> Bool
-{
-  math_macro = \notmember,
-  prose_application = "{x} is not in {s}",
-};
+  @math_macro \notmember
+  @application "{x} is not in {s}";
 
 operator subseteq[T](lhs: powerset(T), rhs: powerset(T)) -> Bool
-{
-  math_macro = \subseteq,
-  prose_application = "{lhs} is a subset of or equal to {rhs}"
-};
+  @math_macro \subseteq
+  @application "{lhs} is a subset of or equal to {rhs}";
 
 variadic operator union[T](sets: list1(powerset(T))) -> powerset(T)
-{
-  math_macro = \cup,
-  associative = true,
-  prose_application = "the union of {sets}",
-};
+  @math_macro \cup
+  @associative
+  @application "the union of {sets}";
 
 variadic operator disjoint_union[T](sets: list1(powerset(T))) -> powerset(T)
-{
-  math_macro = \disjointunion,
-  associative = true,
-  prose_application = "the disjoint union of {sets}",
-};
+  @math_macro \disjointunion
+  @associative
+  @application "the disjoint union of {sets}";
 
 variadic operator union_finite[T](sets: list1(powerset_finite(T))) -> powerset_finite(T)
-{
-  math_macro = \cup,
-  associative = true,
-  prose_application = "the union of {sets}",
-};
+  @math_macro \cup
+  @associative
+  @application "the union of {sets}";
 
 operator union_list[T](sets: list0(powerset(T))) -> powerset(T)
-{
-  math_macro = \unionlistop,
-  prose_application = "the union of all sets in {sets}",
-};
+  @math_macro \unionlistop
+  @application "the union of all sets in {sets}";
 
 operator union_list_finite[T](sets: list0(powerset(T))) -> powerset_finite(T)
-{
-  math_macro = \unionlistop,
-  prose_application = "the union of all sets in {sets}",
-};
+  @math_macro \unionlistop
+  @application "the union of all sets in {sets}";
 
 variadic operator intersect[T](sets: list0(powerset(T))) -> powerset(T)
-{
-  math_macro = \cap,
-  associative = true,
-  prose_application = "the intersection of {sets}",
-};
+  @math_macro \cap
+  @associative
+  @application "the intersection of {sets}";
 
 variadic operator intersect_finite[T](sets: list1(powerset_finite(T))) -> powerset_finite(T)
-{
-  math_macro = \cap,
-  associative = true,
-  prose_application = "the intersection of {sets}"
-};
+  @math_macro \cap
+  @associative
+  @application "the intersection of {sets}";
 
 operator set_min[T](s: powerset(T)) -> Z
-{
-  math_macro = \setmin,
-  prose_application = "the minimal integer in {s}",
-};
+  @math_macro \setmin
+  @application "the minimal integer in {s}";
 
 operator set_max[T](s: powerset(T)) -> Z
-{
-  math_macro = \setmax,
-  prose_application = "the maximal integer in {s}",
-};
+  @math_macro \setmax
+  @application "the maximal integer in {s}";
 
 operator as_rational(z: Z) -> Q
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{z}",
-};
+  @math_macro \identityop
+  @typecast
+  @application "{z}";
 
 operator round_up(q: Q) -> Z
-{
-  math_macro = \roundup,
-  prose_application = "{q} rounded up to the closest integer",
-};
+  @math_macro \roundup
+  @application "{q} rounded up to the closest integer";
 
 operator round_down(q: Q) -> Z
-{
-  math_macro = \rounddown,
-  prose_application = "{q} rounded down to the closest integer",
-};
+  @math_macro \rounddown
+  @application "{q} rounded down to the closest integer";
 
 operator fraction(a: Z, b: Z) -> Q
-{
-  math_macro = \fractionop,
-  custom = true,
-  prose_application = "the fraction for {a}/{b}",
-};
+  @math_macro \fractionop
+  @custom
+  @application "the fraction for {a}/{b}";
 
 // Casts the argument to a positive natural number.
 operator n_to_n_pos(n: N) -> N_pos
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{n}",
-};
+  @math_macro \identityop
+  @typecast
+  @application "{n}";
 
 operator z_to_n(z: Z) -> N
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{z}",
-};
+  @math_macro \identityop
+  @typecast
+  @application "{z}";
 
 operator abs_value(z: Z) -> N
-{
-  math_macro = \absvalueop,
-  prose_application = "the absolute value of {z}",
-};
+  @math_macro \absvalueop
+  @application "the absolute value of {z}";
 
 operator numbered_identifier(prefix: Identifier, n: N) -> (result: Identifier)
-{
-  math_macro = \numberedidentifierop,
-  associative = true,
-  custom = true,
-  prose_application = "the identifier obtained by appending to {prefix} the string representation of the number given by {n}",
-};
+  @math_macro \numberedidentifierop
+  @associative
+  @custom
+  @application "the identifier obtained by appending to {prefix} the string representation of the number given by {n}";
 
 operator negate_bit(b: Bit) -> Bit
-{
-  math_macro = \negatebit,
-  custom = true,
-  prose_application = "the bit-negation of {b}",
-};
+  @math_macro \negatebit
+  @custom
+  @application "the bit-negation of {b}";
 
 operator and_bit(a: Bit, b: Bit) -> Bit
-{
-  math_macro = \land,
-  prose_application = "the bit-level conjunction of {a} and {b}",
-};
+  @math_macro \land
+  @application "the bit-level conjunction of {a} and {b}";
 
 operator or_bit(a: Bit, b: Bit) -> Bit
-{
-  math_macro = \lor,
-  prose_application = "the bit-level disjunction of {a} and {b}",
-};
+  @math_macro \lor
+  @application "the bit-level disjunction of {a} and {b}";
 
 // Same as num_negate, except for the prose, which is intended
 // for compound sub-expressions.
 operator num_negate_compound[NumType](x: NumType) -> NumType
-{
-  math_macro = \numnegate,
-  prose_application = "the negation of the value given by {x}",
-};
+  @math_macro \numnegate
+  @application "the negation of the value given by {x}";
 
 ////////////////////////////////////////
 // Execution graph operators
 
 operator ReadEffect(x: Identifier) -> (N, read: effect_type, Identifier)
-{
-  math_macro = \ReadEffectop,
-  prose_application = "the \hyperlink{type-Read}{Read Effect} for {x}"
-};
+  @math_macro \ReadEffectop
+  @application "the \hyperlink{type-Read}{Read Effect} for {x}";
 
 operator WriteEffect(x: Identifier) -> (N, write: effect_type, Identifier)
-{
-  math_macro = \WriteEffectop,
-  prose_application = "the \hyperlink{type-Write}{Write Effect} for {x}"
-};
+  @math_macro \WriteEffectop
+  @application "the \hyperlink{type-Write}{Write Effect} for {x}";
 
 variadic operator parallel(graphs: list1(XGraphs)) -> XGraphs
-{
-  math_macro = \parallelcomp,
-  associative = true,
-  prose_application = "the parallel composition of {graphs}",
-};
+  @math_macro \parallelcomp
+  @associative
+  @application "the parallel composition of {graphs}";
 
 operator parallel_graphs(graphs: list0(XGraphs)) -> (g: XGraphs)
-{
-  math_macro = \parallelgraphs,
-  prose_application = "the parallel composition of {graphs}",
-};
+  @math_macro \parallelgraphs
+  @application "the parallel composition of {graphs}";
 
 variadic operator ordered_data(graphs: list1(XGraphs)) -> XGraphs
-{
-  associative = true,
-  math_macro = \ordereddata,
-  prose_application = "the ordered composition of {graphs} with the $\asldata$ edge",
-};
+  @associative
+  @math_macro \ordereddata
+  @application "the ordered composition of {graphs} with the $\asldata$ edge";
 
 variadic operator ordered_ctrl(graphs: list1(XGraphs)) -> XGraphs
-{
-  associative = true,
-  math_macro = \orderedctrl,
-  prose_application = "the ordered composition of {graphs} with the $\aslctrl$ edge",
-};
+  @associative
+  @math_macro \orderedctrl
+  @application "the ordered composition of {graphs} with the $\aslctrl$ edge";
 
 variadic operator ordered_po(graphs: list1(XGraphs)) -> XGraphs
-{
-  associative = true,
-  math_macro = \orderedpo,
-  prose_application = "the ordered composition of {graphs} with the $\aslpo$ edge",
-};
+  @associative
+  @math_macro \orderedpo
+  @application "the ordered composition of {graphs} with the $\aslpo$ edge";
 
 operator graph_of[T](c: T) -> XGraphs
-{
-  math_macro = \graphof,
-  prose_application = "the \executiongraphterm{} of {c}"
-};
+  @math_macro \graphof
+  @application "the \executiongraphterm{} of {c}";
 
 operator with_graph[T](c: T, g: XGraphs) -> T
-{
-  custom = true,
-  math_macro = \withgraph,
-  prose_application = "the configuration {c} with its \executiongraphterm{} updated to {g}"
-};
+  @custom
+  @math_macro \withgraph
+  @application "the configuration {c} with its \executiongraphterm{} updated to {g}";
 
 operator environ_of[T](c: T) -> envs
-{
-  math_macro = \environof,
-  prose_application = "the \environmentterm{} of {c}",
-};
+  @math_macro \environof
+  @application "the \environmentterm{} of {c}";
 
 operator with_environ[T](c: T, e: envs) -> T
-{
-  custom = true,
-  math_macro = \withenviron,
-  prose_application = "the configuration {c} with its environment updated to {e}"
-};
+  @custom
+  @math_macro \withenviron
+  @application "the configuration {c} with its environment updated to {e}";
 
 operator ReturningConfig() -> TReturning
-{
-  math_macro = \ReturningConfig,
-  prose_application = "a \hyperlink{def-returningconfig}{returning configuration}",
-};
+  @math_macro \ReturningConfig
+  @application "a \hyperlink{def-returningconfig}{returning configuration}";
 
 operator ThrowingConfig() -> TThrowing
-{
-  math_macro = \ThrowingConfig,
-  prose_application = "a \hyperlink{def-throwingconfig}{throwing configuration}",
-};
+  @math_macro \ThrowingConfig
+  @application "a \hyperlink{def-throwingconfig}{throwing configuration}";
 
 operator DynErrorConfig() -> TDynError
-{
-  math_macro = \DynErrorConfig,
-  prose_application = "the \hyperlink{def-errorconfig}{dynamic error configuration}",
-};
+  @math_macro \DynErrorConfig
+  @application "the \hyperlink{def-errorconfig}{dynamic error configuration}";
 
 operator DivergingConfig() -> TDiverging
-{
-  math_macro = \DivergingConfig,
-  prose_application = "the \hyperlink{def-divergingconfig}{diverging configuration}",
-};
+  @math_macro \DivergingConfig
+  @application "the \hyperlink{def-divergingconfig}{diverging configuration}";
 
 operator nvbool(b: Bool) -> NV_Literal(L_Bool(Bool))
-{
-  math_macro = \nvboolop,
-  prose_application = "the \nativevalueterm{} for the Boolean given by {b}",
-};
+  @math_macro \nvboolop
+  @application "the \nativevalueterm{} for the Boolean given by {b}";
 
 operator nvint(z: Z) -> NV_Literal(L_Int(Z))
-{
-  math_macro = \nvintop,
-  prose_application = "the \nativevalueterm{} for the integer given by {z}",
-};
+  @math_macro \nvintop
+  @application "the \nativevalueterm{} for the integer given by {z}";
 
 operator nvbitvector(bits: list0(Bit)) -> NV_Literal(L_Bitvector(list0(Bit)))
-{
-  math_macro = \nvbitvectorop,
-  prose_application = "the \nativevalueterm{} for the bitvector given by {bits}",
-};
+  @math_macro \nvbitvectorop
+  @application "the \nativevalueterm{} for the bitvector given by {bits}";
 
 operator nvstring(s: Strings) -> NV_Literal(L_String(Strings))
-{
-  math_macro = \nvstringop,
-  prose_application = "the \nativevalueterm{} for the string given by {s}",
-};
+  @math_macro \nvstringop
+  @application "the \nativevalueterm{} for the string given by {s}";
 
 ////////////////////////////////////////
 // AST abbreviations
 
 constant unconstrained_integer : ty
-{
-  "the \unconstrainedintegertypeterm{}",
-  math_macro = \unconstrainedinteger
-};
+  @description "the \unconstrainedintegertypeterm{}"
+  @math_macro \unconstrainedinteger;
 
 operator ELint(n: Z) -> expr
-{
-  math_macro = \ELInt,
-  prose_application = "(the literal expression) {n}",
-};
+  @math_macro \ELInt
+  @application "(the literal expression) {n}";
 
 operator AbbrevEBinop(op: binop, left: expr, right: expr) -> expr
-{
-  math_macro = \AbbrevEBinop,
-  prose_application = "the binary expression for {op}, left operand given by {left}, and right operand given by {right}",
-};
+  @math_macro \AbbrevEBinop
+  @application "the binary expression for {op}, left operand given by {left}, and right operand given by {right}";
 
 operator AbbrevECond(test: expr, true_branch: expr, false_branch: expr) -> expr
-{
-  math_macro = \AbbrevECond,
-  prose_application = "the condition expression with test given by {test}, true branch given by {true_branch}, and false branch given by {false_branch}",
-};
+  @math_macro \AbbrevECond
+  @application "the condition expression with test given by {test}, true branch given by {true_branch}, and false branch given by {false_branch}";
 
 operator AbbrevConstraintRange(e1: expr, e2: expr) -> int_constraint
-{
-  math_macro = \AbbrevConstraintRangeOp,
-  custom = true,
-  prose_application = "the \rangeconstraintterm{} for the start expression given by {e1} and end expression given by {e2}",
-};
+  @math_macro \AbbrevConstraintRangeOp
+  @custom
+  @application "the \rangeconstraintterm{} for the start expression given by {e1} and end expression given by {e2}";
 
 operator AbbrevConstraintExact(e: expr) -> int_constraint
-{
-  math_macro = \AbbrevConstraintExactOp,
-  prose_application = "the \exactconstraintterm{} for {e}",
-};
+  @math_macro \AbbrevConstraintExactOp
+  @application "the \exactconstraintterm{} for {e}";
 
 ////////////////////////////////////////////////////////////////////////////////
 // Syntax-related definitions
-typedef regex {
-  "regular expression"
-};
+typedef regex @description "regular expression";
 
 constant int_lit_regex : regex
-{
-  "the regular expression for integer literals",
-  math_macro = \REintlit,
-};
+  @description "the regular expression for integer literals"
+  @math_macro \REintlit;
 
 operator Lang(r : regex) -> (l: powerset(Strings))
-{
-  math_macro = \Lang,
-  prose_application = "the set of strings (regular language) defined by the regular expression given by {r}",
-};
+  @math_macro \Lang
+  @application "the set of strings (regular language) defined by the regular expression given by {r}";
 
 ////////////////////////////////////////////////////////////////////////////////
 // Types for Symbolic Equivalence Testing
-constant negative_sign : Sign { "the negative sign", math_macro = \negativesign };
-constant positive_sign : Sign { "the positive sign", math_macro = \positivesign };
-constant equal_sign : Sign { "the equal sign", math_macro = \equalsign };
-typedef Sign { "sign" } =
+constant negative_sign : Sign @description "the negative sign" @math_macro \negativesign;
+constant positive_sign : Sign @description "the positive sign" @math_macro \positivesign;
+constant equal_sign : Sign @description "the equal sign" @math_macro \equalsign;
+typedef Sign @description "sign" =
     constants_set(negative_sign, positive_sign, equal_sign)
 ;
 
-typedef unitary_monomial { "unitary monomial" } = partial Identifier -> N_pos;
-typedef polynomial { "polynomial" } = partial unitary_monomial -> Q;
-typedef monomial { "monomial" } = (exponents: unitary_monomial, factor:Q);
+typedef unitary_monomial @description "unitary monomial" = partial Identifier -> N_pos;
+typedef polynomial @description "polynomial" = partial unitary_monomial -> Q;
+typedef monomial @description "monomial" = (exponents: unitary_monomial, factor:Q);
 render symbolic_expressions = polynomial(-), unitary_monomial(-),  monomial(-);
-constant CannotBeTransformed {
-  "the \hyperlink{constant-CannotBeTransformed}{cannot-be-transformed} constant",
-  math_macro = \CannotBeTransformed
-};
+constant CannotBeTransformed
+  @description "the \hyperlink{constant-CannotBeTransformed}{cannot-be-transformed} constant"
+  @math_macro \CannotBeTransformed;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Untyped AST
 ////////////////////////////////////////////////////////////////////////////////
 
-ast literal { "literal" } =
+ast literal @description "literal" =
     | L_Int(whole_number: Z)
-    { "the integer literal for {whole_number}" }
+      @description "the integer literal for {whole_number}"
     | L_Bool(boolean_value: Bool)
-    { "the Boolean literal for {boolean_value}" }
+      @description "the Boolean literal for {boolean_value}"
     | L_Real(rational_number: Q)
-    { "the rational literal for {rational_number}" }
+      @description "the rational literal for {rational_number}"
     | L_Bitvector(bits: list0(Bit))
-    { "the bitvector literal for {bits}" }
+      @description "the bitvector literal for {bits}"
     | L_String(string: Strings)
-    { "the string literal for {string}" }
+      @description "the string literal for {string}"
     | L_Label(enumeration_label: Identifier)
-    { "the enumeration label {enumeration_label}" }
+      @description "the enumeration label {enumeration_label}"
 ;
 
-constant label_L_Int : ASTLabels { math_macro = \LInt };
-constant label_L_Bool : ASTLabels { math_macro = \LBool };
-constant label_L_Real : ASTLabels { math_macro = \LReal };
-constant label_L_Bitvector : ASTLabels { math_macro = \LBitvector };
-constant label_L_String : ASTLabels { math_macro = \LString };
-constant label_L_Label : ASTLabels { math_macro = \LLabel };
+constant label_L_Int : ASTLabels @math_macro \LInt;
+constant label_L_Bool : ASTLabels @math_macro \LBool;
+constant label_L_Real : ASTLabels @math_macro \LReal;
+constant label_L_Bitvector : ASTLabels @math_macro \LBitvector;
+constant label_L_String : ASTLabels @math_macro \LString;
+constant label_L_Label : ASTLabels @math_macro \LLabel;
 
-ast unop { "unary operator" } =
+ast unop @description "unary operator" =
     | BNOT
-    { "the Boolean negation operator" }
+      @description "the Boolean negation operator"
     | NEG
-    { "the number negation operator" }
+      @description "the number negation operator"
     | NOT
-    { "the bitvector negation operator" }
+      @description "the bitvector negation operator"
 ;
 
-ast binop { "binary operator" } =
+ast binop @description "binary operator" =
     | BAND
-    { "the Boolean conjunction operator" }
+      @description "the Boolean conjunction operator"
     | BOR
-    { "the Boolean disjunction operator" }
+      @description "the Boolean disjunction operator"
     | IMPL
-    { "the Boolean implication operator" }
+      @description "the Boolean implication operator"
     | BEQ
-    { "the Boolean bi-implication operator" }
+      @description "the Boolean bi-implication operator"
     | EQ
-    { "the equality operator" }
+      @description "the equality operator"
     | NE
-    { "the inequality operator" }
+      @description "the inequality operator"
     | GT
-    { "the greater than operator" }
+      @description "the greater than operator"
     | GE
-    { "the greater than or equal to operator" }
+      @description "the greater than or equal to operator"
     | LT
-    { "the less than operator" }
+      @description "the less than operator"
     | LE
-    { "the less than or equal to operator" }
+      @description "the less than or equal to operator"
     | ADD
-    { "the addition operator" }
+      @description "the addition operator"
     | SUB
-    { "the subtraction operator" }
+      @description "the subtraction operator"
     | OR
-    { "the bitvector or operator" }
+      @description "the bitvector or operator"
     | XOR
-    { "the bitvector xor operator" }
+      @description "the bitvector xor operator"
     | AND
-    { "the bitvector and operator" }
+      @description "the bitvector and operator"
     | MUL
-    { "the multiplication operator" }
+      @description "the multiplication operator"
     | DIV
-    { "the exact division operator" }
+      @description "the exact division operator"
     | DIVRM
-    { "the rounding division operator" }
+      @description "the rounding division operator"
     | MOD
-    { "the modulus operator" }
+      @description "the modulus operator"
     | SHL
-    { "the shift left operator" }
+      @description "the shift left operator"
     | SHR
-    { "the shift right operator" }
+      @description "the shift right operator"
     | RDIV
-    { "the rational division operator" }
+      @description "the rational division operator"
     | POW
-    { "the exponentiation operator" }
+      @description "the exponentiation operator"
     | BV_CONCAT
-    { "the bitvector concatenation operator" }
+      @description "the bitvector concatenation operator"
     | STR_CONCAT
-    { "the string concatenation operator" }
+      @description "the string concatenation operator"
 ;
 
 render unop_and_binop = unop(-), binop(-);
 
-ast expr { "expression" } =
+ast expr @description "expression" =
 ////////////////////////////////////////////////
 // Unyped AST
 ////////////////////////////////////////////////
     | E_Literal(value: literal)
-    { "the literal expression for {value}" }
+      @description "the literal expression for {value}"
     | E_Var(name: Identifier)
-    { "the variable expression for {name}" }
+      @description "the variable expression for {name}"
     | E_ATC(source: expr, type: ty)
-    { "the asserting type conversion for {source} and the type given by {type}" }
+      @description "the asserting type conversion for {source} and the type given by {type}"
     | E_Binop(binary_operator: binop, left: expr, right: expr)
-    { "the binary expression for {binary_operator}, left operand given by {left}, and right operand given by {right}" }
+      @description "the binary expression for {binary_operator}, left operand given by {left}, and right operand given by {right}"
     | E_Unop(unary_operator: unop, subexpression: expr)
-    { "the unary expression for {unary_operator} and operand given by {subexpression}" }
+      @description "the unary expression for {unary_operator} and operand given by {subexpression}"
     | E_Call(call_descriptor: call)
-    { "the call expression for the call descriptor {call_descriptor}" }
+      @description "the call expression for the call descriptor {call_descriptor}"
     | E_Slice(base: expr, slices: list0(slice))
-    { "the slice expression for the base expression given by {base} and slices given by {slices}" }
+      @description "the slice expression for the base expression given by {base} and slices given by {slices}"
     | E_Cond(test: expr, true_branch: expr, false_branch: expr)
-    { "the condition expression with test given by {test}, true branch given by {true_branch}, and false branch given by {false_branch}", }
+      @description "the condition expression with test given by {test}, true branch given by {true_branch}, and false branch given by {false_branch}"
     | E_GetArray(base: expr, index: expr)
-    { "the array read expression for the array expression given by {base} and index expression given by {index}" }
+      @description "the array read expression for the array expression given by {base} and index expression given by {index}"
     | E_GetField(record: expr, field_name: Identifier)
-    { "the field read expression for the record expression {record} and field name {field_name}" }
+      @description "the field read expression for the record expression {record} and field name {field_name}"
     | E_GetFields(record: expr, field_names: list0(Identifier))
-    { "the multi-field read expression for the record expression given by {record} and field names {field_names}" }
+      @description "the multi-field read expression for the record expression given by {record} and field names {field_names}"
     | E_Record(record_type: ty, field_initializers: list0( (field_name: Identifier, initializer: expr) ))
-    { "the record construction expression for the record type given by {record_type} and field initializers given by {field_initializers}" }
+      @description "the record construction expression for the record type given by {record_type} and field initializers given by {field_initializers}"
     | E_Tuple(components: list1(expr))
-    { "the tuple expression for the components given by {components}" }
+      @description "the tuple expression for the components given by {components}"
     | E_Arbitrary(type: ty)
-    { "the arbitrary value choice expression for {type}" }
+      @description "the arbitrary value choice expression for {type}"
     | E_Pattern(discriminant: expr, matcher: pattern_matcher)
-    { "the pattern expression for the discriminant given by {discriminant} and pattern matcher given by {matcher}" }
+      @description "the pattern expression for the discriminant given by {discriminant} and pattern matcher given by {matcher}"
 
 ////////////////////////////////////////////////
 // Typed AST
 ////////////////////////////////////////////////
     | E_GetItem(base: expr, index: N)
-    { "the expression for accessing the component at the index given by {index} of the tuple expression given by {base}" }
+      @description "the expression for accessing the component at the index given by {index} of the tuple expression given by {base}"
     | E_Array[
         length: expr,
-        array_value: expr { math_macro = \arrayvalue }
+        array_value: expr @math_macro \arrayvalue
       ]
-    { "the array construction expression for an array of length given by {length} and all cells initialized by {array_value}" }
+      @description "the array construction expression for an array of length given by {length} and all cells initialized by {array_value}"
     | E_GetCollectionFields(collection_name: Identifier, field_names: list0(Identifier))
-    { "the multi-field read expression for the collection variable named {collection_name} and fields given by {field_names}" }
+      @description "the multi-field read expression for the collection variable named {collection_name} and fields given by {field_names}"
 ;
 
 render untyped_expr = expr(
@@ -972,65 +751,63 @@ render expr_record = expr(E_Record);
 render expr_tuple = expr(E_Tuple);
 render expr_arbitrary = expr(E_Arbitrary);
 
-render typed_expr { lhs_hypertargets = false } = expr(E_GetItem, E_Array, E_GetCollectionFields);
+render typed_expr @no_lhs_hypertargets = expr(E_GetItem, E_Array, E_GetCollectionFields);
 render expr_array = expr(E_Array);
 
 constant zero_bit : Bit
-{ "\texttt{0}", math_macro = \zerobit };
+  @description "\texttt{0}" @math_macro \zerobit;
 
 constant one_bit : Bit
-{ "\texttt{1}", math_macro = \onebit };
+  @description "\texttt{1}" @math_macro \onebit;
 
 constant x_bit
-{ "\texttt{x}", math_macro = \xbit };
+  @description "\texttt{x}" @math_macro \xbit;
 
-ast pattern { "pattern" } =
+ast pattern @description "pattern" =
     | Pattern_All
-    { "the match-all pattern" }
+      @description "the match-all pattern"
     | Pattern_Geq(subexpression: expr)
-    { "the greater-or-equal pattern for {subexpression}" }
+      @description "the greater-or-equal pattern for {subexpression}"
     | Pattern_Leq(subexpression: expr)
-    { "the less-or-equal pattern for {subexpression}" }
+      @description "the less-or-equal pattern for {subexpression}"
     | Pattern_Mask(mask_constant: list0(constants_set(zero_bit, one_bit, x_bit)))
-    { "the mask pattern for the mask given by {mask_constant}" }
+      @description "the mask pattern for the mask given by {mask_constant}"
     | Pattern_Range(lower: expr, upper: expr)
-    { "the range pattern for the low expression given by {lower} and high expression given by {upper}" }
+      @description "the range pattern for the low expression given by {lower} and high expression given by {upper}"
     | Pattern_Single(subexpression: expr)
-    { "the single-expression pattern for {subexpression}" }
+      @description "the single-expression pattern for {subexpression}"
 ;
 
-ast pattern_kind { "pattern kind" } =
+ast pattern_kind @description "pattern kind" =
     | Positive
-    { "the positive pattern kind" }
+      @description "the positive pattern kind"
     | Negative
-    { "the negative pattern kind" }
+      @description "the negative pattern kind"
 ;
 
-ast pattern_matcher { "pattern matcher" } =
+ast pattern_matcher @description "pattern matcher" =
     (patterns: list0(pattern), pattern_kind: pattern_kind)
-    { "the pattern matcher given by {patterns} and {pattern_kind}" }
+      @description "the pattern matcher given by {patterns} and {pattern_kind}"
 ;
 
 ast slice
-{ "slice" } =
+  @description "slice" =
 ////////////////////////////////////////
 // Untyped AST
 ////////////////////////////////////////
     | Slice_Single(index: expr)
-    { "the slice at the position given by {index}" }
+      @description "the slice at the position given by {index}"
     | Slice_Range(upper_index: expr, lower_index: expr)
-    { "the slice from the position given by {upper_index} down to the position given by {lower_index}" }
+      @description "the slice from the position given by {upper_index} down to the position given by {lower_index}"
     | Slice_Length(start_index: expr, length: expr)
-    { "the slice from the position given by {start_index} and length given by {length}" }
+      @description "the slice from the position given by {start_index} and length given by {length}"
 
 ////////////////////////////////////////
 // Typed AST
 ////////////////////////////////////////
     | typed_Slice_Length(start_index: expr, length: expr)
-    {
-      "the slice from position {start_index} of {length} elements",
-      math_macro = \typedSliceLength,
-    }
+      @description "the slice from position {start_index} of {length} elements"
+      @math_macro \typedSliceLength
 ;
 
 render untyped_slice = slice(
@@ -1039,82 +816,80 @@ render untyped_slice = slice(
     Slice_Length,
 );
 
-render typed_slice { lhs_hypertargets = false } = slice(typed_Slice_Length);
+render typed_slice @no_lhs_hypertargets = slice(typed_Slice_Length);
 
-ast call { "call descriptor" } =
+ast call @description "call descriptor" =
     [
-      call_name: Strings { math_macro = \callname },
+      call_name: Strings @math_macro \callname,
       params: list0(expr),
-      call_args: list0(expr) { math_macro = \callargs },
+      call_args: list0(expr) @math_macro \callargs,
       call_type: subprogram_type,
     ]
-    { "the call descriptor for a subprogram named {call_name} of type {call_type} with parameters {params} and arguments {call_args}" }
+      @description "the call descriptor for a subprogram named {call_name} of type {call_type} with parameters {params} and arguments {call_args}"
 ;
 
 render calls = expr(E_Call), stmt(S_Call);
 
-ast ty { "type" } =
+ast ty @description "type" =
     | T_Int(kind: constraint_kind)
-    { "the \integertypeterm{} with constraint kind given by {kind}" }
+      @description "the \integertypeterm{} with constraint kind given by {kind}"
     | T_Real
-    { "the \realtypeterm{}" }
+      @description "the \realtypeterm{}"
     | T_String
-    { "the \stringtypeterm{}" }
+      @description "the \stringtypeterm{}"
     | T_Bool
-    { "the \booleantypeterm{}" }
+      @description "the \booleantypeterm{}"
     | T_Bits(width: expr, bitfields: list0(bitfield))
-    { "the \bitvectortypeterm{} with bitwidth given by {width} and bitfields given by {bitfields}" }
+      @description "the \bitvectortypeterm{} with bitwidth given by {width} and bitfields given by {bitfields}"
     | T_Tuple(component_types: list0(ty))
-    { "the \tupletypeterm{} with component types given by {component_types}" }
+      @description "the \tupletypeterm{} with component types given by {component_types}"
     | T_Array(length: expr, element_type: ty)
-    { "the \arraytypeterm{} of length given by {length} and element type given by {element_type}" }
+      @description "the \arraytypeterm{} of length given by {length} and element type given by {element_type}"
     | T_Named(type_name: Identifier)
-    { "the \namedtypeterm{} with name {type_name}" }
+      @description "the \namedtypeterm{} with name {type_name}"
     | T_Enum(labels: list1(Identifier))
-    { "the \enumerationtypeterm{} with labels given by {labels}" }
+      @description "the \enumerationtypeterm{} with labels given by {labels}"
     | T_Record(fields: list0(field))
-    { "the \recordtypeterm{} with fields {fields}" }
+      @description "the \recordtypeterm{} with fields {fields}"
     | T_Exception(fields: list0(field))
-    { "the \exceptiontypeterm{} with fields {fields}" }
+      @description "the \exceptiontypeterm{} with fields {fields}"
     | T_Collection(fields: list0(field))
-    { "the \collectiontypeterm{} with fields {fields}" }
+      @description "the \collectiontypeterm{} with fields {fields}"
 ;
 
-constant label_T_Int : ASTLabels { math_macro = \TInt };
-constant label_T_Real : ASTLabels { math_macro = \TReal };
-constant label_T_String : ASTLabels { math_macro = \TString };
-constant label_T_Bool : ASTLabels { math_macro = \TBool };
-constant label_T_Bits : ASTLabels { math_macro = \TBits };
-constant label_T_Tuple : ASTLabels { math_macro = \TTuple };
-constant label_T_Array : ASTLabels { math_macro = \TArray };
-constant label_T_Named : ASTLabels { math_macro = \TNamed };
-constant label_T_Enum : ASTLabels { math_macro = \TEnum };
-constant label_T_Record : ASTLabels { math_macro = \TRecord };
-constant label_T_Exception : ASTLabels { math_macro = \TException };
-constant label_T_Collection : ASTLabels { math_macro = \TCollection };
+constant label_T_Int : ASTLabels @math_macro \TInt;
+constant label_T_Real : ASTLabels @math_macro \TReal;
+constant label_T_String : ASTLabels @math_macro \TString;
+constant label_T_Bool : ASTLabels @math_macro \TBool;
+constant label_T_Bits : ASTLabels @math_macro \TBits;
+constant label_T_Tuple : ASTLabels @math_macro \TTuple;
+constant label_T_Array : ASTLabels @math_macro \TArray;
+constant label_T_Named : ASTLabels @math_macro \TNamed;
+constant label_T_Enum : ASTLabels @math_macro \TEnum;
+constant label_T_Record : ASTLabels @math_macro \TRecord;
+constant label_T_Exception : ASTLabels @math_macro \TException;
+constant label_T_Collection : ASTLabels @math_macro \TCollection;
 
-ast constraint_kind { "constraint kind" } =
+ast constraint_kind @description "constraint kind" =
 //////////////////////////////////////////////////
 // Untyped AST
 //////////////////////////////////////////////////
     | Unconstrained
-    { "the unconstrained constraint kind" }
+      @description "the unconstrained constraint kind"
     | WellConstrained(constraints: list1(int_constraint))
-    { "the list of constraints given by {constraints}" }
+      @description "the list of constraints given by {constraints}"
     | Parameterized(parameter_name: Identifier)
-    { "the parameter constraint for {parameter_name}" }
+      @description "the parameter constraint for {parameter_name}"
     | PendingConstrained
-    { "the pending constraint" }
+      @description "the pending constraint"
 
 //////////////////////////////////////////////////
 // Typed AST
 //////////////////////////////////////////////////
     | typed_WellConstrained(constraints: list1(int_constraint), precision_loss: precision_loss_indicator)
-    {
-        "the list of constraints given by {constraints} with a \precisionlossindicatorterm{} given by {precision_loss}",
-        math_macro = \typedWellConstrained,
-        math_layout = [_,_],
-    }
+      @description "the list of constraints given by {constraints} with a \precisionlossindicatorterm{} given by {precision_loss}"
+      @math_macro \typedWellConstrained
+      @math_layout [_,_]
 ;
 
 render untyped_constraint_kind = constraint_kind(
@@ -1123,118 +898,110 @@ render untyped_constraint_kind = constraint_kind(
     Parameterized,
     PendingConstrained,
 );
-constant label_Unconstrained : ASTLabels { math_macro = \Unconstrained };
-constant label_WellConstrained : ASTLabels { math_macro = \WellConstrained };
-constant label_Parameterized : ASTLabels { math_macro = \Parameterized };
-constant label_PendingConstrained : ASTLabels { math_macro = \PendingConstrained };
+constant label_Unconstrained : ASTLabels @math_macro \Unconstrained;
+constant label_WellConstrained : ASTLabels @math_macro \WellConstrained;
+constant label_Parameterized : ASTLabels @math_macro \Parameterized;
+constant label_PendingConstrained : ASTLabels @math_macro \PendingConstrained;
 
-render typed_constraint_kind { lhs_hypertargets = false } = constraint_kind(typed_WellConstrained), precision_loss_indicator(-);
+render typed_constraint_kind @no_lhs_hypertargets = constraint_kind(typed_WellConstrained), precision_loss_indicator(-);
 
 operator TIntWellConstrainedInt(constraints: list1(int_constraint)) -> T_Int(WellConstrained(list1(int_constraint)))
-{
-  math_macro = \TIntWellConstrainedInt,
-  prose_application = "the \wellconstrainedintegertypeterm{} for {constraints}",
-};
+  @math_macro \TIntWellConstrainedInt
+  @application "the \wellconstrainedintegertypeterm{} for {constraints}";
 
-ast precision_loss_indicator { "\precisionlossindicatorterm{}" } =
+ast precision_loss_indicator @description "\precisionlossindicatorterm{}" =
     | Precision_Full
-    { "the \hyperlink{ast-precisionlossindicator}{no precision loss indicator}" }
+      @description "the \hyperlink{ast-precisionlossindicator}{no precision loss indicator}"
     | Precision_Lost
-    { "the \hyperlink{ast-precisionlossindicator}{precision loss indicator}" }
+      @description "the \hyperlink{ast-precisionlossindicator}{precision loss indicator}"
 ;
 
 render ty_int_constraint_and_kind = ty(T_Int), int_constraint(-), constraint_kind(-);
 
-ast int_constraint { "integer constraint" } =
+ast int_constraint @description "integer constraint" =
     | Constraint_Exact(subexpression: expr)
-    { "the \exactconstraintterm{} for {subexpression}" }
+      @description "the \exactconstraintterm{} for {subexpression}"
     | Constraint_Range(start_expression: expr, end_expression: expr)
-    { "the \rangeconstraintterm{} from the start expression given by {start_expression} to the end expression given by {end_expression}" }
+      @description "the \rangeconstraintterm{} from the start expression given by {start_expression} to the end expression given by {end_expression}"
 ;
 
-ast bitfield { "bitfield" } =
+ast bitfield @description "bitfield" =
     | BitField_Simple(name: Identifier, slices: list0(slice))
-    { "the bitfield with name given by {name} and slices given by {slices}" }
+      @description "the bitfield with name given by {name} and slices given by {slices}"
     | BitField_Nested(name: Identifier, slices: list0(slice), nested_bitfields: list0(bitfield))
-    { "the bitfield with name given by {name} and slices given by {slices} and nested bitfields given by {nested_bitfields}" }
+      @description "the bitfield with name given by {name} and slices given by {slices} and nested bitfields given by {nested_bitfields}"
     | BitField_Type(name: Identifier, slices: list0(slice), type: ty)
-    { "the bitfield with name given by {name} and slices given by {slices} and type given by {type}" }
+      @description "the bitfield with name given by {name} and slices given by {slices} and type given by {type}"
 ;
 
-constant label_BitField_Simple : ASTLabels { math_macro = \BitFieldSimple };
-constant label_BitField_Nested : ASTLabels { math_macro = \BitFieldNested };
-constant label_BitField_Type : ASTLabels { math_macro = \BitFieldType };
+constant label_BitField_Simple : ASTLabels @math_macro \BitFieldSimple;
+constant label_BitField_Nested : ASTLabels @math_macro \BitFieldNested;
+constant label_BitField_Type : ASTLabels @math_macro \BitFieldType;
 
-constant label_E_Arbitrary : ASTLabels { math_macro = \EArbitrary };
-constant label_E_Call : ASTLabels { math_macro = \ECall };
-constant label_E_Literal : ASTLabels { math_macro = \ELiteral };
-constant label_E_Var : ASTLabels { math_macro = \EVar };
-constant label_E_ATC : ASTLabels { math_macro = \EATC };
-constant label_E_Binop : ASTLabels { math_macro = \EBinop };
-constant label_E_Unop : ASTLabels { math_macro = \EUnop };
-constant label_E_Cond : ASTLabels { math_macro = \ECond };
-constant label_E_Tuple : ASTLabels { math_macro = \ETuple };
+constant label_E_Arbitrary : ASTLabels @math_macro \EArbitrary;
+constant label_E_Call : ASTLabels @math_macro \ECall;
+constant label_E_Literal : ASTLabels @math_macro \ELiteral;
+constant label_E_Var : ASTLabels @math_macro \EVar;
+constant label_E_ATC : ASTLabels @math_macro \EATC;
+constant label_E_Binop : ASTLabels @math_macro \EBinop;
+constant label_E_Unop : ASTLabels @math_macro \EUnop;
+constant label_E_Cond : ASTLabels @math_macro \ECond;
+constant label_E_Tuple : ASTLabels @math_macro \ETuple;
 
-ast field { "field" } =
+ast field @description "field" =
     (name: Identifier, type: ty)
-    { "the field named {name} with type {type}" }
+      @description "the field named {name} with type {type}"
 ;
 
-ast typed_identifier { "typed identifier" } =
+ast typed_identifier @description "typed identifier" =
     (name: Identifier, type: ty)
-    { "the identifier {name} with type {type}" }
+      @description "the identifier {name} with type {type}"
 ;
 
-ast lexpr { "\assignableexpression{}" } =
+ast lexpr @description "\assignableexpression{}" =
 ////////////////////////////////////////////////
 // Untyped AST
 ////////////////////////////////////////////////
     | LE_Discard
-    { "the discarding \assignableexpression{}" }
+      @description "the discarding \assignableexpression{}"
     | LE_Var(var: Identifier)
-    { "the variable \assignableexpression{} for {var}" }
+      @description "the variable \assignableexpression{} for {var}"
     | LE_Slice(base: lexpr, slices: list0(slice))
-    { "the slice \assignableexpression{} for {base} and {slices}" }
+      @description "the slice \assignableexpression{} for {base} and {slices}"
     | LE_SetArray(base: lexpr, index: expr)
-    { "the array write \assignableexpression{} for {base} at index {index}" }
+      @description "the array write \assignableexpression{} for {base} at index {index}"
     | LE_SetField(base: lexpr, field_name: Identifier)
-    { "the field write \assignableexpression{} for {base} and field name {field_name}" }
+      @description "the field write \assignableexpression{} for {base} and field name {field_name}"
     | LE_SetFields(base: lexpr, field_names: list0(Identifier))
-    { "the multi-field write \assignableexpression{} for {base} and field names {field_names}" }
+      @description "the multi-field write \assignableexpression{} for {base} and field names {field_names}"
     | LE_Destructuring(subexpressions: list0(lexpr))
-    { "the multi-assignment for the list of \assignableexpressions{} {subexpressions}" }
+      @description "the multi-assignment for the list of \assignableexpressions{} {subexpressions}"
 
 ////////////////////////////////////////////////
 // Typed AST
 ////////////////////////////////////////////////
 
     | LE_SetCollectionFields(collection_name: Identifier, field_names: list0(Identifier), slices: list0((Z, Z)))
-    { "the multi-field write \assignableexpression{} for the collection named {collection_name}, field names given by {field_names}, and inferred slices given by {slices}", }
+      @description "the multi-field write \assignableexpression{} for the collection named {collection_name}, field names given by {field_names}, and inferred slices given by {slices}"
     | typed_LE_SetFields(base: lexpr, field_names: list0(Identifier), slices: list0((Z, Z)))
-    {
-      "the multi-field write \assignableexpression{} for {base}, field names given by {field_names}, and inferred slices given by {slices}",
-      math_macro = \typedLESetFields,
-    }
+      @description "the multi-field write \assignableexpression{} for {base}, field names given by {field_names}, and inferred slices given by {slices}"
+      @math_macro \typedLESetFields
 
 ////////////////////////////////////////////////
 // Prepared AST
 ////////////////////////////////////////////////
 
     | prepared_LE_Slice(base: lexpr, slice_ranges: list0((native_value, native_value)))
-    {
-      "the prepared slice \assignableexpression{} for {base} and evaluated slice ranges {slice_ranges}",
-      math_macro = \LESlice,
-    }
+      @description "the prepared slice \assignableexpression{} for {base} and evaluated slice ranges {slice_ranges}"
+      @math_macro \LESlice
     | prepared_LE_SetArray(base: lexpr, index: native_value)
-    {
-      "the prepared array write \assignableexpression{} for {base} at index {index}",
-      math_macro = \LESetArray,
-    }
+      @description "the prepared array write \assignableexpression{} for {base} at index {index}"
+      @math_macro \LESetArray
 ;
 
-constant label_LE_Destructuring : ASTLabels { math_macro = \LEDestructuring };
-constant label_LE_Var : ASTLabels { math_macro = \LEVar };
-constant label_LE_Discard : ASTLabels { math_macro = \LEDiscard };
+constant label_LE_Destructuring : ASTLabels @math_macro \LEDestructuring;
+constant label_LE_Var : ASTLabels @math_macro \LEVar;
+constant label_LE_Discard : ASTLabels @math_macro \LEDiscard;
 
 render untyped_lexpr = lexpr(
     LE_Discard,
@@ -1245,8 +1012,8 @@ render untyped_lexpr = lexpr(
     LE_SetFields,
     LE_Destructuring,
 );
-render typed_lexpr { lhs_hypertargets = false } = lexpr(LE_SetCollectionFields, typed_LE_SetFields);
-render prepared_lexpr { lhs_hypertargets = false } = lexpr(
+render typed_lexpr @no_lhs_hypertargets = lexpr(LE_SetCollectionFields, typed_LE_SetFields);
+render prepared_lexpr @no_lhs_hypertargets = lexpr(
     prepared_LE_Slice,
     prepared_LE_SetArray,
 );
@@ -1279,55 +1046,54 @@ render ty_exception = ty(T_Exception);
 render ty_collection = ty(T_Collection);
 render ty_named = ty(T_Named);
 
-ast local_decl_keyword { "local declaration keyword" } =
+ast local_decl_keyword @description "local declaration keyword" =
     | LDK_Var
-    { "the local variable keyword" }
+      @description "the local variable keyword"
     | LDK_Let
-    { "the local immutable variable keyword" }
+      @description "the local immutable variable keyword"
 ;
 
-ast local_decl_item { "local declaration item" } =
+ast local_decl_item @description "local declaration item" =
   | LDI_Var(variable_name: Identifier)
-  { "the \localdeclarationitem{} for the variable {variable_name}" }
+    @description "the \localdeclarationitem{} for the variable {variable_name}"
   | LDI_Tuple(variable_names: list0(Identifier))
-  { "the \localdeclarationitem{} for the list of variables {variable_names}" }
+    @description "the \localdeclarationitem{} for the list of variables {variable_names}"
 ;
 
 render local_decl_keyword_and_item = local_decl_keyword(-), local_decl_item(-);
 
-ast for_direction { "direction" } =
+ast for_direction @description "direction" =
     | UP
-    { "the upward direction" }
+      @description "the upward direction"
     | DOWN
-    { "the downward direction" }
+      @description "the downward direction"
 ;
 
-ast stmt { "statement" } =
+ast stmt @description "statement" =
 ////////////////////////////////////////////////
 // Untyped AST
 ////////////////////////////////////////////////
   | S_Pass
-  { "the \passstatementterm{}" }
+    @description "the \passstatementterm{}"
   | S_Seq(first: stmt, second: stmt)
-  { "the \sequencingstatementterm{} for {first} and {second}" }
+    @description "the \sequencingstatementterm{} for {first} and {second}"
   | S_Decl(keyword: local_decl_keyword, item: local_decl_item, type_annotation: option(ty), initializer: option(expr))
-  { "the \declarationstatementterm{} with keyword {keyword},
+    @description "the \declarationstatementterm{} with keyword {keyword},
     \localdeclarationitem{} {item},
     optional type annotation given by {type_annotation}, and
     optional initializer given by {initializer}"
-  }
   | S_Assign(left_hand_side: lexpr, right_hand_side: expr)
-  { "the \assignmentstatementterm{} with \rhsexpression{} given by {right_hand_side} to \assignableexpression{} given by {left_hand_side}" }
+    @description "the \assignmentstatementterm{} with \rhsexpression{} given by {right_hand_side} to \assignableexpression{} given by {left_hand_side}"
   | S_Call(call_descriptor: call)
-  { "the \callstatementterm{} with descriptor given by {call_descriptor}" }
+    @description "the \callstatementterm{} with descriptor given by {call_descriptor}"
   | S_Return(return_value: option(expr))
-  { "the \returnstatementterm{} with optional return expression given by {return_value}" }
+    @description "the \returnstatementterm{} with optional return expression given by {return_value}"
   | S_Cond(condition: expr, then_statement: stmt, else_statement: stmt)
-  { "the \conditionalstatementterm{} with condition expression given by {condition},
+    @description "the \conditionalstatementterm{} with condition expression given by {condition},
     true branch statement given by {then_statement}, and
-    false branch statement given by {else_statement}" }
+    false branch statement given by {else_statement}"
   | S_Assert(condition: expr)
-  { "the \assertionstatementterm{} with {condition}" }
+    @description "the \assertionstatementterm{} with {condition}"
   | S_For [
     index_name: Identifier,
     start_e   : expr,
@@ -1336,42 +1102,40 @@ ast stmt { "statement" } =
     body      : stmt,
     limit     : option(expr)
   ]
-  { "the \forstatementterm{} with
+    @description "the \forstatementterm{} with
     index variable {index_name},
     start expression given by {start_e},
     direction {dir},
     end expression given by {end_e},
     body given by {body},
-    and optional loop limit given by {limit}" }
+    and optional loop limit given by {limit}"
   | S_While(condition: expr, loop_limit: option(expr), body: stmt)
-  { "the \whilestatementterm{} with condition given by {condition},
+    @description "the \whilestatementterm{} with condition given by {condition},
     optional loop limit given by {loop_limit},
-    and body given by {body}" }
+    and body given by {body}"
   | S_Repeat(body: stmt, condition: expr, loop_limit: option(expr))
-  { "the \repeatstatementterm{} with body given by {body},
+    @description "the \repeatstatementterm{} with body given by {body},
     condition given by {condition},
-    and optional loop limit given by {loop_limit}" }
+    and optional loop limit given by {loop_limit}"
   | S_Throw(exception: expr)
-  { "the \throwstatementterm{} with exception expression given by {exception}" }
+    @description "the \throwstatementterm{} with exception expression given by {exception}"
   | S_Try(statement: stmt, catchers: list0(catcher), otherwise: option(stmt))
-  { "the \trystatementterm{} with statement given by {statement},
+    @description "the \trystatementterm{} with statement given by {statement},
     list of \catchersterm{} given by {catchers},
-    and optional \otherwisecaseterm{} statement given by {otherwise}" }
+    and optional \otherwisecaseterm{} statement given by {otherwise}"
   | S_Print(arguments: list0(expr), add_line_feed: Bool)
-  { "the \printstatementterm{} with list of arguments given by {arguments} and add-line-feed flag given by {add_line_feed}" }
+    @description "the \printstatementterm{} with list of arguments given by {arguments} and add-line-feed flag given by {add_line_feed}"
   | S_Pragma(pragma_name: Identifier, arguments: list0(expr))
-  { "the \pragmastatementterm{} for the pragma name given by {pragma_name} and list of arguments given by {arguments}" }
+    @description "the \pragmastatementterm{} for the pragma name given by {pragma_name} and list of arguments given by {arguments}"
   | S_Unreachable
-  { "the \unreachablestatementterm{}" }
+    @description "the \unreachablestatementterm{}"
 
 ////////////////////////////////////////////////
 // Typed AST
 ////////////////////////////////////////////////
   | typed_S_Throw(exception: expr, exception_type_name: Identifier)
-    {
-        "the \throwstatementterm{} with exception expression {exception} and inferred type name {exception_type_name}",
-        math_macro = \typedSThrow,
-    }
+      @description "the \throwstatementterm{} with exception expression {exception} and inferred type name {exception_type_name}"
+      @math_macro \typedSThrow
 ;
 
 render untyped_stmt = stmt(
@@ -1392,7 +1156,7 @@ render untyped_stmt = stmt(
     S_Pragma,
     S_Unreachable,
 );
-render typed_stmt { lhs_hypertargets = false } = stmt(typed_S_Throw);
+render typed_stmt @no_lhs_hypertargets = stmt(typed_S_Throw);
 
 render stmt_pass = stmt(S_Pass);
 render stmt_seq = stmt(S_Seq);
@@ -1411,72 +1175,69 @@ render stmt_print = stmt(S_Print);
 render stmt_pragma = stmt(S_Pragma);
 render stmt_unreachable = stmt(S_Unreachable);
 
-constant label_S_Decl : ASTLabels { math_macro = \SDecl };
-constant label_S_Assign : ASTLabels { math_macro = \SAssign };
-constant laebl_S_Assert : ASTLabels { math_macro = \SAssert };
-constant label_S_Print : ASTLabels { math_macro = \SPrint };
+constant label_S_Decl : ASTLabels @math_macro \SDecl;
+constant label_S_Assign : ASTLabels @math_macro \SAssign;
+constant laebl_S_Assert : ASTLabels @math_macro \SAssert;
+constant label_S_Print : ASTLabels @math_macro \SPrint;
 
-ast case_alt { "case alternative" } =
+ast case_alt @description "case alternative" =
     [
-      case_alt_pattern: pattern_matcher { math_macro = \casealtpattern },
+      case_alt_pattern: pattern_matcher @math_macro \casealtpattern,
       where: option(expr),
-      case_alt_stmt: stmt { math_macro = \casealtstmt }
+      case_alt_stmt: stmt @math_macro \casealtstmt
     ]
-    { "the \casealternativeterm{} for {case_alt_pattern},
+      @description "the \casealternativeterm{} for {case_alt_pattern},
         optional \texttt{where} expression {where},
         and statement {case_alt_stmt}"
-    }
 ;
 
-ast catcher { "catcher" } = (variable: option(Identifier), guard_type_name: Identifier, execute: stmt)
- {
-  "the \catcherterm{} for an exception with type name {guard_type_name}
+ast catcher @description "catcher" = (variable: option(Identifier), guard_type_name: Identifier, execute: stmt)
+   @description "the \catcherterm{} for an exception with type name {guard_type_name}
    with the optional variable name {variable}
    executing {execute}"
- }
 ;
 
-ast subprogram_type { "subprogram type" } =
+ast subprogram_type @description "subprogram type" =
     | ST_Procedure
-    { "procedure" }
+      @description "procedure"
     | ST_Function
-    { "function" }
+      @description "function"
     | ST_Getter
-    { "getter" }
+      @description "getter"
     | ST_Setter
-    { "setter" }
+      @description "setter"
 ;
 
-ast func_qualifier { "subprogram qualifier" } =
+ast func_qualifier @description "subprogram qualifier" =
     | Pure
-    { "\texttt{pure}" }
+      @description "\texttt{pure}"
     | Readonly
-    { "\texttt{readonly}" }
+      @description "\texttt{readonly}"
     | Noreturn
-    { "\texttt{noreturn}" }
+      @description "\texttt{noreturn}"
 ;
 
-ast override_info { "override qualifier" } =
+ast override_info @description "override qualifier" =
     | Impdef
-    { "\texttt{impdef} qualifier" }
+      @description "\texttt{impdef} qualifier"
     | Implementation
-    { "\texttt{implementation} qualifier" }
+      @description "\texttt{implementation} qualifier"
 ;
 
-ast func { "subprogram descriptor" } =
+ast func @description "subprogram descriptor" =
     [
     name: Strings,
     parameters: list0((name: Identifier, type: option(ty))),
     args: list0(typed_identifier),
-    func_body: stmt { math_macro = \funcbody },
+    func_body: stmt @math_macro \funcbody,
     return_type: option(ty),
-    func_subprogram_type: subprogram_type { math_macro = \funcsubprogramtype},
+    func_subprogram_type: subprogram_type @math_macro \funcsubprogramtype,
     recurse_limit: option(expr),
     builtin: Bool,
     qualifier: option(func_qualifier),
     override: option(override_info),
     ]
-    { "the subprogram descriptor for the subprogram name {name},
+      @description "the subprogram descriptor for the subprogram name {name},
         parameter list given by {parameters},
         arguments given by {args},
         body given by {func_body},
@@ -1486,60 +1247,57 @@ ast func { "subprogram descriptor" } =
         builtin flag given by {builtin},
         subprogram qualifier given by {qualifier},
         and override qualifier given by {override}"
-    }
 ;
 
-ast global_decl_keyword { "global declaration keyword" } =
+ast global_decl_keyword @description "global declaration keyword" =
  | GDK_Constant
- { "the global \texttt{constant} keyword" }
+   @description "the global \texttt{constant} keyword"
  | GDK_Config
- { "the \texttt{configuration} keyword" }
+   @description "the \texttt{configuration} keyword"
  | GDK_Let
- { "the immutable global storage keyword" }
+   @description "the immutable global storage keyword"
  | GDK_Var
- { "the mutable global storage keyword" }
+   @description "the mutable global storage keyword"
 ;
 
-ast global_decl { "global storage declaration" } =
+ast global_decl @description "global storage declaration" =
     [
     keyword: global_decl_keyword,
-    global_decl_name: Identifier { math_macro = \globaldeclname },
-    global_decl_ty: option(ty) { math_macro = \globaldeclty },
+    global_decl_name: Identifier @math_macro \globaldeclname,
+    global_decl_ty: option(ty) @math_macro \globaldeclty,
     initial_value: option(expr)
     ]
-    { "the global storage declaration with the
+      @description "the global storage declaration with the
         keyword given by {keyword},
         element name {global_decl_name},
         optional type annotation {global_decl_ty},
-        and optional initializer {initial_value}" }
+        and optional initializer {initial_value}"
 ;
 
-ast decl { "global declaration" } =
+ast decl @description "global declaration" =
     | D_Func(descriptor: func)
-    { "the \hyperlink{ast-DFunc}{subprogram declaration} with {descriptor}" }
+      @description "the \hyperlink{ast-DFunc}{subprogram declaration} with {descriptor}"
     | D_GlobalStorage(storage_declaration: global_decl)
-    { "the \hyperlink{ast-DGlobalStorage}{global storage declaration} with {storage_declaration}" }
+      @description "the \hyperlink{ast-DGlobalStorage}{global storage declaration} with {storage_declaration}"
     | D_TypeDecl(type_name: Identifier, annotation: ty)
-    {
-      "the \hyperlink{ast-DTypeDecl}{type declaration} for the type name {type_name}
+      @description "the \hyperlink{ast-DTypeDecl}{type declaration} for the type name {type_name}
       and type annotation {annotation}"
-    }
     | D_Pragma(pragma_name: Identifier, arguments: list0(expr))
-    { "the \hyperlink{ast-DPragma}{pragma declaration} for the pragma name {pragma_name} and
-        arguments given by {arguments}" }
+      @description "the \hyperlink{ast-DPragma}{pragma declaration} for the pragma name {pragma_name} and
+        arguments given by {arguments}"
 ;
 
-constant label_D_Func : ASTLabels { math_macro = \DFunc };
-constant label_D_Pragma : ASTLabels { math_macro = \DPragma };
+constant label_D_Func : ASTLabels @math_macro \DFunc;
+constant label_D_Pragma : ASTLabels @math_macro \DPragma;
 
 render decl_global_storage = decl(D_GlobalStorage), global_decl(-), global_decl_keyword(-);
 render decl_func = decl(D_Func), func(-) ,subprogram_type(-), func_qualifier(-), override_info(-), typed_identifier(-);
 render decl_type = decl(D_TypeDecl), field(-);
 render decl_global_pragma = decl(D_Pragma);
 
-ast spec { "specification" } =
+ast spec @description "specification" =
  list0((declarations: decl))
-  { "the list of declarations given by {declarations}" }
+    @description "the list of declarations given by {declarations}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1547,103 +1305,80 @@ ast spec { "specification" } =
 ////////////////////////////////////////////////////////////////////////////////
 
 typedef static_envs
-  {
-    "static environment",
-    math_macro = \staticenvs,
-  } =
+    @description "static environment"
+    @math_macro \staticenvs =
  [
   static_envs_G: global_static_envs
-  {
-    "the \globalstaticenvironmentterm{}",
-    math_macro = \staticenvsG
-  },
+    @description "the \globalstaticenvironmentterm{}"
+    @math_macro \staticenvsG,
   static_envs_L: local_static_envs
-  {
-    "the \localstaticenvironmentterm{}",
-    math_macro = \staticenvsL
-  },
+    @description "the \localstaticenvironmentterm{}"
+    @math_macro \staticenvsL,
  ]
-  {
-    "the \staticenvironmentterm{} with \globalstaticenvironmentterm{} given by {static_envs_G} and \localstaticenvironmentterm{} given by {static_envs_L}",
-  }
+    @description "the \staticenvironmentterm{} with \globalstaticenvironmentterm{} given by {static_envs_G} and \localstaticenvironmentterm{} given by {static_envs_L}"
 ;
 
 typedef global_static_envs
-    {
-        "global static environment",
-        math_macro = \globalstaticenvs,
-    } =
+      @description "global static environment"
+      @math_macro \globalstaticenvs =
     [
         declared_types: partial Identifier -> (element_type: ty, element_purity: TPurity),
         constant_values: partial Identifier -> literal,
         global_storage_types: partial Identifier -> (element_type: ty, declared_keyword: global_decl_keyword),
-        global_expr_equiv: partial Identifier -> (initializer: expr) { math_macro = \globalstaticenvsexprequiv },
+        global_expr_equiv: partial Identifier -> (initializer: expr) @math_macro \globalstaticenvsexprequiv,
         subprogram: partial Identifier -> (func, side_effects: powerset(TSideEffect)),
         overloaded_subprograms: partial Identifier -> powerset(Strings)
     ]
-    {
-      "the \globalstaticenvironmentterm{}",
-    }
+      @description "the \globalstaticenvironmentterm{}"
 ;
 
 typedef local_static_envs
-    {
-        "local static environment",
-        math_macro = \localstaticenvs,
-    } =
+      @description "local static environment"
+      @math_macro \localstaticenvs =
     [
         local_storage_types: partial Identifier -> (element_type: ty, declared_keyword: local_decl_keyword),
-        local_expr_equiv: partial Identifier -> expr { math_macro = \localstaticenvsexprequiv },
-        local_return_type: option(ty) { math_macro = \localstaticenvsreturntype }
+        local_expr_equiv: partial Identifier -> expr @math_macro \localstaticenvsexprequiv,
+        local_return_type: option(ty) @math_macro \localstaticenvsreturntype
     ]
-    {
-      "the \localstaticenvironmentterm{}",
-    }
+      @description "the \localstaticenvironmentterm{}"
 ;
 
 render static_envs_and_components = static_envs(-), global_static_envs(-), local_static_envs(-);
 
-constant empty_tenv : static_envs {
-    "the \hyperlink{constant-emptytenv}{empty static environment}",
-    math_macro = \emptytenv,
-};
+constant empty_tenv : static_envs
+  @description "the \hyperlink{constant-emptytenv}{empty static environment}"
+    @math_macro \emptytenv;
 
 typedef type_error
-    {
-        "\typingerrorterm{}",
-        short_circuit_macro = \TypeErrorConfig,
-    } =
+      @description "\typingerrorterm{}"
+      @short_circuit_macro \TypeErrorConfig =
     TypeError(error_code: type_error_code)
-    {
-        "the \typingerrorterm{} ``{error_code}''",
-    }
+      @description "the \typingerrorterm{} ``{error_code}''"
 ;
 
 operator TypeErrorConfig() -> TypeError(type_error_code)
-{
-  math_macro = \TypeErrorConfig,
-};
+  @math_macro \TypeErrorConfig;
 
-typedef type_error_code { "type error code" } =
-  | TE_UI   { "Undefined identifier" }
-  | TE_IAD  { "Identifier already declared" }
-  | TE_AIM  { "Assign to immutable" }
-  | TE_TSF  { "Type satisfaction failure" }
-  | TE_LCA  { "Lowest common ancestor" }
-  | TE_NBV  { "No base value" }
-  | TE_TAF  { "Type assertion failure" }
-  | TE_SEF  { "Static evaluation failure" }
-  | TE_BO   { "Bad operand(s)" }
-  | TE_UT   { "Unexpected type" }
-  | TE_BTI  { "Bad tuple index" }
-  | TE_BS   { "Bad slices" }
-  | TE_BF   { "Bad field" }
-  | TE_BSPD { "Bad subprogram declaration" }
-  | TE_BD   { "Bad declaration" }
-  | TE_BC   { "Bad call" }
-  | TE_SEV  { "Side effect violation" }
-  | TE_OE   { "Overriding error" }
-  | TE_PLD  { "Declaration with an imprecise type" }
+typedef type_error_code @description "type error code" =
+  | TE_UI   @description "Undefined identifier"
+  | TE_IAD  @description "Identifier already declared"
+  | TE_AIM  @description "Assign to immutable"
+  | TE_TSF  @description "Type satisfaction failure"
+  | TE_LCA  @description "Lowest common ancestor"
+  | TE_NBV  @description "No base value"
+  | TE_TAF  @description "Type assertion failure"
+  | TE_SEF  @description "Static evaluation failure"
+  | TE_BO   @description "Bad operand(s)"
+  | TE_UT   @description "Unexpected type"
+  | TE_BTI  @description "Bad tuple index"
+  | TE_BS   @description "Bad slices"
+  | TE_BF   @description "Bad field"
+  | TE_BSPD @description "Bad subprogram declaration"
+  | TE_BD   @description "Bad declaration"
+  | TE_BC   @description "Bad call"
+  | TE_SEV  @description "Side effect violation"
+  | TE_OE   @description "Overriding error"
+  | TE_PLD  @description "Declaration with an imprecise type"
 ;
 
 render type_error_and_codes = type_error(-), type_error_code(-);
@@ -1651,25 +1386,23 @@ render type_error_and_codes = type_error(-), type_error_code(-);
 ////////////////////////////////////////////////////////////////////////////////
 // Side Effects Types
 
-typedef TPurity { "\purity" } =
-    | SE_Pure { "the \purity{} descriptor for evaluating a \pureterm{} construct" }
-    | SE_Readonly { "the \purity{} descriptor for evaluating a \readonlyterm{} construct" }
-    | SE_Impure { "the \purity{} descriptor for evaluating a construct that is neither \pureterm{} nor \readonlyterm{}" }
+typedef TPurity @description "\purity" =
+    | SE_Pure @description "the \purity{} descriptor for evaluating a \pureterm{} construct"
+    | SE_Readonly @description "the \purity{} descriptor for evaluating a \readonlyterm{} construct"
+    | SE_Impure @description "the \purity{} descriptor for evaluating a construct that is neither \pureterm{} nor \readonlyterm{}"
 ;
 
 operator ge_pure(a: TPurity, b: TPurity) -> Bool
-{
-  math_macro = \puritygeq,
-  prose_application = "{a} is greater than or equal to {b} in the \hyperlink{relation-gepure}{purity order}",
-};
+  @math_macro \puritygeq
+  @application "{a} is greater than or equal to {b} in the \hyperlink{relation-gepure}{purity order}";
 
-typedef TSideEffect { "\sideeffectdescriptorterm{}" } =
+typedef TSideEffect @description "\sideeffectdescriptorterm{}" =
     | LocalEffect(purity: TPurity)
-    { "the \LocalEffectTerm{} with {purity}" }
+      @description "the \LocalEffectTerm{} with {purity}"
     | GlobalEffect(purity: TPurity)
-    { "the \GlobalEffectTerm{} with {purity}" }
+      @description "the \GlobalEffectTerm{} with {purity}"
     | Immutability(immutable: Bool)
-    { "the \sideeffectdescriptorterm{} for a construct that accesses storage elements whose immutability is given by {immutable}" }
+      @description "the \sideeffectdescriptorterm{} for a construct that accesses storage elements whose immutability is given by {immutable}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1677,202 +1410,150 @@ typedef TSideEffect { "\sideeffectdescriptorterm{}" } =
 ////////////////////////////////////////////////////////////////////////////////
 
 typedef native_value
-    {
-        "\nativevalueterm{}",
-        math_macro = \nativevalue,
-    } =
+      @description "\nativevalueterm{}"
+      @math_macro \nativevalue =
     | NV_Literal(l: literal)
-    { "the \hyperlink{type-NVLiteral}{native value literal} for {l}" }
+      @description "the \hyperlink{type-NVLiteral}{native value literal} for {l}"
     | NV_Vector(values: list0(native_value))
-    { "the \hyperlink{type-NVVector}{native value vector} for {values}" }
+      @description "the \hyperlink{type-NVVector}{native value vector} for {values}"
     | NV_Record(field_to_value: partial Identifier -> native_value)
-    { "the \hyperlink{type-NVRecord}{native value record} with field-to-value map given by {field_to_value}" }
+      @description "the \hyperlink{type-NVRecord}{native value record} with field-to-value map given by {field_to_value}"
 ;
 
 typedef tint
-   {
-    "native integer type",
-    math_macro = \tint,
-   } =
+     @description "native integer type"
+     @math_macro \tint =
    (NV_Literal(L_Int(v: Z)))
 ;
 
 typedef tbool
-   {
-    "native Boolean type",
-    math_macro = \tbool,
-   } =
+     @description "native Boolean type"
+     @math_macro \tbool =
    (NV_Literal(L_Bool(v: Bool)))
 ;
 
 typedef treal
-   {
-      "native real type",
-      math_macro = \treal,
-   } =
+     @description "native real type"
+     @math_macro \treal =
    (NV_Literal(L_Real(v: Q)))
 ;
 
 typedef tlabel
-   {
-      "native label type",
-      math_macro = \tlabel,
-   } =
+     @description "native label type"
+     @math_macro \tlabel =
    (NV_Literal(L_Label(v: Identifier)))
 ;
 
 typedef tstring
-   {
-      "native string type",
-      math_macro = \tstring,
-   } =
+     @description "native string type"
+     @math_macro \tstring =
    (NV_Literal(L_String(v: Strings)))
 ;
 
 typedef tbitvector
-   {
-      "native bitvector type",
-      math_macro = \tbitvector,
-   } =
+     @description "native bitvector type"
+     @math_macro \tbitvector =
    (NV_Literal(L_Bitvector(v: list0(Bit))))
 ;
 
 typedef tvector
-   {
-      "native vector type",
-      math_macro = \tvector,
-   } =
+     @description "native vector type"
+     @math_macro \tvector =
    (NV_Vector(values: list0(native_value)))
 ;
 
 typedef trecord
-   {
-      "native record type",
-      math_macro = \trecord,
-   } =
+     @description "native record type"
+     @math_macro \trecord =
    (NV_Record(field_to_value: partial Identifier -> native_value))
 ;
 
 render native_types = tint(-), tbool(-), treal(-), tlabel(-), tstring(-), tbitvector(-), tvector(-), trecord(-);
 
 typedef dynamic_envs
-    {
-        "dynamic environment",
-        math_macro = \dynamicenvs,
-    } =
+      @description "dynamic environment"
+      @math_macro \dynamicenvs =
     [
-      dynamic_envs_G: global_dynamic_envs { math_macro = \dynamicenvsG },
-      dynamic_envs_L: local_dynamic_envs { math_macro = \dynamicenvsL },
+      dynamic_envs_G: global_dynamic_envs @math_macro \dynamicenvsG,
+      dynamic_envs_L: local_dynamic_envs @math_macro \dynamicenvsL,
     ]
-    {
-        "dynamic environment with \globaldynamicenvironmentterm{} {dynamic_envs_G} and \localdynamicenvironmentterm{} {dynamic_envs_L}",
-    }
+      @description "dynamic environment with \globaldynamicenvironmentterm{} {dynamic_envs_G} and \localdynamicenvironmentterm{} {dynamic_envs_L}"
 ;
 
 typedef global_dynamic_envs
-    {
-        "global dynamic environment",
-        math_macro = \globaldynamicenvs,
-    } =
+      @description "global dynamic environment"
+      @math_macro \globaldynamicenvs =
     [
         storage: partial Identifier -> native_value,
         pending_calls: partial Identifier -> N
     ]
-    {
-        "\globaldynamicenvironmentterm{} with storage mapping {storage} and pending calls mapping {pending_calls}",
-    }
+      @description "\globaldynamicenvironmentterm{} with storage mapping {storage} and pending calls mapping {pending_calls}"
 ;
 
 typedef local_dynamic_envs
-    {
-        "local dynamic environment",
-        math_macro = \localdynamicenvs,
-    } =
+      @description "local dynamic environment"
+      @math_macro \localdynamicenvs =
     (partial Identifier -> native_value)
-    {
-        "\localdynamicenvironmentterm{} as a partial mapping from identifiers to native values",
-    }
+      @description "\localdynamicenvironmentterm{} as a partial mapping from identifiers to native values"
 ;
 
 render dynamic_envs_and_components = dynamic_envs(-), global_dynamic_envs(-), local_dynamic_envs(-);
 
 operator bitvector_domain(width: Z) -> (d: powerset(native_value))
-{
-  math_macro = \bitvectordomainop,
-  prose_application = "the set of native bitvectors of width {width}",
-};
+  @math_macro \bitvectordomainop
+  @application "the set of native bitvectors of width {width}";
 
 ////////////////////////////////////////////////////////////////////////////////
 // Operators for generating sets of values
 // Since we don't support dependent types, we use operators.
 
 operator bool_domain() -> (d: powerset(native_value))
-{
-  math_macro = \tbool,
-  prose_application = "the set of native boolean values",
-};
+  @math_macro \tbool
+  @application "the set of native boolean values";
 
 operator integer_domain() -> (d: powerset(native_value))
-{
-  math_macro = \tint,
-  prose_application = "the set of native integer values",
-};
+  @math_macro \tint
+  @application "the set of native integer values";
 
 operator real_domain() -> (d: powerset(native_value))
-{
-  math_macro = \treal,
-  prose_application = "the set of native real values",
-};
+  @math_macro \treal
+  @application "the set of native real values";
 
 operator string_domain() -> (d: powerset(native_value))
-{
-  math_macro = \tstring,
-  prose_application = "the set of native string values",
-};
+  @math_macro \tstring
+  @application "the set of native string values";
 
 operator vector_domain(component_domains: list0(powerset(native_value))) -> (d: powerset(native_value))
-{
-  math_macro = \vectordomainop,
-  prose_application = "the set of native vectors whose components are drawn from {component_domains}",
-};
+  @math_macro \vectordomainop
+  @application "the set of native vectors whose components are drawn from {component_domains}";
 
 operator array_domain(length: Z, element_domain: powerset(native_value)) -> (d: powerset(native_value))
-{
-  math_macro = \arraydomainop,
-  custom = true,
-  prose_application = "the set of native vectors of length {length} whose values are drawn from {element_domain}",
-};
+  @math_macro \arraydomainop
+  @custom
+  @application "the set of native vectors of length {length} whose values are drawn from {element_domain}";
 
 operator record_domain(names: list0(Identifier), field_domains: list0(powerset(native_value))) -> (d: powerset(native_value))
-{
-  math_macro = \recorddomainop,
-  custom = true,
-  prose_application = "the set of native records with fields {names} whose values are drawn from {field_domains}",
-};
+  @math_macro \recorddomainop
+  @custom
+  @application "the set of native records with fields {names} whose values are drawn from {field_domains}";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 constant empty_denv : dynamic_envs
-    {
-        "the \hyperlink{constant-emptydenv}{empty dynamic environment}",
-        math_macro = \emptydenv,
-    }
+      @description "the \hyperlink{constant-emptydenv}{empty dynamic environment}"
+      @math_macro \emptydenv
 ;
 
 constant empty_env : envs
-    {
-        "the \hyperlink{def-emptyenv}{empty environment}",
-        math_macro = \emptyenv,
-    } = (empty_tenv, empty_denv)
+      @description "the \hyperlink{def-emptyenv}{empty environment}"
+      @math_macro \emptyenv = (empty_tenv, empty_denv)
 ;
 
 
 function dynamic_domain(env: envs, t: ty) -> (d: powerset(native_value))
-{
-  "assigns a set of \nativevaluesterm{} {d} to the annotated type {t} in the \environmentterm{} {env}.",
-  prose_application = "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env}",
-  prose_transition = "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env} is",
-} =
+  @description "assigns a set of \nativevaluesterm{} {d} to the annotated type {t} in the \environmentterm{} {env}."
+  @application "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env}"
+  @transition "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env} is" =
   case t_bool {
     t = T_Bool;
     --
@@ -2007,11 +1688,9 @@ function dynamic_domain(env: envs, t: ty) -> (d: powerset(native_value))
 ;
 
 function dynamic_domain_constraint(env: envs, c: int_constraint) -> (d: powerset(native_value))
-{
-  "assigns a set of \nativevaluesterm{} {d} to the integer constraint {c} in the \environmentterm{} {env}.",
-  prose_application = "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env}",
-  prose_transition = "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env} is",
-} =
+  @description "assigns a set of \nativevaluesterm{} {d} to the integer constraint {c} in the \environmentterm{} {env}."
+  @application "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env}"
+  @transition "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env} is" =
   case constraint_exact_okay {
     c =: Constraint_Exact(e);
     eval_expr_sef(env, e) -> ResultExprSEF(nvint(n), _) | ;
@@ -2074,14 +1753,10 @@ function dynamic_domain_constraint(env: envs, c: int_constraint) -> (d: powerset
 ;
 
 typedef envs
-    {
-        "environment",
-        math_macro = \envs,
-    } =
+      @description "environment"
+      @math_macro \envs =
     (static: static_envs, dynamic: dynamic_envs)
-    {
-        "the \environmentterm{} with \staticenvironmentterm{} given by {static} and \dynamicenvironment{} given by {dynamic}",
-    }
+      @description "the \environmentterm{} with \staticenvironmentterm{} given by {static} and \dynamicenvironment{} given by {dynamic}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2089,232 +1764,193 @@ typedef envs
 
 typedef effect_type =
   | Read
-    { "read effect", math_macro = \Read }
+      @description "read effect" @math_macro \Read
   | Write
-  { "write effect", math_macro = \Write }
+    @description "write effect" @math_macro \Write
 ;
 
 typedef Labels
-{
-  "execution graph labels",
-  math_macro = \Labels,
-} =
-  | asldata { "data dependency", math_macro = \asldata }
-  | aslctrl { "control dependency", math_macro = \aslctrl }
-  | aslpo   { "program order dependency", math_macro = \aslpo }
+  @description "execution graph labels"
+  @math_macro \Labels =
+  | asldata @description "data dependency" @math_macro \asldata
+  | aslctrl @description "control dependency" @math_macro \aslctrl
+  | aslpo   @description "program order dependency" @math_macro \aslpo
 ;
 
 typedef Nodes
-{
-    "execution graph nodes",
-    math_macro = \Nodes,
-} =
+  @description "execution graph nodes"
+  @math_macro \Nodes =
     (node_id: N, op_type: effect_type, storage_element: Identifier)
-    {
-        "\executiongraphterm{} node with identifier {node_id}, effect type {op_type}, and storage element {storage_element}",
-    }
+      @description "\executiongraphterm{} node with identifier {node_id}, effect type {op_type}, and storage element {storage_element}"
 ;
 
 typedef XGraphs
-{
-    "\executiongraphterm{}",
-    math_macro = \XGraphs,
-} =
+  @description "\executiongraphterm{}"
+  @math_macro \XGraphs =
     (vertices: powerset(Nodes), edges: powerset((source: Nodes, label: Labels, target: Nodes)), output_nodes: powerset(Nodes))
-    {
-        "\executiongraphterm{} with vertices {vertices}, labeled edges {edges}, and output nodes {output_nodes}",
-    }
+      @description "\executiongraphterm{} with vertices {vertices}, labeled edges {edges}, and output nodes {output_nodes}"
 ;
 
 render xgraphs_and_components = XGraphs(-), Nodes(-), Labels(-), effect_type(-);
 
-constant empty_graph : XGraphs {
-  "the \hyperlink{constant-emptygraph}{empty execution graph}",
-  math_macro = \emptygraph
-};
+constant empty_graph : XGraphs
+  @description "the \hyperlink{constant-emptygraph}{empty execution graph}"
+  @math_macro \emptygraph;
 
 constant return_var_prefix : Strings
-{
-  math_macro = \returnvarprefix,
-};
+  @math_macro \returnvarprefix;
 
 constant dot_str : Strings
-{
-  math_macro = \dotstr,
-};
+  @math_macro \dotstr;
 
-ast symdom { "\symbolicdomain{}" } =
+ast symdom @description "\symbolicdomain{}" =
     | Finite(s: powerset_finite(Z))
-    { "the symbolic finite set integer domain for the set given by {s}" }
+      @description "the symbolic finite set integer domain for the set given by {s}"
     | ConstrainedDom(c: int_constraint)
-    {
-      "the symbolic constrained integer domain for the constraint given by {c}",
-      math_macro = \ConstrainedDom
-    }
+      @description "the symbolic constrained integer domain for the constraint given by {c}"
+      @math_macro \ConstrainedDom
 ;
 
-ast symdom_or_top { "symbolic integer set" } =
+ast symdom_or_top @description "symbolic integer set" =
     | Top
-    { "the symbolic unconstrained integer domain" }
+      @description "the symbolic unconstrained integer domain"
     | Subdomains(list1(symdom))
-    { "the symbolic subdomains" }
+      @description "the symbolic subdomains"
 ;
 
 render symbolic_domains = symdom(-), symdom_or_top(-);
 
-typedef approximation_direction { "approximation direction" } =
-  | Over { "overapproximation" }
-  | Under { "underapproximation" }
+typedef approximation_direction @description "approximation direction" =
+  | Over @description "overapproximation"
+  | Under @description "underapproximation"
 ;
 
 typedef ApproximationFailure
-{
-  "approximation failure indicator",
-  short_circuit_macro = \TypeErrorConfig
-} =
-  | CannotOverapproximate {
-      "the \hyperlink{type-CannotOverapproximate}{cannot overapproximate indicator}",
-      math_macro = \CannotOverapproximate
-    }
-  | CannotUnderapproximate {
-      "the \hyperlink{type-CannotUnderapproximate}{cannot underapproximate indicator}",
-      math_macro = \CannotUnderapproximate
-    }
+  @description "approximation failure indicator"
+  @short_circuit_macro \TypeErrorConfig =
+  | CannotOverapproximate
+  @description "the \hyperlink{type-CannotOverapproximate}{cannot overapproximate indicator}"
+      @math_macro \CannotOverapproximate
+  | CannotUnderapproximate
+  @description "the \hyperlink{type-CannotUnderapproximate}{cannot underapproximate indicator}"
+      @math_macro \CannotUnderapproximate
 ;
 
 typedef abstract_configuration
-{
-    "\hyperlink{type-abstractconfiguration}{abstract configuration}",
-    math_macro = \AbsConfig
-} =
+  @description "\hyperlink{type-abstractconfiguration}{abstract configuration}"
+  @math_macro \AbsConfig =
     | Abs_Continuing
-    { "the \hyperlink{type-AbsContinuing}{abstract continuing configuration}" }
+      @description "the \hyperlink{type-AbsContinuing}{abstract continuing configuration}"
     | Abs_Returning
-    { "the \hyperlink{type-AbsReturning}{abstract returning configuration}" }
+      @description "the \hyperlink{type-AbsReturning}{abstract returning configuration}"
     | Abs_Abnormal
-    { "the \hyperlink{type-AbsAbnormal}{abstract abnormal configuration}" }
+      @description "the \hyperlink{type-AbsAbnormal}{abstract abnormal configuration}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Dynamic Semantics Configurations
 
 typedef TNormal
-{
-    "normal execution result",
-} =
+  @description "normal execution result" =
     | ResultExpr(value_and_graph: (native_value, XGraphs), environment: envs)
-    { "the \hyperlink{type-ResultExpr}{result configuration} with values-and-\executiongraphterm{} given by {value_and_graph} and \environmentterm{} given by {environment}" }
+      @description "the \hyperlink{type-ResultExpr}{result configuration} with values-and-\executiongraphterm{} given by {value_and_graph} and \environmentterm{} given by {environment}"
     | ResultExprSEF(value: native_value, graph: XGraphs)
-    { "the \hyperlink{type-ResultExprSEF}{side-effect-free expression result configuration} with {value} and {graph}" }
+      @description "the \hyperlink{type-ResultExprSEF}{side-effect-free expression result configuration} with {value} and {graph}"
     | ResultLexpr(graph: XGraphs, environment: envs)
-    { "the \hyperlink{type-ResultLexpr}{assignable expression result configuration} with {graph} and {environment}" }
+      @description "the \hyperlink{type-ResultLexpr}{assignable expression result configuration} with {graph} and {environment}"
     | ResultLDI(graph: XGraphs, environment: envs)
-    { "the \hyperlink{type-ResultLDI}{local declaration item result configuration} with {graph} and {environment}" }
+      @description "the \hyperlink{type-ResultLDI}{local declaration item result configuration} with {graph} and {environment}"
     | ResultSlices(ranges: list0((native_value, native_value)), graph: XGraphs)
-    { "the \hyperlink{type-ResultSlices}{slices result configuration} with {ranges} and {graph}" }
+      @description "the \hyperlink{type-ResultSlices}{slices result configuration} with {ranges} and {graph}"
     | ResultExprList(values_and_graph: (list0(native_value), XGraphs), environment: envs)
-    { "the \hyperlink{type-ResultExprList}{expression list result configuration} with values-and-\executiongraphterm{} given by {values_and_graph} and \environmentterm{} given by {environment}" }
+      @description "the \hyperlink{type-ResultExprList}{expression list result configuration} with values-and-\executiongraphterm{} given by {values_and_graph} and \environmentterm{} given by {environment}"
     | ResultExprListM(value_graph_pairs: list0((native_value, XGraphs)), environment: envs)
-    { "the \hyperlink{type-ResultExprListM}{expression list result configuration} with values-and-\executiongraphterm{} given by {value_graph_pairs} and \environmentterm{} given by {environment}" }
+      @description "the \hyperlink{type-ResultExprListM}{expression list result configuration} with values-and-\executiongraphterm{} given by {value_graph_pairs} and \environmentterm{} given by {environment}"
     | ResultPattern(boolean_value: tbool, graph: XGraphs)
-    { "the \hyperlink{type-ResultPattern}{pattern result configuration} with {boolean_value} and {graph}" }
+      @description "the \hyperlink{type-ResultPattern}{pattern result configuration} with {boolean_value} and {graph}"
     | ResultCall(values_and_genv: (values: list0(value_read_from), gdenv: global_dynamic_envs), g: XGraphs)
-    { "the \hyperlink{type-ResultCall}{call result configuration} with values-and-\globaldynamicenvironmentterm{} given by {values_and_genv}
-      and \executiongraphterm{} given by {g}" }
+      @description "the \hyperlink{type-ResultCall}{call result configuration} with values-and-\globaldynamicenvironmentterm{} given by {values_and_genv}
+      and \executiongraphterm{} given by {g}"
 ;
 
 // Casts a native value into a Boolean native value.
 operator native_value_as_tbool(v: native_value) -> tbool
-{
-  math_macro = \identityop,
-  typecast = true,
-  prose_application = "{v}",
-};
+  @math_macro \identityop
+  @typecast
+  @application "{v}";
 
 typedef TThrowing
-{
-    "throwing execution result",
-    short_circuit_macro = \ThrowingConfig,
-} =
+  @description "throwing execution result"
+  @short_circuit_macro \ThrowingConfig =
     Throwing(exception_value: value_read_from, exception_type_name: Identifier, graph: XGraphs, environment: envs)
-    { "the \hyperlink{type-Throwing}{throwing result configuration} with
+      @description "the \hyperlink{type-Throwing}{throwing result configuration} with
         exception value given by {exception_value},
        exception type name given by {exception_type_name},
        \executiongraphterm{} given by {graph},
-       and \environmentterm{} given by {environment}" }
+       and \environmentterm{} given by {environment}"
 ;
 
 typedef TContinuing
-{
-    "continuing execution result",
-} =
+  @description "continuing execution result" =
     Continuing(graph: XGraphs, environment: envs)
-    { "the \ContinuingTerm{} with {graph} and {environment}" }
+      @description "the \ContinuingTerm{} with {graph} and {environment}"
 ;
 
 typedef TReturning
-{
-    "returning execution result",
-    short_circuit_macro = \ReturningConfig,
-} =
+  @description "returning execution result"
+  @short_circuit_macro \ReturningConfig =
     Returning(payload: (values: list0(native_value), graph: XGraphs), environment: envs)
-    { "the \hyperlink{type-Returning}{returning result configuration}
+      @description "the \hyperlink{type-Returning}{returning result configuration}
       with return payload given by {payload} and
-      \environmentterm{} given by {environment}" }
+      \environmentterm{} given by {environment}"
 ;
 
 typedef TDynError
-{
-    "dynamic error result",
-    short_circuit_macro = \DynErrorConfig,
-} =
+  @description "dynamic error result"
+  @short_circuit_macro \DynErrorConfig =
     DynamicError(error_code: dynamic_error_code)
-    {
-      "the \hyperlink{type-DynamicError}{dynamic error configuration} with the error ``{error_code}''",
-      math_macro = \DynamicError,
-    }
+      @description "the \hyperlink{type-DynamicError}{dynamic error configuration} with the error ``{error_code}''"
+      @math_macro \DynamicError
 ;
 
-typedef dynamic_error_code { "dynamic error code" } =
-  | DE_UNR  { "Dynamic unreachable error" }
-  | DE_DAF  { "Dynamic assertion failure" }
-  | DE_TAF  { "Dynamic type assertion failure" }
-  | DE_AET  { "ARBITRARY empty type" }
-  | DE_BO   { "Bad operand(s)" }
-  | DE_LE   { "Limit exceeded" }
-  | DE_UE   { "Uncaught exception" }
-  | DE_BI   { "Bad index" }
-  | DE_OSA  { "Overlapping slice assignment" }
-  | DE_NAL  { "Negative array length" }
-  | DE_NEP  { "No entry point" }
+typedef dynamic_error_code @description "dynamic error code" =
+  | DE_UNR  @description "Dynamic unreachable error"
+  | DE_DAF  @description "Dynamic assertion failure"
+  | DE_TAF  @description "Dynamic type assertion failure"
+  | DE_AET  @description "ARBITRARY empty type"
+  | DE_BO   @description "Bad operand(s)"
+  | DE_LE   @description "Limit exceeded"
+  | DE_UE   @description "Uncaught exception"
+  | DE_BI   @description "Bad index"
+  | DE_OSA  @description "Overlapping slice assignment"
+  | DE_NAL  @description "Negative array length"
+  | DE_NEP  @description "No entry point"
 ;
 
 render dynamic_error_and_codes = TDynError(-), dynamic_error_code(-);
 
 typedef TDiverging
-{
-    "diverging execution result",
-    short_circuit_macro = \DivergingConfig,
-} =
+  @description "diverging execution result"
+  @short_circuit_macro \DivergingConfig =
     Diverging
-    { "the \hyperlink{type-Diverging}{diverging execution configuration}" }
+      @description "the \hyperlink{type-Diverging}{diverging execution configuration}"
 ;
 
-typedef TOutConfig { "catcher output configuration" } =
+typedef TOutConfig @description "catcher output configuration" =
   | (TNormal)
   | (TThrowing)
   | (TContinuing)
   | (TReturning)
 ;
 
-typedef TContinuingOrReturning { "continuing or returning configuration" } =
+typedef TContinuingOrReturning @description "continuing or returning configuration" =
   | (TContinuing)
   | (TReturning)
 ;
 
-typedef value_read_from { "value-reading effect" } =
+typedef value_read_from @description "value-reading effect" =
     (v: native_value, id: Identifier)
-    { "the value-reading effect for {v} and {id}" }
+      @description "the value-reading effect for {v} and {id}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2322,10 +1958,8 @@ typedef value_read_from { "value-reading effect" } =
 ////////////////////////////////////////////////////////////////////////////////
 
 typing function te_check(condition: Bool, code: type_error_code) -> CheckResult | type_error
-  {
-    "returns $\True$ if {condition} holds and a type error with {code} otherwise.",
-    prose_transition = "checking the condition --- {condition} --- yields",
-  } =
+    @description "returns $\True$ if {condition} holds and a type error with {code} otherwise."
+    @transition "checking the condition --- {condition} --- yields" =
   case te_check_true {
     condition = True;
     --
@@ -2339,10 +1973,8 @@ typing function te_check(condition: Bool, code: type_error_code) -> CheckResult 
 ;
 
 semantics function de_check(condition: Bool, code: dynamic_error_code) -> CheckResult | TDynError
-  {
-    "returns $\True$ if {condition} holds and a dynamic error with {code} otherwise.",
-    prose_transition = "checking whether {condition} holds yields",
-  } =
+    @description "returns $\True$ if {condition} holds and a dynamic error with {code} otherwise."
+    @transition "checking whether {condition} holds yields" =
   case de_check_true {
     condition = True;
     --
@@ -2356,24 +1988,20 @@ semantics function de_check(condition: Bool, code: dynamic_error_code) -> CheckR
 ;
 
 function bool_transition(condition: Bool) -> (result: Bool)
-{
-    math_macro = \booltrans,
-    "is the identity function for Booleans.",
-    prose_application = "{condition}",
-    prose_transition = "testing if {condition} yields",
-} =
+  @math_macro \booltrans
+  @description "is the identity function for Booleans."
+  @application "{condition}"
+  @transition "testing if {condition} yields" =
   --
   condition;
 ;
 
 // This corresponds to [ASTUtils.ml/expr_of_lexpr]
 function rexpr(le: lexpr) -> (re: expr)
-{
-  "transforms the \assignableexpression{} {le} to the \rhsexpression{} {re}.",
-  prose_transition = "transforming the \assignableexpression{} {le} to a \rhsexpression{} yields",
-  prose_application = "the \rhsexpression{} corresponding to {le}",
-  math_macro = \torexpr,
-} =
+  @description "transforms the \assignableexpression{} {le} to the \rhsexpression{} {re}."
+  @transition "transforming the \assignableexpression{} {le} to a \rhsexpression{} yields"
+  @application "the \rhsexpression{} corresponding to {le}"
+  @math_macro \torexpr =
   case var {
     le =: LE_Var(x);
     --
@@ -2432,11 +2060,9 @@ function rexpr(le: lexpr) -> (re: expr)
 ////////////////////////////////////////////////////////////////////////////////
 
 typing function annotate_literal(tenv: static_envs, l: literal) -> (t: ty)
-{
-    "annotates a literal {l} in the \staticenvironmentterm{} {tenv}, resulting in a type {t}.",
-    prose_application = "the type of literal {l} in {tenv}",
-    prose_transition = "annotating {l} in {tenv} yields",
-} =
+  @description "annotates a literal {l} in the \staticenvironmentterm{} {tenv}, resulting in a type {t}."
+  @application "the type of literal {l} in {tenv}"
+  @transition "annotating {l} in {tenv} yields" =
   case Int {
     l =: L_Int(n);
     cs := make_singleton_list(Constraint_Exact(ELint(n)));
@@ -2482,15 +2108,12 @@ typing function annotate_literal(tenv: static_envs, l: literal) -> (t: ty)
 ////////////////////////////////////////////////////////////////////////////////
 
 typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the expression {e} in the \staticenvironmentterm{} {tenv},
+  @description "annotates the expression {e} in the \staticenvironmentterm{} {tenv},
    resulting in the following:
    {t} is the type inferred for {e};
    {new_e} is the \typedast{} for {e}, also known as the \emph{annotated expression};
-   and {ses} is the \sideeffectsetterm{} inferred for {e}. \ProseOtherwiseTypeError",
-  prose_transition =
-    "annotating {e} in {tenv} yields",
-} =
+   and {ses} is the \sideeffectsetterm{} inferred for {e}. \ProseOtherwiseTypeError"
+  @transition "annotating {e} in {tenv} yields" =
   case ELit {
     e =: E_Literal(v);
     annotate_literal(tenv, v) -> t;
@@ -2597,7 +2220,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
     te_check(ast_label(t_anon_base) = label_T_Array, TE_UT) -> True;
     t_anon_base =: T_Array(_, t_elem);
     annotate_get_array(tenv, t_elem, (e_base', ses_base, e_index)) -> (t, new_e, ses)
-    { math_layout = [_] };
+      @math_layout [_];
     --
     (t, new_e, ses);
   }
@@ -2628,7 +2251,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
           assoc_opt(fields, field_name) =: some(t);
           --
           (t, E_GetCollectionFields(collection_var_name, make_singleton_list(field_name)), ses1)
-          { math_layout = [_] };
+            @math_layout [_];
         }
         case error {
           assoc_opt(fields, field_name) = none;
@@ -2655,7 +2278,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
       }
       case nested {
         find_bitfield_opt(field_name, bitfields) -> some(BitField_Nested(_, slices, bitfields'))
-        { math_layout = [_] };
+          @math_layout [_];
         e3 := E_Slice(e2, slices);
         annotate_expr(tenv, e3) -> (t_e4, new_e, ses_new);
         t_e4 =: T_Bits(width, _);
@@ -2665,7 +2288,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
       }
       case typed {
         find_bitfield_opt(field_name, bitfields) -> some(BitField_Type(_, slices, t))
-        { math_layout = [_] };
+          @math_layout [_];
         e3 := E_Slice(e2, slices);
         annotate_expr(tenv, e3) -> (t_e4, new_e, ses_new);
         check_type_satisfies(tenv, t_e4, t) -> True;
@@ -2691,7 +2314,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
 
     case error {
       ast_label(t_e2) not_in make_set(label_T_Bits, label_T_Collection, label_T_Exception, label_T_Record, label_T_Tuple)
-      { math_layout = (_, [_]) };
+        @math_layout (_, [_]);
       --
       TypeError(TE_UT);
     }
@@ -2712,21 +2335,21 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
     case record {
       make_anonymous(tenv, t_base_annot) -> T_Record(base_fields);
       ( INDEX(i, fields: get_bitfield_width(tenv, fields[i], base_fields) -> e_width[i]) )
-      { ([_]) };
+        @math_layout ([_]);
       width_plus(tenv, e_width) -> e_slice_width;
       --
       (T_Bits(e_slice_width, empty_list), E_GetFields(e_base_annot, fields), ses_base)
-      { math_layout = (_, [_]) };
+        @math_layout (_, [_]);
     }
     case collection {
       make_anonymous(tenv, t_base_annot) -> T_Collection(base_fields);
       e_base_annot =: E_Var(base_collection_name);
       ( INDEX(i, fields: get_bitfield_width(tenv, fields[i], base_fields) -> e_width[i]) )
-      { ([_]) };
+        @math_layout ([_]);
       width_plus(tenv, e_width) -> e_slice_width;
       --
       (T_Bits(e_slice_width, empty_list), E_GetCollectionFields(base_collection_name, fields), ses_base)
-      { math_layout = [_, [_] ] };
+        @math_layout [_, [_] ];
     }
     case collection_bad_base {
       make_anonymous(tenv, t_base_annot) -> T_Collection(_);
@@ -2762,7 +2385,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
     e =: E_Pattern(e1, pattern_matcher);
     annotate_expr(tenv, e1) -> (t_e2, e2, ses_e);
     annotate_pattern_matcher(tenv, t_e2, pattern_matcher) -> (pattern_matcher', ses_pat)
-    { [_] };
+      @math_layout [_];
     ses := union(ses_e, ses_pat);
     --
     (T_Bool, E_Pattern(e2, pattern_matcher'), ses);
@@ -2777,7 +2400,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
             GlobalEffect(SE_Readonly),
             Immutability(False),
             LocalEffect(SE_Readonly)))
-    { math_layout = (lhs, (_, [_])) };
+      @math_layout (lhs, (_, [_]));
     --
     (ty1, E_Arbitrary(ty2), ses);
   }
@@ -2794,7 +2417,7 @@ typing relation annotate_expr(tenv: static_envs, e: expr) -> (t: ty, new_e: expr
     check_no_duplicates(initialized_fields) -> True;
     INDEX(i, fields: annotate_field_init(tenv, fields[i], field_types) ->
                      (field_names[i], field_inits[i], field_effects[i]))
-    { math_layout = (_, [_]) };
+      @math_layout (_, [_]);
     fields' := list_combine(field_names, field_inits);
     ses := union_list(field_effects);
     --
@@ -2841,12 +2464,10 @@ render rule annotate_expr_ERecord = annotate_expr(ERecord);
 render rule annotate_expr_ETuple = annotate_expr(ETuple);
 
 typing function find_bitfields_slices(name: Identifier, bitfields: list0(bitfield)) -> (slices: list0(slice)) | type_error
-{
-  "returns the slices associated with the bitfield named {name} among the list of bitfields {bitfields}
-  in {slices}. \ProseOtherwiseTypeError",
-  prose_transition = "finding the slices associated with the bitfield named by {name} among {bitfields}
-  yields",
-} =
+  @description "returns the slices associated with the bitfield named {name} among the list of bitfields {bitfields}
+  in {slices}. \ProseOtherwiseTypeError"
+  @transition "finding the slices associated with the bitfield named by {name} among {bitfields}
+  yields" =
   case non_empty {
     bitfields =: match_cons(field, bitfields1);
     bitfield_get_name(field) -> name';
@@ -2877,13 +2498,11 @@ typing relation annotate_field_init(
   initializer: (name: Identifier, e': expr),
   field_types: list0(field)) ->
         (name': Identifier, e'': expr, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a field initializer $({name}, {e'})$ in a record expression
+  @description "annotates a field initializer $({name}, {e'})$ in a record expression
   with list of fields \\ {field_types} and returns the annotated initializing expression {e''}
-  and its \sideeffectdescriptorterm\ {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating the field initializer given by {initializer} with respect to {field_types} yields",
-  math_layout = [_,_],
-} =
+  and its \sideeffectdescriptorterm\ {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating the field initializer given by {initializer} with respect to {field_types} yields"
+  @math_layout [_,_] =
   annotate_expr(tenv, e') -> (t', e'', ses);
   te_check(field_type(field_types, name) != none, TE_BF) -> True;
   field_type(field_types, name) =: some(t_spec');
@@ -2897,21 +2516,19 @@ typing relation annotate_get_array(
         t_elem: ty,
         (e_base: expr, ses_base: powerset(TSideEffect), e_index: expr)) ->
         (t: ty, new_e: expr, ses: powerset(TSideEffect))
-{
-  "annotates an array access expression where {t_elem} is the type of
+  @description "annotates an array access expression where {t_elem} is the type of
   array elements, {e_base} is the annotated expression
   for the array base, {e_index} is the index expression.
   The function returns the type of the annotated
   expression in {t}, the annotated expression {new_e},
-  and the inferred \sideeffectdescriptorterm{} {ses}.",
-  prose_application = "the annotated array access expression for base {e_base} and index {e_index}",
-  prose_transition = "annotating the array access expression with
+  and the inferred \sideeffectdescriptorterm{} {ses}."
+  @application "the annotated array access expression for base {e_base} and index {e_index}"
+  @transition "annotating the array access expression with
     type of array elements given by {t_elem},
     array base expression given by {e_base},
     its associated {ses_base},
-    and index expression given by {e_index} yields",
-  math_layout = [(_,_,[_,_,_]),_],
-} =
+    and index expression given by {e_index} yields"
+  @math_layout [(_,_,[_,_,_]),_] =
   annotate_expr(tenv, e_index) -> (t_index', e_index', ses_index);
   te_check(ses_is_readonly(ses_index), TE_SEV) -> True;
   check_type_satisfies(tenv, t_index', unconstrained_integer) -> True;
@@ -2919,18 +2536,16 @@ typing relation annotate_get_array(
   new_e := E_GetArray(e_base, e_index');
   --
   (t_elem, new_e, ses)
-  { math_layout = [_] };
+    @math_layout [_];
 ;
 
 typing function get_bitfield_width(tenv: static_envs, name: Identifier, tfields: list0(field)) ->
          (e_width: expr) | type_error
-{
-  "returns the expression {e_width} that describes the
+  @description "returns the expression {e_width} that describes the
   width of the bitfield named {name} in the list of
-  fields {tfields}. \ProseOtherwiseTypeError",
-  prose_transition = "obtaining the expression corresponding to the width of the bitfield whose name is given by {name},
-                      which should be listed in {tfields} yields",
-} =
+  fields {tfields}. \ProseOtherwiseTypeError"
+  @transition "obtaining the expression corresponding to the width of the bitfield whose name is given by {name},
+                      which should be listed in {tfields} yields" =
   case okay {
     assoc_opt(tfields, name) =: some(t);
     get_bitvector_width(tenv, t) -> e_width;
@@ -2946,11 +2561,9 @@ typing function get_bitfield_width(tenv: static_envs, name: Identifier, tfields:
 ;
 
 typing function width_plus(tenv: static_envs, exprs: list0(expr)) -> (e_width: expr) | type_error
-{
-  "generates the expression {e_width}, which represents the summation of all expressions in the list {exprs},
-  normalized in the \staticenvironmentterm{} {tenv}. \ProseOtherwiseTypeError",
-  prose_transition = "generating the expression representing the summation of {exprs} in {tenv} yields",
-} =
+  @description "generates the expression {e_width}, which represents the summation of all expressions in the list {exprs},
+  normalized in the \staticenvironmentterm{} {tenv}. \ProseOtherwiseTypeError"
+  @transition "generating the expression representing the summation of {exprs} in {tenv} yields" =
   case empty {
     exprs = empty_list;
     --
@@ -2967,13 +2580,11 @@ typing function width_plus(tenv: static_envs, exprs: list0(expr)) -> (e_width: e
 ;
 
 typing function check_atc(tenv: static_envs, t1: ty, t2: ty) -> CheckResult | type_error
-{
-  "checks whether the types {t1} and {t2}, which are
+  @description "checks whether the types {t1} and {t2}, which are
   assumed to not be named types, are \hyperlink{def-compatibletypes}{compatible} for a
   \hyperlink{def-atceexpressionterm}{type assertion} in the \staticenvironmentterm{} {tenv},
-  yielding $\True$. \ProseOtherwiseTypeError",
-  prose_transition = "checking \hyperlink{def-compatibletypes}{type compatibility} between {t1} and {t2} in {tenv} yields",
-} =
+  yielding $\True$. \ProseOtherwiseTypeError"
+  @transition "checking \hyperlink{def-compatibletypes}{type compatibility} between {t1} and {t2} in {tenv} yields" =
   case equal {
     type_equal(tenv, t1, t2) -> True;
     --
@@ -3019,13 +2630,11 @@ semantics relation eval_expr(env: envs, e: expr) ->
   | TThrowing
   | TDynError
   | TDiverging
-{
-    "evaluates the expression {e} in an environment {env} and terminates normally with
+  @description "evaluates the expression {e} in an environment {env} and terminates normally with
     a \nativevalueterm{} {v}, an \executiongraphterm{} {g}, and a modified environment
-    {new_env}. \ProseOtherwiseAbnormal",
-    prose_transition = "evaluating {e} in {env} yields",
-    math_layout = (_, [_,_,_,_]),
-} =
+    {new_env}. \ProseOtherwiseAbnormal"
+  @transition "evaluating {e} in {env} yields"
+  @math_layout (_, [_,_,_,_]) =
   case ELit {
     e =: E_Literal(l);
     --
@@ -3153,7 +2762,7 @@ semantics relation eval_expr(env: envs, e: expr) ->
     e =: E_Record(_, field_inits);
     field_inits =: list_combine(field_names, field_exprs);
     eval_expr_list(env, field_exprs) -> ResultExprList((field_values, g), new_env)
-    { [_] };
+      @math_layout [_];
     field_map := bindings_to_map(list_combine(field_names, field_values));
     v := NV_Record(field_map);
     --
@@ -3172,7 +2781,7 @@ semantics relation eval_expr(env: envs, e: expr) ->
     e =: E_GetFields(e_record, field_names);
     eval_expr(env, e_record) -> ResultExpr((v_record, g), new_env);
     ( INDEX(i, field_names: get_field(field_names[i], v_record) -> NV_Literal(L_Bitvector(field_bits[i]))) )
-    { ([_,[_] ]) };
+      @math_layout ([_,[_] ]);
     field_bitvectors := list_map(bits, field_bits, nvbitvector(bits));
     concat_bitvectors(field_bitvectors) -> v;
     --
@@ -3235,7 +2844,7 @@ semantics relation eval_expr(env: envs, e: expr) ->
     denv.dynamic_envs_G.storage(base) =: record;
     record =: NV_Record(field_map);
     ( INDEX(i, field_names: get_field(field_names[i], record) -> NV_Literal(L_Bitvector(bits[i]))) )
-    { ([_, [_] ]) };
+      @math_layout ([_, [_] ]);
     vs := list_map(b, bits, nvbitvector(b));
     concat_bitvectors(vs) -> v;
     field_ids := list_map(f, field_names, concat(base, dot_str, f));
@@ -3287,12 +2896,10 @@ render rule eval_expr_EPattern = eval_expr(EPattern);
 render rule eval_expr_EGetCollectionFields = eval_expr(EGetCollectionFields);
 
 semantics relation eval_expr_sef(env: envs, e: expr) -> ResultExprSEF(v: native_value, g: XGraphs) | TDynError | TDiverging
-{
-   prose_description = "specializes the expression evaluation relation for
+  @description "specializes the expression evaluation relation for
                         \sideeffectfreeexpressionsterm{} by omitting throwing
-                        configurations as possible output configurations.",
- prose_transition = "\sideeffectfreeevaluationterm{} of {e} in {env} yields",
-} =
+                        configurations as possible output configurations."
+  @transition "\sideeffectfreeevaluationterm{} of {e} in {env} yields" =
   eval_expr(env, e) -> ResultExpr((v, g), _) | DynErrorConfig(), DivergingConfig();
   --
   ResultExprSEF(v, g);
@@ -3300,13 +2907,11 @@ semantics relation eval_expr_sef(env: envs, e: expr) -> ResultExprSEF(v: native_
 
 semantics relation is_val_of_type(env: envs, v: native_value, t: ty) ->
          (b: Bool, g: XGraphs) | TDynError | TDiverging
-{
-  "tests whether the value {v} can be stored in a
+  @description "tests whether the value {v} can be stored in a
   variable of type {t} in the \environmentterm{} {env},
   resulting in a Boolean value {b} and \executiongraphterm{}
-  {g}. \ProseOtherwiseDynamicErrorOrDiverging",
-  prose_transition = "testing whether {v} matches {t} in {env} yields",
-} =
+  {g}. \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "testing whether {v} matches {t} in {env} yields" =
   case type_equal {
     ast_label(t) not_in make_set(label_T_Bits, label_T_Int, label_T_Tuple);
     --
@@ -3349,16 +2954,14 @@ semantics relation is_val_of_type(env: envs, v: native_value, t: ty) ->
 
 semantics relation is_constraint_sat(env: envs, c: int_constraint, n: Z) ->
          (b: Bool, g: XGraphs)
-{
-  "tests whether the integer value $n$ \emph{satisfies
+  @description "tests whether the integer value $n$ \emph{satisfies
   the constraint} {c} (that is, whether $n$ is within
   the range of values defined by {c}) in the \environmentterm{}
   {env} and returns a Boolean answer {b} and the
   \executiongraphterm{} {g} resulting from evaluating the
-  expressions appearing in {c}.",
-  prose_application = "{n} satisfies {c} in {env}",
-  prose_transition = "testing whether {n} satisfies {c} in {env} yields",
-} =
+  expressions appearing in {c}."
+  @application "{n} satisfies {c} in {env}"
+  @transition "testing whether {n} satisfies {c} in {env} yields" =
   case exact {
     c =: Constraint_Exact(e);
     eval_expr_sef(env, e) -> ResultExprSEF(nvint(m), g);
@@ -3378,16 +2981,14 @@ semantics relation is_constraint_sat(env: envs, c: int_constraint, n: Z) ->
 
 semantics relation eval_expr_list(env: envs, le: list0(expr)) ->
          ResultExprList((v: list0(native_value), g: XGraphs), new_env: envs) | TThrowing | TDynError | TDiverging
-{
-  "evaluates the list of expressions {le} in
+  @description "evaluates the list of expressions {le} in
   left-to-right order in the initial environment {env}
   and returns the resulting list of values {v}, the
   parallel composition of the \executiongraphsterm{} generated
   from evaluating each expression, and the new
-  environment {new_env}. \ProseOtherwiseAbnormal",
-  prose_transition = "evaluating {le} in {env} yields",
-  math_layout = [_,_],
-} =
+  environment {new_env}. \ProseOtherwiseAbnormal"
+  @transition "evaluating {le} in {env} yields"
+  @math_layout [_,_] =
   case empty {
     le = empty_list;
     --
@@ -3411,15 +3012,13 @@ semantics relation eval_expr_list(env: envs, le: list0(expr)) ->
 
 typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
    (new_le: lexpr, ses: powerset(TSideEffect)) | type_error
-{
-    "annotates the \assignableexpression{} {le} with type {t_e}
+  @description "annotates the \assignableexpression{} {le} with type {t_e}
         (the type of the corresponding \rhsexpression{})
         in the \staticenvironmentterm{} {tenv},
         resulting in the following:
         {new_le} is the annotated \assignableexpression{},
-        and {ses} is the \sideeffectsetterm{} inferred for {le}. \ProseOtherwiseTypeError",
-    prose_transition = "annotating {le} with {t_e} in {tenv} yields",
-} =
+        and {ses} is the \sideeffectsetterm{} inferred for {le}. \ProseOtherwiseTypeError"
+  @transition "annotating {le} with {t_e} in {tenv} yields" =
   case LEDiscard {
     le = LE_Discard;
     --
@@ -3477,7 +3076,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
     t_anon_base =: T_Array(_, t_elem);
     annotate_lexpr(tenv, e_base, t_base) -> (e_base', ses_base');
     annotate_set_array(tenv, t_elem, t_e, (e_base', ses_base', e_index)) -> (new_le, ses)
-    { math_layout = [_] };
+      @math_layout [_];
     --
     (new_le, ses);
   }
@@ -3527,7 +3126,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
       get_bitvector_const_width(tenv, t) -> n;
       --
       (LE_SetCollectionFields(collection_var_name, make_singleton_list(field_name), make_singleton_list((zero, n))), ses)
-      { math_layout = [_] };
+        @math_layout [_];
     }
 
     case bitfield {
@@ -3542,14 +3141,14 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
 
         case nested {
           bitfield_opt =: some(BitField_Nested(_, slices, bitfields'))
-          { math_layout = [_] };
+            @math_layout [_];
           slices_width(tenv, slices) -> vw;
           t := T_Bits(vw, bitfields');
         }
 
         case typed {
           bitfield_opt =: some(BitField_Type(_, slices, t_field))
-          { math_layout = [_] };
+            @math_layout [_];
           slices_width(tenv, slices) -> w;
           t := T_Bits(w, empty_list);
           check_type_satisfies(tenv, t, t_field) -> True;
@@ -3569,7 +3168,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
 
     case error {
       ast_label(t_le1_anon) not_in make_set(label_T_Bits, label_T_Collection, label_T_Exception, label_T_Record)
-      { math_layout = (_, [_]) };
+        @math_layout (_, [_]);
       --
       TypeError(TE_UT);
     }
@@ -3584,7 +3183,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
    case bits {
      t_base_anon =: T_Bits(_, bitfields);
      ( INDEX(i, le_fields: find_bitfields_slices(le_fields[i], bitfields) -> slices[i]) )
-     { ([_]) };
+       @math_layout ([_]);
      le_slice := LE_Slice(le_base_annot, list_flatten(slices));
      annotate_lexpr(tenv, le_slice, t_e) -> (new_le, ses);
      --
@@ -3598,7 +3197,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
      check_type_satisfies(tenv, t_e, vt_lhs) -> True;
      --
      (typed_LE_SetFields(le_base_annot, le_fields, slices), ses_base)
-     { math_layout = [_] };
+       @math_layout [_];
    }
 
    case collection {
@@ -3609,7 +3208,7 @@ typing relation annotate_lexpr(tenv: static_envs, le: lexpr, t_e: ty) ->
      check_type_satisfies(tenv, t_e, t_lhs) -> True;
      --
      (LE_SetCollectionFields(base_name, le_fields, slices), ses_base)
-     { math_layout = [_, [_] ] };
+       @math_layout [_, [_] ];
    }
 
    case collection_bad_base {
@@ -3640,16 +3239,14 @@ render rule annotate_lexpr_LESetFields = annotate_lexpr(LESetFields);
 
 semantics relation eval_and_rewrite_lexpr(env: envs, le: lexpr) ->
         (new_le: lexpr, new_g: XGraphs) | TDynError | TDiverging
-{
-    "evaluates every array index and slice expression in the
+  @description "evaluates every array index and slice expression in the
     \assignableexpression{} {le} exactly once as a \sideeffectfreeterm{}
     expression in the \environmentterm{} {env}, yielding the prepared
     \assignableexpression{} {new_le}, which retains each resulting value, and
     the \executiongraphterm{} {new_g}.
-    \ProseOtherwiseDynamicErrorOrDiverging",
-    prose_transition = "evaluating and rewriting the array index and slice
-    expressions in {le} in {env} yields",
-} =
+    \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "evaluating and rewriting the array index and slice
+    expressions in {le} in {env} yields" =
   case LEDiscard {
     le = LE_Discard;
     --
@@ -3684,7 +3281,7 @@ semantics relation eval_and_rewrite_lexpr(env: envs, le: lexpr) ->
     new_g := parallel(g1, g2);
     --
     (prepared_LE_SetArray(le_base', index_value), new_g)
-    { [_] };
+      @math_layout [_];
   }
 
   case LESetField {
@@ -3692,7 +3289,7 @@ semantics relation eval_and_rewrite_lexpr(env: envs, le: lexpr) ->
     eval_and_rewrite_lexpr(env, le_record) -> (le_record', g);
     --
     (LE_SetField(le_record', field_name), g)
-    { [_] };
+      @math_layout [_];
   }
 
   case LESetFields {
@@ -3700,7 +3297,7 @@ semantics relation eval_and_rewrite_lexpr(env: envs, le: lexpr) ->
     eval_and_rewrite_lexpr(env, le_record) -> (le_record', g);
     --
     (typed_LE_SetFields(le_record', field_names, slices), g)
-    { [_] };
+      @math_layout [_];
   }
 
   case LEDestructuringEmpty {
@@ -3715,31 +3312,29 @@ semantics relation eval_and_rewrite_lexpr(env: envs, le: lexpr) ->
     les =: match_cons(le1, les1);
     eval_and_rewrite_lexpr(env, le1) -> (le1', g1);
     eval_and_rewrite_lexpr(env, LE_Destructuring(les1)) -> (le_rest, g2)
-    { [_] };
+      @math_layout [_];
     le_rest =: LE_Destructuring(les1');
     new_g := parallel(g1, g2);
     les' := cons(le1', les1');
     --
     (LE_Destructuring(les'), new_g)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
 semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
         ResultExprSEF(v: native_value, new_g: XGraphs) | TDynError | TDiverging
-{
-    "evaluates the prepared \assignableexpression{} {le} as an expression in
+  @description "evaluates the prepared \assignableexpression{} {le} as an expression in
     the \environmentterm{} {env}, using its prepared array indices and slice
     ranges, yielding the native value {v} and \executiongraphterm{} {new_g}.
-    \ProseOtherwiseDynamicErrorOrDiverging",
-    prose_transition = "evaluating the prepared assignable expression {le} as
-    an expression in {env} yields",
-    math_layout = (_, [_]),
-} =
+    \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "evaluating the prepared assignable expression {le} as
+    an expression in {env} yields"
+  @math_layout (_, [_]) =
   case LEVar {
     le =: LE_Var(name);
     eval_expr_sef(env, E_Var(name)) -> ResultExprSEF(v, new_g)
-    { [_] };
+      @math_layout [_];
     --
     ResultExprSEF(v, new_g);
   }
@@ -3747,7 +3342,7 @@ semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
   case LESlice {
     le =: prepared_LE_Slice(le_bv, slice_ranges);
     eval_prepared_lexpr_as_expr(env, le_bv) -> ResultExprSEF(v_bv, new_g)
-    { [_] };
+      @math_layout [_];
     read_from_bitvector(v_bv, slice_ranges) -> v;
     --
     ResultExprSEF(v, new_g);
@@ -3756,7 +3351,7 @@ semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
   case LESetArray {
     le =: prepared_LE_SetArray(le_array, index_value);
     eval_prepared_lexpr_as_expr(env, le_array) -> ResultExprSEF(v_array, new_g)
-    { [_] };
+      @math_layout [_];
     index_value =: nvint(n_to_n_pos(i));
     get_index(i, v_array) -> v;
     --
@@ -3766,7 +3361,7 @@ semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
   case LESetField {
     le =: LE_SetField(le_record, field_name);
     eval_prepared_lexpr_as_expr(env, le_record) -> ResultExprSEF(v_record, new_g)
-    { [_] };
+      @math_layout [_];
     get_field(field_name, v_record) -> v;
     --
     ResultExprSEF(v, new_g);
@@ -3775,9 +3370,9 @@ semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
   case LESetFields {
     le =: typed_LE_SetFields(le_record, field_names, slices);
     eval_prepared_lexpr_as_expr(env, le_record) -> ResultExprSEF(v_record, new_g)
-    { [_] };
+      @math_layout [_];
     ( INDEX(i, field_names: get_field(field_names[i], v_record) -> NV_Literal(L_Bitvector(field_bits[i]))) )
-    { ([_,[_] ]) };
+      @math_layout ([_,[_] ]);
     field_bitvectors := list_map(bits, field_bits, nvbitvector(bits));
     concat_bitvectors(field_bitvectors) -> v;
     --
@@ -3788,7 +3383,7 @@ semantics relation eval_prepared_lexpr_as_expr(env: envs, le: lexpr) ->
     le =: LE_SetCollectionFields(base, field_names, slices);
     eval_expr_sef(env, E_GetCollectionFields(base, field_names)) ->
       ResultExprSEF(v, new_g)
-    { [_] };
+      @math_layout [_];
     --
     ResultExprSEF(v, new_g);
   }
@@ -3801,15 +3396,13 @@ semantics relation eval_lexpr(env: envs, le: lexpr, m: (native_value, XGraphs)) 
         | TThrowing
         | TDynError
         | TDiverging
-{
-    "evaluates the assignment of the value-graph pair {m}
+  @description "evaluates the assignment of the value-graph pair {m}
         to the prepared \assignableexpression{} {le} in the
         \environmentterm{} {env},
-        resulting in the configuration $\ResultLexpr({new_g}, {new_env})$. \ProseOtherwiseAbnormal",
-    prose_transition = "evaluating the assignment of {m} to {le} in {env}
-        yields",
-    math_layout = (_, [_,_,_,_]),
-} =
+        resulting in the configuration $\ResultLexpr({new_g}, {new_env})$. \ProseOtherwiseAbnormal"
+  @transition "evaluating the assignment of {m} to {le} in {env}
+        yields"
+  @math_layout (_, [_,_,_,_]) =
   case LEDiscard {
     le = LE_Discard;
     m =: (v, g);
@@ -3929,13 +3522,11 @@ semantics relation multi_assign(env: envs, lelist: list0(lexpr), vmlist: list0((
         | TThrowing
         | TDynError
         | TDiverging
-{
-    "evaluates multi-assignments. That is, the simultaneous assignment of the list of value-\executiongraphterm{} pairs {vmlist}
+  @description "evaluates multi-assignments. That is, the simultaneous assignment of the list of value-\executiongraphterm{} pairs {vmlist}
     to the corresponding list of \assignableexpressions{} {lelist}, in the \environmentterm{} {env}.
-    The result is either the \executiongraphterm{} {new_g} and new environment {new_env} or an abnormal configuration",
-    prose_transition = "evaluating the multi-assignment of {vmlist} to {lelist} in {env} yields",
-    math_layout = (_, [_,_,_,_]),
-} =
+    The result is either the \executiongraphterm{} {new_g} and new environment {new_env} or an abnormal configuration"
+  @transition "evaluating the multi-assignment of {vmlist} to {lelist} in {env} yields"
+  @math_layout (_, [_,_,_,_]) =
   case empty {
     lelist = empty_list;
     vmlist = empty_list;
@@ -3961,13 +3552,11 @@ semantics relation protected_multi_assign(env: envs, lelist: list0(lexpr), vmlis
         | TThrowing
         | TDynError
         | TDiverging
-{
-    "evaluates multi-assignments. This is the same as \multiassign{} when {lelist} and {vmlist} have the same length.
+  @description "evaluates multi-assignments. This is the same as \multiassign{} when {lelist} and {vmlist} have the same length.
     Otherwise, if {vmlist} is a singleton, it performs tuple reads to access the elements corresponding to {lelist}.
-    \ProseOtherwiseAbnormal",
-    prose_transition = "evaluating the multi-assignment of {vmlist} to {lelist} in {env} yields",
-    math_layout = (_, [_,_,_,_]),
-} =
+    \ProseOtherwiseAbnormal"
+  @transition "evaluating the multi-assignment of {vmlist} to {lelist} in {env} yields"
+  @math_layout (_, [_,_,_,_]) =
   case same_length {
     same_length(lelist, vmlist);
     multi_assign(env, lelist, vmlist) -> ResultLexpr(new_g, new_env);
@@ -3993,17 +3582,15 @@ typing relation annotate_set_array(
   (e_base: lexpr, ses_base: powerset(TSideEffect), e_index: expr)
   ) ->
     (new_le: lexpr, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates an array update in the \staticenvironmentterm{} {tenv}
+  @description "annotates an array update in the \staticenvironmentterm{} {tenv}
   where {t_elem} is the type of array elements,
   {rhs_ty} is the type of the \rhsexpression{},
   the annotated array based expression is {e_base},
   the \sideeffectsetterm{} {ses_base} inferred for the base,
   and the index expression {e_index}.
-  The result is the annotated \assignableexpression{} {new_le} and \sideeffectsetterm{} for the annotated expression {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating the array update with {t_elem}, {rhs_ty}, {e_base}, {ses_base}, and {e_index} in {tenv} yields",
-  math_layout = [ [_,_,_,_],_],
-} =
+  The result is the annotated \assignableexpression{} {new_le} and \sideeffectsetterm{} for the annotated expression {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating the array update with {t_elem}, {rhs_ty}, {e_base}, {ses_base}, and {e_index} in {tenv} yields"
+  @math_layout [ [_,_,_,_],_] =
   check_type_satisfies(tenv, rhs_ty, t_elem) -> True;
   annotate_expr(tenv, e_index) -> (t_index', e_index', ses_index);
   te_check(ses_is_readonly(ses_index), TE_SEV) -> True;
@@ -4011,15 +3598,13 @@ typing relation annotate_set_array(
   ses := union(ses_base, ses_index);
   new_le := LE_SetArray(e_base, e_index');
   --
-  (new_le, ses) { ([_], _) };
+  (new_le, ses) @math_layout ([_], _);
 ;
 
 typing function check_disjoint_slices(tenv: static_envs, slices: list0(slice)) ->
          CheckResult | type_error
-{
-    "checks whether the list of slices {slices} do not overlap in {tenv}, yielding $\True$. \ProseOtherwiseTypeError",
-    prose_transition = "checking whether {slices} are pairwise-disjoint in {tenv} yields",
-} =
+  @description "checks whether the list of slices {slices} do not overlap in {tenv}, yielding $\True$. \ProseOtherwiseTypeError"
+  @transition "checking whether {slices} are pairwise-disjoint in {tenv} yields" =
   disjoint_slices_to_positions(tenv, False, slices) -> positions;
   --
   True;
@@ -4027,10 +3612,8 @@ typing function check_disjoint_slices(tenv: static_envs, slices: list0(slice)) -
 
 semantics function check_non_overlapping_slices(value_ranges: list0((native_value, native_value))) ->
          CheckResult | TDynError
-{
-    "checks whether the sets of integers represented by the list of ranges {value_ranges} overlap, yielding $\True$. \ProseOtherwiseDynamicErrorOrDiverging",
-    prose_transition = "checking whether {value_ranges} are pairwise-non-overlapping yields",
-} =
+  @description "checks whether the sets of integers represented by the list of ranges {value_ranges} overlap, yielding $\True$. \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "checking whether {value_ranges} are pairwise-non-overlapping yields" =
   case empty {
     value_ranges = empty_list;
     --
@@ -4040,7 +3623,7 @@ semantics function check_non_overlapping_slices(value_ranges: list0((native_valu
   case non_empty {
     value_ranges =: match_cons(head_range, tail_ranges);
     ( INDEX(i, tail_ranges: check_two_ranges_non_overlapping(head_range, tail_ranges[i]) -> True) )
-    { ([_, [_] ]) };
+      @math_layout ([_, [_] ]);
     check_non_overlapping_slices(tail_ranges) -> True;
     --
     True;
@@ -4051,11 +3634,9 @@ semantics function check_two_ranges_non_overlapping(
   range1: (native_value, native_value),
   range2: (native_value, native_value)) ->
          CheckResult | TDynError
-{
-    "checks whether two sets of integers represented by the ranges {range1} and {range2} do not intersect, yielding $\True$. \ProseOtherwiseDynamicError",
-    prose_transition = "checking whether {range1} and {range2} do not intersect yields",
-    math_layout = [_, _],
-} =
+  @description "checks whether two sets of integers represented by the ranges {range1} and {range2} do not intersect, yielding $\True$. \ProseOtherwiseDynamicError"
+  @transition "checking whether {range1} and {range2} do not intersect yields"
+  @math_layout [_, _] =
   range1 =: (s1, l1);
   range2 =: (s2, l2);
   eval_binop(ADD, s1, l1) -> s1_l1;
@@ -4071,12 +3652,10 @@ semantics function check_two_ranges_non_overlapping(
 
 typing function fold_bitvector_fields(tenv: static_envs, base_fields: list0(field), le_fields: list0(Identifier)) ->
          (length: Z, slices: list0((start: Z, width: Z)))
-{
-    "accepts a \staticenvironmentterm{} {tenv}, the list of all fields {base_fields} for a record type, and a list of fields {le_fields} that are the subset of the names of fields
-    in {base_fields} about to be assigned to, and yields the total width across the fields named in {le_fields} and the ranges corresponding to them in terms of pairs where the first component is the start position and the second component is the width of the field.",
-    prose_application = "the total width of {le_fields} and the rangesfrom {base_fields} and the subset of field names given by {le_fields}in {tenv}",
-    prose_transition = "computing from {base_fields} the total width and slices for the fields named by {le_fields}, in the context of {tenv}, yields",
-} =
+  @description "accepts a \staticenvironmentterm{} {tenv}, the list of all fields {base_fields} for a record type, and a list of fields {le_fields} that are the subset of the names of fields
+    in {base_fields} about to be assigned to, and yields the total width across the fields named in {le_fields} and the ranges corresponding to them in terms of pairs where the first component is the start position and the second component is the width of the field."
+  @application "the total width of {le_fields} and the rangesfrom {base_fields} and the subset of field names given by {le_fields}in {tenv}"
+  @transition "computing from {base_fields} the total width and slices for the fields named by {le_fields}, in the context of {tenv}, yields" =
   case empty {
     le_fields = empty_list;
     --
@@ -4094,7 +3673,7 @@ typing function fold_bitvector_fields(tenv: static_envs, base_fields: list0(fiel
     slices := cons((start, field_width), slices1);
     --
     (length, slices)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -4104,11 +3683,9 @@ semantics function assign_bitvector_fields(
   fields: list0(Identifier),
   slices: list0((Z, Z))) ->
     (result: native_value) | TDynError
-{
-    "updates the list of fields {fields} of {record} with the slices given by {slices} from \\
-    {bitvector}, yielding the \nativevalueterm{} {result}",
-    prose_transition = "assigning {slices} of {bitvector} to the corresponding {fields} of {record} yields",
-} =
+  @description "updates the list of fields {fields} of {record} with the slices given by {slices} from \\
+    {bitvector}, yielding the \nativevalueterm{} {result}"
+  @transition "assigning {slices} of {bitvector} to the corresponding {fields} of {record} yields" =
   case empty {
     fields = empty_list;
     slices = empty_list;
@@ -4133,13 +3710,11 @@ semantics function assign_bitvector_fields(
 
 typing function base_value(tenv: static_envs, t: ty) ->
          (e_init: expr) | type_error
-{
-  "returns the expression {e_init} which can be used to
+  @description "returns the expression {e_init} which can be used to
   initialize a storage element of type {t} in the
   \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "obtaining initial value for {t} in {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "obtaining initial value for {t} in {tenv} yields" =
   case t_bool {
     t = T_Bool;
     --
@@ -4209,7 +3784,7 @@ typing function base_value(tenv: static_envs, t: ty) ->
     is_structured(t) -> True;
     t =: make_structured(L, fields);
     fields =: list_combine(field_names, field_types);
-    ( INDEX(i, field_types: base_value(tenv, field_types[i]) -> field_base_values[i]) ) { ( [_] ) };
+    ( INDEX(i, field_types: base_value(tenv, field_types[i]) -> field_base_values[i]) ) @math_layout ( [_] );
     e := list_combine(field_names, field_base_values);
     --
     E_Record(t, e);
@@ -4238,14 +3813,12 @@ typing function base_value(tenv: static_envs, t: ty) ->
 
 typing function constraint_abs_min(tenv: static_envs, c: int_constraint) ->
          (zs: list0(Z)) | type_error
-{
-  "returns a single element list containing the integer
+  @description "returns a single element list containing the integer
   closest to $0$ that satisfies the constraint {c} in
   {tenv}, if one exists, and an empty list if the
   constraint represents an empty set. Otherwise, the
-  result is $\TypeErrorVal{\NoBaseValue}$.",
-  prose_transition = "finding the minimal absolute value satisfying {c} in {tenv} yields",
-} =
+  result is $\TypeErrorVal{\NoBaseValue}$."
+  @transition "finding the minimal absolute value satisfying {c} in {tenv} yields" =
   case exact {
     c =: Constraint_Exact(e);
     reduce_to_z_opt(tenv, e) -> z_opt;
@@ -4276,16 +3849,14 @@ typing function constraint_abs_min(tenv: static_envs, c: int_constraint) ->
 
 typing function list_min_abs(l: list0(Z)) ->
          (z: Z)
-{
-  "returns {z} --- the integer closest to $0$ among the
+  @description "returns {z} --- the integer closest to $0$ among the
   list of integers in the list {l}. The result is biased
   towards positive integers. That is, if two integers
   $x$ and $y$ have the same absolute value and $x$ is
   positive and $y$ is negative then $x$ is considered
-  closer to $0$.",
-  prose_application = "the integer closest to zero in {l}",
-  prose_transition = "finding the integer closest to zero in {l} yields",
-} =
+  closer to $0$."
+  @application "the integer closest to zero in {l}"
+  @transition "finding the integer closest to zero in {l} yields" =
   case one {
     l =: match_singleton_list(z);
     --
@@ -4312,23 +3883,21 @@ typing function list_min_abs(l: list0(Z)) ->
 
 typing relation annotate_bitfields(tenv: static_envs, e_width: expr, fields: list0(bitfield)) ->
          (new_fields: list0(bitfield), ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a list of bitfields {fields} with an
+  @description "annotates a list of bitfields {fields} with an
   expression denoting the overall number of bits in the
   containing bitvector type {e_width}, in an
   environment {tenv}, resulting in {new_fields} --- the
   \typedast{} for {fields} and {e_width} as well as a set
   of \sideeffectdescriptorsterm{} {ses}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {fields} with width {e_width} in {tenv} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {fields} with width {e_width} in {tenv} yields"
+  @math_layout [_,_] =
   names := list_map(field, fields, bitfield_get_name(field));
   check_no_duplicates(names) -> True;
   static_eval(tenv, e_width) -> L_Int(width);
   (
     INDEX(i, fields: annotate_bitfield(tenv, width, fields[i]) -> (fields'[i], xs[i]))
-  ) { math_layout = ([_])};
+  ) @math_layout ([_]);
   ses := union_list(xs);
   --
   (fields', ses);
@@ -4336,11 +3905,9 @@ typing relation annotate_bitfields(tenv: static_envs, e_width: expr, fields: lis
 
 typing function bitfield_get_name(bf: bitfield) ->
          (name: Identifier)
-{
-  "given a bitfield {bf}, returns {name}, the name of the bitfield {bf}.",
-  prose_application = "the name of {bf}",
-  prose_transition = "extracting the name from {bf} yields"
-} =
+  @description "given a bitfield {bf}, returns {name}, the name of the bitfield {bf}."
+  @application "the name of {bf}"
+  @transition "extracting the name from {bf} yields" =
   case simple {
     bf =: BitField_Simple(name, _);
   }
@@ -4356,12 +3923,10 @@ typing function bitfield_get_name(bf: bitfield) ->
 
 typing function bitfield_get_slices(bf: bitfield) ->
          (slices: list0(slice))
-{
-  "returns the list of slices {slices} associated with
-  the bitfield {bf}.",
-  prose_application = "the slices of {bf}",
-  prose_transition = "extracting the slices from {bf} yields",
-} =
+  @description "returns the list of slices {slices} associated with
+  the bitfield {bf}."
+  @application "the slices of {bf}"
+  @transition "extracting the slices from {bf} yields" =
   case simple {
     bf =: BitField_Simple(_, slices);
   }
@@ -4377,13 +3942,11 @@ typing function bitfield_get_slices(bf: bitfield) ->
 
 typing function bitfield_get_nested(bf: bitfield) ->
          (nested: list0(bitfield))
-{
-  "returns the list of bitfields {nested} nested within
+  @description "returns the list of bitfields {nested} nested within
   the bitfield {bf}, if there are any, and an empty list
-  if there are none.",
-  prose_application = "the bitfields nested in {bf}",
-  prose_transition = "extracting the bitfields nested in {bf} yields",
-} =
+  if there are none."
+  @application "the bitfields nested in {bf}"
+  @transition "extracting the bitfields nested in {bf} yields" =
   case nested {
     bf =: BitField_Nested(_, _, nested);
     --
@@ -4398,22 +3961,20 @@ typing function bitfield_get_nested(bf: bitfield) ->
 
 typing relation annotate_bitfield(tenv: static_envs, width: Z, field: bitfield) ->
          (new_field: bitfield, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a bitfield {field} with an integer
+  @description "annotates a bitfield {field} with an integer
   {width} indicating the number of bits in the
   bitvector type that contains {field}, in an
   environment {tenv}, resulting in an annotated bitfield
   {new_field} or a \typingerrorterm{}, if one is
-  detected.",
-  prose_transition = "annotating {field} with width {width} in {tenv} yields",
-} =
+  detected."
+  @transition "annotating {field} with width {width} in {tenv} yields" =
   case simple {
     field =: BitField_Simple(name, slices);
     annotate_slices(tenv, slices) -> (slices1, ses_slices);
     check_slices_in_width(tenv, width, slices1) -> True;
     --
     (BitField_Simple(name, slices1), ses_slices)
-    { math_layout = [_] };
+      @math_layout [_];
   }
 
   case nested {
@@ -4423,11 +3984,11 @@ typing relation annotate_bitfield(tenv: static_envs, width: Z, field: bitfield) 
     check_positions_in_width(width, positions) -> True;
     width' := ELint(cardinality(positions));
     annotate_bitfields(tenv, width', bitfields') -> (bitfields'', ses_bitfields)
-    { math_layout = [_] };
+      @math_layout [_];
     ses := union(ses_slices, ses_bitfields);
     --
     (BitField_Nested(name, slices1, bitfields''), ses)
-    { math_layout = [_]};
+      @math_layout [_];
   }
 
   case type {
@@ -4442,18 +4003,16 @@ typing relation annotate_bitfield(tenv: static_envs, width: Z, field: bitfield) 
     ses := union(ses_slices, ses_ty);
     --
     (BitField_Type(name, slices1, t'), ses)
-    { math_layout = [_]};
+      @math_layout [_];
   }
 ;
 
 typing function check_slices_in_width(tenv: static_envs, width: Z, slices: list0(slice)) ->
          CheckResult | type_error
-{
-  "checks whether the slices in {slices} fit within the
+  @description "checks whether the slices in {slices} fit within the
   bitvector width given by {width} in {tenv}, yielding
-  $\True$. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {slices} fit within {width} in {tenv} yields",
-} =
+  $\True$. \ProseOtherwiseTypeError"
+  @transition "checking whether {slices} fit within {width} in {tenv} yields" =
   disjoint_slices_to_positions(tenv, True, slices) -> positions;
   check_positions_in_width(width, positions) -> True;
   --
@@ -4462,12 +4021,10 @@ typing function check_slices_in_width(tenv: static_envs, width: Z, slices: list0
 
 typing function check_positions_in_width(width: Z, positions: powerset(Z)) ->
          CheckResult | type_error
-{
-  "checks whether the set of positions in {positions} fit
+  @description "checks whether the set of positions in {positions} fit
   within the bitvector width given by {width}, yielding
-  $\True$. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {positions} fit within width {width} yields",
-} =
+  $\True$. \ProseOtherwiseTypeError"
+  @transition "checking whether {positions} fit within width {width} yields" =
   min_pos := set_min(positions);
   max_pos := set_max(positions);
   te_check( zero <= min_pos && max_pos < width, TE_BS ) -> True;
@@ -4477,8 +4034,7 @@ typing function check_positions_in_width(width: Z, positions: powerset(Z)) ->
 
 typing function disjoint_slices_to_positions(tenv: static_envs, is_static: Bool, slices: list0(slice)) ->
          (positions: powerset_finite(Z)) | type_error
-{
-  "returns the set of integers defined by the list of
+  @description "returns the set of integers defined by the list of
   slices in {slices} in {positions}. In particular, this
   rule checks that the following properties:
   \begin{itemize}
@@ -4493,9 +4049,8 @@ typing function disjoint_slices_to_positions(tenv: static_envs, is_static: Bool,
   \staticallyevaluableterm{} expressions. If so, the
   slice expressions are statically evaluated, and
   otherwise they are normalized.
-  \ProseOtherwiseTypeError",
-  prose_transition = "converting the disjoint {slices} in {tenv} with the flag {is_static} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "converting the disjoint {slices} in {tenv} with the flag {is_static} yields" =
   case empty {
     slices = empty_list;
     --
@@ -4515,26 +4070,23 @@ typing function disjoint_slices_to_positions(tenv: static_envs, is_static: Bool,
 
 typing function bitfield_slice_to_positions(tenv: static_envs, is_static: Bool, slice: slice) ->
          (positions: option(powerset_finite(Z))) | type_error
-{
-  "returns the set of integers defined by the bitfield
+  @description "returns the set of integers defined by the bitfield
   slice {slice} in {positions}, if it can be determined
   via static evaluation or normalization, depending on
   {is_static}, and $\none$ if it cannot be determined.
-  \ProseOtherwiseTypeError",
-  prose_transition = "converting the {slice} in {tenv} with the flag {is_static} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "converting the {slice} in {tenv} with the flag {is_static} yields" =
   slice =: Slice_Length(e1, e2);
   eval_slice_expr(tenv, is_static, e1) -> some(offset);
   eval_slice_expr(tenv, is_static, e2) -> some(length);
   te_check(offset <= (offset + length - one), TE_BS) -> True;
   --
-  some(range_set(offset, offset + length - one)) { math_layout = [_] };
+  some(range_set(offset, offset + length - one)) @math_layout [_];
 ;
 
 semantics relation eval_slice_expr(tenv: static_envs, is_static: Bool, e: expr) ->
          (z_opt: option(Z)) | type_error
-{
-  "attempts to transform the expression {e} into a
+  @description "attempts to transform the expression {e} into a
   constant integer in the \staticenvironmentterm{}
   {tenv}, yielding the result in {z_opt}, where $\none$
   indicates it could not be transformed into a constant
@@ -4542,9 +4094,8 @@ semantics relation eval_slice_expr(tenv: static_envs, is_static: Bool, e: expr) 
   to be \staticallyevaluableterm, and the transformation
   is carried out via static evaluation. Otherwise, the
   transformation is carried out via normalization.
-  \ProseOtherwiseTypeError",
-  prose_transition = "evaluating the slice {e} in {tenv} with flag {is_static} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "evaluating the slice {e} in {tenv} with flag {is_static} yields" =
   case static {
     is_static = True;
     static_eval(tenv, e) -> L_Int(z);
@@ -4562,54 +4113,48 @@ semantics relation eval_slice_expr(tenv: static_envs, is_static: Bool, e: expr) 
 
 typing function check_common_bitfields_align(tenv: static_envs, bitfields: list0(bitfield), width: N) ->
          CheckResult | type_error
-{
-  "checks \RequirementRef{BitfieldAlignment} for every
+  @description "checks \RequirementRef{BitfieldAlignment} for every
   pair of bitfields in {bitfields}, contained in a
   bitvector type of width {width} in the
   \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "checking that every pair of bitfields in {bitfields}, contained in a bitvector whose
-                      width is given by {width}, are aligned in {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "checking that every pair of bitfields in {bitfields}, contained in a bitvector whose
+                      width is given by {width}, are aligned in {tenv} yields" =
   last_index := width - one;
   top_absolute := (empty_list, range_list(last_index, zero));
   bitfields_to_absolute(tenv, bitfields, top_absolute) -> fs;
   te_check(forall(f1, fs, forall(f2, fs, absolute_bitfields_align(f1, f2))), TE_BS) -> True
-  { math_layout = [_] };
+    @math_layout [_];
   --
   True;
 ;
 
 typing function bitfields_to_absolute(tenv: static_envs, bitfields: list0(bitfield), absolute_parent: TAbsField) ->
          (abs_bitfields: powerset(TAbsField))
-{
-  "returns the set of \absolutebitfields{} {abs_bitfields}
+  @description "returns the set of \absolutebitfields{} {abs_bitfields}
   that correspond to the list of bitfields {bitfields},
   whose \bitfieldscope{} and \absoluteslice{} is given by
   {absolute_parent}, in the \staticenvironmentterm{}
-  {tenv}.",
-  prose_application = "the absolute bitfields for {bitfields} with parent {absolute_parent} in {tenv}",
-  prose_transition = "converting {bitfields} with parent {absolute_parent} in {tenv} yields",
-} =
+  {tenv}."
+  @application "the absolute bitfields for {bitfields} with parent {absolute_parent} in {tenv}"
+  @transition "converting {bitfields} with parent {absolute_parent} in {tenv} yields" =
   abs_field_sets := list_map(i, indices(bitfields), bitfield_to_absolute(tenv, bitfields[i], absolute_parent))
-  { math_layout = (_, [_])};
+    @math_layout (_, [_]);
   --
   union_list(abs_field_sets)
-  { [_] };
+    @math_layout [_];
 ;
 
 typing function bitfield_to_absolute(tenv: static_envs, bf: bitfield, absolute_parent: TAbsField) ->
          (abs_bitfields: powerset(TAbsField))
-{
-  "returns the set of \absolutebitfields{} {abs_bitfields}
+  @description "returns the set of \absolutebitfields{} {abs_bitfields}
   that correspond to the bitfields nested in {bf},
   including itself, where the \bitfieldscope{} and
   \absoluteslice{} of the bitfield containing {bf} are
   {absolute_parent}, in the \staticenvironmentterm{}
-  {tenv}.",
-  prose_application = "the absolute bitfields for {bf} with parent {absolute_parent} in {tenv}",
-  prose_transition = "converting {bf} with parent {absolute_parent} in {tenv} yields",
-} =
+  {tenv}."
+  @application "the absolute bitfields for {bf} with parent {absolute_parent} in {tenv}"
+  @transition "converting {bf} with parent {absolute_parent} in {tenv} yields" =
   bitfield_get_name(bf) -> name;
   (absolute_name, absolute_slices) := absolute_parent;
   bf_name := concat(absolute_name, make_singleton_list(name));
@@ -4622,20 +4167,18 @@ typing function bitfield_to_absolute(tenv: static_envs, bf: bitfield, absolute_p
   bitfields_to_absolute(tenv, nested, bf_absolute) -> abs_bitfields1;
   --
   union(make_set(bf_absolute), abs_bitfields1)
-  { math_layout = [_] };
+    @math_layout [_];
 ;
 
 typing function select_indices_by_slices(indices: list0(Z), slice_indices: list0(Z)) ->
          (absolute_slice: list0(Z))
-{
-  "considers the list {indices} as a list of indices into
+  @description "considers the list {indices} as a list of indices into
   a bitvector type (essentially, a slice of it), and the
   list {slice_indices} as a list of indices into
   {indices} (a slice of a slice), and returns the
   sub-list of {indices} indicated by the indices in
-  {slice_indices}.",
-  prose_transition = "selecting indices from {indices} using the slice that is {slice_indices} yields",
-} =
+  {slice_indices}."
+  @transition "selecting indices from {indices} using the slice that is {slice_indices} yields" =
   case empty {
     slice_indices = empty_list;
     --
@@ -4653,14 +4196,12 @@ typing function select_indices_by_slices(indices: list0(Z), slice_indices: list0
 
 typing function absolute_bitfields_align(f: TAbsField, g: TAbsField) ->
          (b: Bool)
-{
-  "tests whether the \absolutebitfields{} {f} and {g}
+  @description "tests whether the \absolutebitfields{} {f} and {g}
   share the same name and exist in the same scope. If
   they do, {b} indicates whether their \absoluteslices\
-  are equal. Otherwise, the result is $\True$.",
-  prose_application = "{f} is \hyperlink{relation-absolutebitfieldsalign}{aligned} with {g}",
-  prose_transition = "checking alignment between {f} and {g} yields",
-} =
+  are equal. Otherwise, the result is $\True$."
+  @application "{f} is \hyperlink{relation-absolutebitfieldsalign}{aligned} with {g}"
+  @transition "checking alignment between {f} and {g} yields" =
   f =: (f_names, slice_one);
   g =: (g_names, slice_two);
   f_names =: concat(scope_one, match_singleton_list(name_one));
@@ -4675,12 +4216,10 @@ typing function absolute_bitfields_align(f: TAbsField, g: TAbsField) ->
 
 typing function slice_to_indices(tenv: static_envs, s: slice) ->
          (indices: list0(Z))
-{
-  "returns the list of indices {indices} represented by
+  @description "returns the list of indices {indices} represented by
   the bitvector slice {s} in the
-  \staticenvironmentterm{} {tenv}.",
-  prose_transition = "converting {s} in {tenv} yields",
-} =
+  \staticenvironmentterm{} {tenv}."
+  @transition "converting {s} in {tenv} yields" =
   s =: Slice_Length(i, w);
   static_eval(tenv, i) -> L_Int(z_i) | ; // This evaluation always succeeds since i is a bound variable.
   static_eval(tenv, w) -> L_Int(z_w) | ; // This evaluation always succeeds since i is a bound variable.
@@ -4695,28 +4234,24 @@ typing function slice_to_indices(tenv: static_envs, s: slice) ->
 
 typing relation annotate_block(tenv: static_envs, s: stmt) ->
          (new_stmt: stmt, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a block statement {s} in
+  @description "annotates a block statement {s} in
   \staticenvironmentterm{} {tenv} and returns the
   annotated statement {new_stmt} and inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {s} in {tenv} yields",
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {s} in {tenv} yields" =
   annotate_stmt(tenv, s) -> (new_stmt, _, ses);
   --
   (new_stmt, ses);
 ;
 
 semantics relation eval_block(env: envs, stm: stmt) -> Continuing(new_g: XGraphs, new_env: envs) | TReturning | TThrowing | TDynError | TDiverging
-{
-   prose_description = "evaluates a statement {stm} as a \emph{block}. That
+  @description "evaluates a statement {stm} as a \emph{block}. That
                         is, {stm} is evaluated in a fresh local environment,
                         which drops back to the original local environment of
                         {env} when the evaluation terminates.
-                        \ProseOtherwiseAbnormal",
- prose_transition = "evaluating {stm} as a block in {env} yields",
-  math_layout = [_,_],
- } =
+                        \ProseOtherwiseAbnormal"
+  @transition "evaluating {stm} as a block in {env} yields"
+  @math_layout [_,_] =
   case returning {
     env =: (tenv, denv);
     eval_stmt(env, stm) -> Returning((vs, new_g), env_ret) | DynErrorConfig(), DivergingConfig();
@@ -4749,15 +4284,13 @@ semantics relation eval_block(env: envs, stm: stmt) -> Continuing(new_g: XGraphs
 ;
 
 semantics function pop_local_scope(outer_denv: dynamic_envs, inner_denv: dynamic_envs) -> (new_denv: dynamic_envs)
-{
-  "discards from {inner_denv} the bindings to local storage elements that are not in\\ {outer_denv}, yielding {new_denv}.",
-  prose_transition = "dropping from {inner_denv} the bindings to local storage elements that are not in {outer_denv}
-  yields",
-} =
+  @description "discards from {inner_denv} the bindings to local storage elements that are not in\\ {outer_denv}, yielding {new_denv}."
+  @transition "dropping from {inner_denv} the bindings to local storage elements that are not in {outer_denv}
+  yields" =
   outer_ids := dom(outer_denv.dynamic_envs_L);
   --
   inner_denv(dynamic_envs_L: restrict_map(inner_denv.dynamic_envs_L, outer_ids))
-  { [_] };
+    @math_layout [_];
 ;
 
 //////////////////////////////////////////////////
@@ -4765,16 +4298,14 @@ semantics function pop_local_scope(outer_denv: dynamic_envs, inner_denv: dynamic
 
 typing relation annotate_catcher(tenv: static_envs, ses_in: powerset(TSideEffect), c: catcher) ->
          (ses_in: powerset(TSideEffect), (new_catcher: catcher, ses: powerset(TSideEffect))) | type_error
-{
-  "annotates a catcher {c} in the
+  @description "annotates a catcher {c} in the
   \staticenvironmentterm{} {tenv} and
   \sideeffectsetterm{} {ses_in}. The result is the
   \sideeffectsetterm{} {ses_in}, the annotated catcher
   {new_catcher} and the \sideeffectsetterm{} {ses}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {c} in {tenv} with {ses_in} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {c} in {tenv} with {ses_in} yields"
+  @math_layout [_,_] =
   case none {
     c =: (none, ty_name, stmt);
     ty := T_Named(ty_name);
@@ -4804,18 +4335,16 @@ typing relation annotate_catcher(tenv: static_envs, ses_in: powerset(TSideEffect
 
 semantics relation eval_catchers(env: envs, catchers: list0(catcher), otherwise_opt: option(stmt), s_m: TOutConfig) ->
   TContinuing | TReturning | TThrowing | TDynError
-{
-   prose_description = "evaluates a list of \catchersterm{}
+  @description "evaluates a list of \catchersterm{}
                         {catchers}, an optional \texttt{otherwise} \catcherterm{},
                         and a configuration {s_m} resulting from the
                         evaluation of the throwing expression, in the
                         environment {env}. The result is
                         either a continuation configuration, an early return
-                        configuration, or an abnormal configuration.",
- prose_transition = "evaluating {catchers}, {otherwise_opt},
-  and {s_m} in {env} yields",
-  math_layout = [_,_],
- } =
+                        configuration, or an abnormal configuration."
+  @transition "evaluating {catchers}, {otherwise_opt},
+  and {s_m} in {env} yields"
+  @math_layout [_,_] =
   case catch {
     s_m =: Throwing(v, v_ty_name, sg, env_throw);
     find_catcher(v_ty_name, catchers) -> some((none, _, s));
@@ -4855,7 +4384,7 @@ semantics relation eval_catchers(env: envs, catchers: list0(catcher), otherwise_
     find_catcher(v_ty_name, catchers) -> none;
     --
     Throwing(v, v_ty_name, sg, env_throw)
-    { [_] };
+      @math_layout [_];
   }
 
   case catch_no_throw {
@@ -4881,12 +4410,10 @@ render rule eval_catchers_no_throw = eval_catchers(catch_no_throw);
 
 semantics function find_catcher(v_ty_name: Identifier, catchers: list0(catcher)) ->
   (catcher_opt: option(catcher))
-{
-  "returns in {catcher_opt} the first \catcherterm{} in {catchers} whose type name equals {v_ty_name}, if one exists.
-  Otherwise, it returns $\none$",
-  prose_application = "the first \catcherterm{} in {catchers} whose type name equals {v_ty_name}",
-  prose_transition = "finding the first \catcherterm{} in {catchers} whose type name equals {v_ty_name} yields",
-} =
+  @description "returns in {catcher_opt} the first \catcherterm{} in {catchers} whose type name equals {v_ty_name}, if one exists.
+  Otherwise, it returns $\none$"
+  @application "the first \catcherterm{} in {catchers} whose type name equals {v_ty_name}"
+  @transition "finding the first \catcherterm{} in {catchers} whose type name equals {v_ty_name} yields" =
   case empty {
     catchers = empty_list;
     --
@@ -4916,12 +4443,10 @@ semantics function find_catcher(v_ty_name: Identifier, catchers: list0(catcher))
 
 typing function check_global_pragma(genv: global_static_envs, d: decl) ->
          CheckResult | type_error
-{
-  "typechecks a global pragma declaration {d} in the
+  @description "typechecks a global pragma declaration {d} in the
   \globalstaticenvironmentterm{} {genv}, yielding
-  $\True$. \ProseOtherwiseTypeError",
-  prose_transition = "checking the pragma {d} in {genv} yields",
-} =
+  $\True$. \ProseOtherwiseTypeError"
+  @transition "checking the pragma {d} in {genv} yields" =
   d =: D_Pragma(_, args);
   with_empty_local(genv) -> tenv;
   annotate_exprs(tenv, args) -> args';
@@ -4934,26 +4459,24 @@ typing function check_global_pragma(genv: global_static_envs, d: decl) ->
 
 typing relation declare_global_storage(genv: global_static_envs, gsd: global_decl) ->
          (new_genv: global_static_envs, new_gsd: global_decl) | type_error
-{
-  "annotates the global storage declaration {gsd} in the
+  @description "annotates the global storage declaration {gsd} in the
   \globalstaticenvironmentterm{} {genv}, yielding a
   modified \globalstaticenvironmentterm{} {new_genv} and
   annotated global storage declaration {new_gsd}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "declaring {gsd} as global storage in {genv} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "declaring {gsd} as global storage in {genv} yields"
+  @math_layout [_,_] =
   gsd =: [keyword: keyword, global_decl_name: name, global_decl_ty: ty_opt, initial_value: initial_value];
   check_var_not_in_genv(genv, name) -> True;
   with_empty_local(genv) -> tenv;
   must_be_pure := keyword in make_set(GDK_Config, GDK_Constant);
   annotate_ty_opt_initial_value(tenv, keyword, must_be_pure, ty_opt, initial_value) -> (typed_initial_value, ty_opt', declared_t)
-  { [ [_], [_] ] };
+    @math_layout [ [_], [_] ];
   add_global_storage(genv, name, keyword, declared_t) -> genv1;
   with_empty_local(genv1) -> tenv1;
   typed_initial_value =: (initial_value', t_init, ses_initial_value);
   update_global_storage(tenv1, name, keyword, (t_init, initial_value', ses_initial_value)) -> tenv2
-  { [ [_], _] };
+    @math_layout [ [_], _];
   new_gsd := [keyword: keyword, global_decl_name: name, global_decl_ty: ty_opt', initial_value: some(initial_value')];
   new_genv := tenv2.static_envs_G;
   --
@@ -4967,8 +4490,7 @@ typing relation annotate_ty_opt_initial_value(
     ty_opt': option(ty),
     initial_value: option(expr)) ->
          (typed_initial_value: (expr, ty, powerset(TSideEffect)), ty_opt': option(ty), declared_t: ty) | type_error
-{
-  "is used in the context of a declaration of a global
+  @description "is used in the context of a declaration of a global
   storage element with optional type annotation
   {ty_opt'} and optional initializing expression
   {initial_value}, in the \staticenvironmentterm{}
@@ -4977,10 +4499,9 @@ typing relation annotate_ty_opt_initial_value(
   \sideeffectsetterm, the annotation of the type in
   {ty_opt'} (in case there is a type), and the type that
   should be associated with the storage element
-  {declared_t}.",
-  prose_transition = "annotating {ty_opt'} and {initial_value} in {tenv} yields",
-  math_layout = [input[_,_,_,_,_], ([_,_,_],_)],
-} =
+  {declared_t}."
+  @transition "annotating {ty_opt'} and {initial_value} in {tenv} yields"
+  @math_layout [input[_,_,_,_,_], ([_,_,_],_)] =
   case some_some_config {
     gdk = GDK_Config;
     ty_opt' =: some(t);
@@ -4992,7 +4513,7 @@ typing relation annotate_ty_opt_initial_value(
     te_check(binary_or(not_single(must_be_pure), ses_is_pure(union(ses_t, ses_e))), TE_SEV) -> True;
     --
     (typed_e, some(t'), t')
-    { ([_], [_]) };
+      @math_layout ([_], [_]);
   }
 
   case some_some {
@@ -5008,7 +4529,7 @@ typing relation annotate_ty_opt_initial_value(
     te_check(binary_or(not_single(must_be_pure), ses_is_pure(union(ses_t, ses_e))), TE_SEV) -> True;
     --
     (typed_e, some(t'), t')
-    { ([_], [_]) };
+      @math_layout ([_], [_]);
   }
 
   case some_none {
@@ -5020,7 +4541,7 @@ typing relation annotate_ty_opt_initial_value(
     typed_initial_value := (e', t', empty_set);
     --
     (typed_initial_value, some(t'), t')
-    { [ [_], [_] ] };
+      @math_layout [ [_], [_] ];
   }
 
   case none_some {
@@ -5032,7 +4553,7 @@ typing relation annotate_ty_opt_initial_value(
     te_check(binary_or(not_single(must_be_pure), ses_is_pure(ses_e)), TE_SEV) -> True;
     --
     (typed_e, none, t_e)
-    { ([_], [_]) };
+      @math_layout ([_], [_]);
   }
 ;
 
@@ -5042,8 +4563,7 @@ typing relation update_global_storage(
     gdk: global_decl_keyword,
     typed_initial_value: (ty, expr, powerset(TSideEffect))) ->
          (new_tenv: static_envs)
-{
-  "updates the \staticenvironmentterm{} {tenv} for the
+  @description "updates the \staticenvironmentterm{} {tenv} for the
   global storage element named {name} with global
   declaration keyword {gdk}, and a tuple (obtained via
   \\ \TypingRuleRef{AnnotateTyOptInitialValue})
@@ -5052,13 +4572,12 @@ typing relation update_global_storage(
   expression, and the inferred \sideeffectsetterm{} for
   the initializing value. The result is the updated
   \staticenvironmentterm{} {new_tenv}.
-  \ProseOtherwiseTypeError",
-  prose_application = "{tenv} with updated global storage for {name} and {gdk} and {typed_initial_value}",
-  prose_transition = "updating the global storage for {name} and {gdk} and {typed_initial_value} in {tenv} yields",
-  math_layout = (input[_,_,_,_], _),
-} =
+  \ProseOtherwiseTypeError"
+  @application "{tenv} with updated global storage for {name} and {gdk} and {typed_initial_value}"
+  @transition "updating the global storage for {name} and {gdk} and {typed_initial_value} in {tenv} yields"
+  @math_layout (input[_,_,_,_], _) =
   typed_initial_value =: (initial_value_type, initial_value', ses_initial_value)
-  { (_, [_]) };
+    @math_layout (_, [_]);
   case update_constant {
     gdk = GDK_Constant;
     static_eval(tenv, initial_value') -> v;
@@ -5102,17 +4621,15 @@ typing function add_global_storage(
     keyword: global_decl_keyword,
     declared_t: ty) ->
          (new_genv: global_static_envs) | type_error
-{
-  "returns a \globalstaticenvironmentterm{} {new_genv}
+  @description "returns a \globalstaticenvironmentterm{} {new_genv}
   which is identical to the
   \globalstaticenvironmentterm{} {genv}, except that the
   identifier {name}, which is assumed to name a global
   storage element, is bound to the global storage
   keyword {keyword} and type {declared_t}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "adding global storage for {name} with {keyword} and {declared_t} to {genv} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "adding global storage for {name} with {keyword} and {declared_t} to {genv} yields"
+  @math_layout [_,_] =
   check_var_not_in_genv(genv, name) -> True;
   updated_map := map_update(genv.global_storage_types, name, (declared_t, keyword));
   --
@@ -5120,12 +4637,10 @@ typing function add_global_storage(
 ;
 
 semantics relation eval_globals(decls: list0(decl), envm: (envs, XGraphs)) -> (C: (envs, XGraphs)) | TThrowing | TDynError | TDiverging
-{
-   prose_description = "updates the input environment and \executiongraphterm{} by
+  @description "updates the input environment and \executiongraphterm{} by
                         initializing the global storage declarations.
-                        \ProseOtherwiseAbnormal",
- prose_transition = "evaluating {decls} in the context of {envm} yields",
-} =
+                        \ProseOtherwiseAbnormal"
+  @transition "evaluating {decls} in the context of {envm} yields" =
   case empty {
     decls = empty_list;
     --
@@ -5152,13 +4667,11 @@ semantics relation eval_globals(decls: list0(decl), envm: (envs, XGraphs)) -> (C
 ;
 
 semantics function declare_global(name: Identifier, v: native_value, env: envs) -> (new_env: envs)
-{
-   prose_description = "updates the \environmentterm{} {env} by mapping {name} to
+  @description "updates the \environmentterm{} {env} by mapping {name} to
                         {v} in the $\storage$ map of the global dynamic
-                        environment $\denv.\dynamicenvsG$.",
- prose_application = "{env} with {name} mapped to {v} in global storage",
-  prose_transition = "declaring {name} with {v} in {env} yields",
-} =
+                        environment $\denv.\dynamicenvsG$."
+  @application "{env} with {name} mapped to {v} in global storage"
+  @transition "declaring {name} with {v} in {env} yields" =
   env =: (tenv, denv);
   updated_storage := map_update(denv.dynamic_envs_G.storage, name, v);
   new_gdenv := denv.dynamic_envs_G(storage: updated_storage);
@@ -5177,16 +4690,14 @@ typing relation annotate_local_decl_item(
   e_opt: option((expr, powerset(TSideEffect))),
   ldi: local_decl_item
 ) -> (new_tenv: static_envs) | type_error
-{
-  "annotates the \localdeclarationitem{} {ldi} and \localdeclarationkeyword{} {ldk},
+  @description "annotates the \localdeclarationitem{} {ldi} and \localdeclarationkeyword{} {ldk},
   given a type {ty}, and {e_opt} --- an optional initializing expression and \sideeffectsetterm{},
   in the context of the \staticenvironmentterm{} {tenv} --- yielding the updated \staticenvironmentterm{}
-  {new_tenv}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {ldi} and {ldk}
+  {new_tenv}. \ProseOtherwiseTypeError"
+  @transition "annotating {ldi} and {ldk}
   with {ty} and {e_opt}
-  in {tenv} yields",
-  math_layout = [ [_,_,_,_,_], _],
-} =
+  in {tenv} yields"
+  @math_layout [ [_,_,_,_,_], _] =
   case var {
     ldi =: LDI_Var(x);
     check_var_not_in_env(tenv, x) -> True;
@@ -5215,11 +4726,9 @@ typing function add_local_vars(
   typed_ids: list0((Identifier, ty))
  ) ->
   (new_tenv: static_envs) | type_error
-{
-  "updates {tenv} by binding the variables in {typed_ids} to their corresponding types,
-   in right-to-left order, yielding {new_tenv}. \ProseOtherwiseTypeError",
-   prose_transition = "adding the local variables in {typed_ids} with {ldk} in right-to-left order to {tenv} yields",
-} =
+  @description "updates {tenv} by binding the variables in {typed_ids} to their corresponding types,
+   in right-to-left order, yielding {new_tenv}. \ProseOtherwiseTypeError"
+  @transition "adding the local variables in {typed_ids} with {ldk} in right-to-left order to {tenv} yields" =
   case empty {
     typed_ids = empty_list;
     --
@@ -5238,12 +4747,10 @@ typing function add_local_vars(
 
 semantics relation eval_local_decl(env: envs, ldi: local_decl_item, m: (native_value, XGraphs)) ->
   ResultLDI(new_g: XGraphs, new_env: envs)
-{
-  "evaluates a \localdeclarationitem{} {ldi} in an environment {env} with an initialization value {m},
-  yielding the \executiongraphterm{} {new_g} and new environment {new_env}.",
-  prose_application = "the \environmentterm{} and \executiongraphterm{} from evaluating {ldi} in {env} with {m}",
-  prose_transition = "evaluating {ldi} in {env} with {m} yields",
-} =
+  @description "evaluates a \localdeclarationitem{} {ldi} in an environment {env} with an initialization value {m},
+  yielding the \executiongraphterm{} {new_g} and new environment {new_env}."
+  @application "the \environmentterm{} and \executiongraphterm{} from evaluating {ldi} in {env} with {m}"
+  @transition "evaluating {ldi} in {env} with {m} yields" =
   case LDI_Var {
     ldi =: LDI_Var(name);
     (v, g1) := m;
@@ -5269,16 +4776,14 @@ render rule eval_local_decl_LDI_Tuple = eval_local_decl(LDI_Tuple);
 
 semantics relation declare_ldi_tuple(env: envs, ids: list0(Identifier), liv: list0((native_value, XGraphs))) ->
   ResultLDI(g: XGraphs, new_env: envs)
-{
-  "declares in {env} the local storage elements whose names are given by {ids} and initialization values and \executiongraphterm{} by {liv}.
+  @description "declares in {env} the local storage elements whose names are given by {ids} and initialization values and \executiongraphterm{} by {liv}.
   The lists {ids} and {liv} are assumed to have equal lengths.
-  The result is the updated environment {new_env} and resulting \executiongraphterm{} {g}.",
-  prose_application = "the \environmentterm{} and \executiongraphterm{} after declaring local storage elements
+  The result is the updated environment {new_env} and resulting \executiongraphterm{} {g}."
+  @application "the \environmentterm{} and \executiongraphterm{} after declaring local storage elements
     for {ids} with {liv}
-    in the \environmentterm{} {env}",
-  prose_transition = "declaring the local storage elements for {ids} with {liv}
-    in the \environmentterm{} {env} yields",
-} =
+    in the \environmentterm{} {env}"
+  @transition "declaring the local storage elements for {ids} with {liv}
+    in the \environmentterm{} {env} yields" =
   case empty {
     ids = empty_list;
     liv = empty_list;
@@ -5299,12 +4804,10 @@ semantics relation declare_ldi_tuple(env: envs, ids: list0(Identifier), liv: lis
 
 typing function check_is_not_collection(tenv: static_envs, t: ty) ->
          CheckResult | type_error
-{
-  "checks whether the type {t} has the structure of a
+  @description "checks whether the type {t} has the structure of a
   \collectiontypeterm{}, and if so, raises a
-  \typingerrorterm{}. Otherwise, the result is $\True$.",
-  prose_transition = "checking whether {t} in {tenv} is not a \collectiontypeterm{} yields",
-} =
+  \typingerrorterm{}. Otherwise, the result is $\True$."
+  @transition "checking whether {t} in {tenv} is not a \collectiontypeterm{} yields" =
   make_anonymous(tenv, t) -> t_struct;
   case collection {
     ast_label(t_struct) = label_T_Collection;
@@ -5331,13 +4834,11 @@ typing function check_is_not_collection(tenv: static_envs, t: ty) ->
 
 typing relation annotate_pattern(tenv: static_envs, t: ty, p: pattern) ->
          (new_p: pattern, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a pattern {p} in a \staticenvironmentterm{}
+  @description "annotates a pattern {p} in a \staticenvironmentterm{}
   {tenv} given a type {t}, resulting in {new_p}, which
   is the typed AST node for {p} and the inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError.",
-  prose_transition = "annotating {p} with {t} in {tenv} yields",
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError."
+  @transition "annotating {p} with {t} in {tenv} yields" =
   case all {
     p = Pattern_All;
     --
@@ -5397,7 +4898,7 @@ typing relation annotate_pattern(tenv: static_envs, t: ty, p: pattern) ->
       (ast_label(t_e1_struct) = ast_label(t_e2_struct)),
       (ast_label(t_struct) in make_set(label_T_Int, label_T_Real))
     )
-    { (_, [_]) };
+      @math_layout (_, [_]);
     te_check(b, TE_BO) -> True;
     --
     (Pattern_Range(e1', e2'), ses);
@@ -5410,7 +4911,7 @@ typing relation annotate_pattern(tenv: static_envs, t: ty, p: pattern) ->
     make_anonymous(tenv, t) -> t_struct;
     make_anonymous(tenv, t_e) -> t_e_struct;
     b := ( (ast_label(t_struct) = ast_label(t_e_struct)) && (ast_label(t_struct) in make_set(label_T_Int, label_T_Real)) )
-    { (_, ([_])) };
+      @math_layout (_, ([_]));
     te_check(b, TE_BO) -> True;
     --
     (Pattern_Leq(e'), ses);
@@ -5423,7 +4924,7 @@ typing relation annotate_pattern(tenv: static_envs, t: ty, p: pattern) ->
     make_anonymous(tenv, t) -> t_struct;
     make_anonymous(tenv, t_e) -> t_e_struct;
     b := ( (ast_label(t_struct) = ast_label(t_e_struct)) && (ast_label(t_struct) in make_set(label_T_Int, label_T_Real)) )
-    { (_, ([_])) };
+      @math_layout (_, ([_]));
     te_check(b, TE_BO) -> True;
     --
     (Pattern_Geq(e'), ses);
@@ -5449,13 +4950,11 @@ render rule annotate_pattern_mask = annotate_pattern(mask);
 
 typing relation annotate_pattern_matcher(tenv: static_envs, t: ty, (ps: list0(pattern), pk: pattern_kind)) ->
          ((new_ps: list0(pattern), new_pk: pattern_kind), ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the pattern list {ps} with pattern kind {pk} in the \staticenvironmentterm{}
+  @description "annotates the pattern list {ps} with pattern kind {pk} in the \staticenvironmentterm{}
   {tenv} given a type {t}, resulting in {new_ps}, {new_pk}, and the inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {ps} with {pk} and {t} in {tenv} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {ps} with {pk} and {t} in {tenv} yields"
+  @math_layout [_,_] =
   INDEX(i, ps: annotate_pattern(tenv, t, ps[i]) -> (new_ps[i], xs[i]));
   ses := union_list(xs);
   new_pk := pk;
@@ -5464,13 +4963,11 @@ typing relation annotate_pattern_matcher(tenv: static_envs, t: ty, (ps: list0(pa
 ;
 
 semantics relation eval_pattern(env: envs, v: native_value, p: pattern) -> ResultPattern(b: tbool, new_g: XGraphs) | TDynError | TDiverging
-{
-   prose_description = "determines whether a value {v} matches the pattern
+  @description "determines whether a value {v} matches the pattern
                         {p} in an environment {env} resulting in either
                         the \hyperlink{type-ResultPattern}{pattern result configuration} for {b} and {new_g} or an abnormal
-                        configuration.",
- prose_transition = "evaluating whether {v} matches {p} in {env} yields",
-} =
+                        configuration."
+  @transition "evaluating whether {v} matches {p} in {env} yields" =
   case PAll {
     p = Pattern_All;
     --
@@ -5542,16 +5039,14 @@ render rule eval_pattern_PMask = eval_pattern(PMask);
 
 semantics relation eval_pattern_matcher(env: envs, v: native_value, (ps: list0(pattern), pk: pattern_kind)) ->
   ResultPattern(b: tbool, new_g: XGraphs) | TDynError | TDiverging
-{
-  prose_description = "determines whether a value {v} matches the pattern list
+  @description "determines whether a value {v} matches the pattern list
                        {ps} with pattern kind {pk} in the environment {env},
                        resulting in either the \hyperlink{type-ResultPattern}{pattern result configuration}
-                       for {b} and {new_g} or an abnormal configuration.",
-  prose_transition = "evaluating whether {v} matches {ps} with {pk} in {env} yields",
-  [_,_]
-} =
+                       for {b} and {new_g} or an abnormal configuration."
+  @transition "evaluating whether {v} matches {ps} with {pk} in {env} yields"
+  @math_layout [_,_] =
   ( INDEX(i, ps: eval_pattern(env, v, ps[i]) -> ResultPattern(nvbool(bs[i]), gs[i])) )
-  { ([_]) };
+    @math_layout ([_]);
   any_pattern_matches := list_or(bs);
   b := if pk = Negative then not_single(any_pattern_matches) else any_pattern_matches;
   g := parallel_graphs(gs);
@@ -5560,31 +5055,25 @@ semantics relation eval_pattern_matcher(env: envs, v: native_value, (ps: list0(p
 ;
 
 semantics function mask_match(mv: constants_set(zero_bit, one_bit, x_bit), b: Bit) -> (res: Bool)
-{
-  "tests whether the bit {b} matches the mask value {mv}, yielding the result in {res}.",
-  prose_application = "\True{} if {b} matches {mv} and \False{} otherwise",
-  prose_transition = "testing whether {b} matches {mv} yields",
-}; // Using direct definition in LaTeX; no rule needed.
+  @description "tests whether the bit {b} matches the mask value {mv}, yielding the result in {res}."
+  @application "\True{} if {b} matches {mv} and \False{} otherwise"
+  @transition "testing whether {b} matches {mv} yields"; // Using direct definition in LaTeX; no rule needed.
 
 //////////////////////////////////////////////////
 // Relations for Primitive Operations
 
 constant unop_signatures
-{
-  "the \hyperlink{constant-unopsignatures}{table of unary operation signatures}",
-} =
+  @description "the \hyperlink{constant-unopsignatures}{table of unary operation signatures}" =
   make_set(
     (BNOT,  label_L_Bool),
     (NEG,   label_L_Int),
     (NEG,   label_L_Real),
     (NOT,   label_L_Bitvector))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_arith_signatures
-{
-  "the \hyperlink{constant-binoparithsignatures}{table of binary arithemtic signatures}",
-} =
+  @description "the \hyperlink{constant-binoparithsignatures}{table of binary arithemtic signatures}" =
   make_set(
     (ADD,    label_L_Int,       label_L_Int),
     (ADD,    label_L_Real,      label_L_Real),
@@ -5606,13 +5095,11 @@ constant binop_arith_signatures
     (SHR,    label_L_Int,       label_L_Int),
     (SUB,    label_L_Int,       label_L_Int),
     (SUB,    label_L_Real,      label_L_Real))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_rel_signatures
-{
-  "the \hyperlink{constant-binoprelsignatures}{table of binary relational operation signatures}",
-} =
+  @description "the \hyperlink{constant-binoprelsignatures}{table of binary relational operation signatures}" =
   make_set(
     (EQ,     label_L_Bitvector, label_L_Bitvector),
     (EQ,     label_L_Bool,      label_L_Bool),
@@ -5630,25 +5117,21 @@ constant binop_rel_signatures
     (NE,     label_L_Bool,      label_L_Bool),
     (NE,     label_L_Int,       label_L_Int),
     (NE,     label_L_Real,      label_L_Real))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_bool_signatures
-{
-  "the \hyperlink{constant-binopboolsignatures}{table of binary Boolean signatures}",
-} =
+  @description "the \hyperlink{constant-binopboolsignatures}{table of binary Boolean signatures}" =
   make_set(
     (BAND,   label_L_Bool,      label_L_Bool),
     (BEQ,    label_L_Bool,      label_L_Bool),
     (BOR,    label_L_Bool,      label_L_Bool),
     (IMPL,   label_L_Bool,      label_L_Bool))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_bits_signatures
-{
-  "the \hyperlink{constant-binopbitssignatures}{table of binary bitvector signatures}"
-} =
+  @description "the \hyperlink{constant-binopbitssignatures}{table of binary bitvector signatures}" =
   make_set(
     (ADD,    label_L_Bitvector, label_L_Bitvector),
     (ADD,    label_L_Bitvector, label_L_Int),
@@ -5658,13 +5141,11 @@ constant binop_bits_signatures
     (SUB,    label_L_Bitvector, label_L_Bitvector),
     (SUB,    label_L_Bitvector, label_L_Int),
     (XOR,    label_L_Bitvector, label_L_Bitvector))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_str_signatures
-{
-  "the \hyperlink{constant-binopstrsignatures}{table of binary string signatures}"
-} =
+  @description "the \hyperlink{constant-binopstrsignatures}{table of binary string signatures}" =
   make_set(
     (STR_CONCAT, label_L_Bitvector,   label_L_Bitvector),
     (STR_CONCAT, label_L_Bitvector,   label_L_Bool),
@@ -5702,13 +5183,11 @@ constant binop_str_signatures
     (STR_CONCAT, label_L_String, label_L_Label),
     (STR_CONCAT, label_L_String, label_L_Real),
     (STR_CONCAT, label_L_String, label_L_String))
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 constant binop_signatures
-{
-  "the \hyperlink{constant-binopsignatures}{table of binary operation signatures}"
-} =
+  @description "the \hyperlink{constant-binopsignatures}{table of binary operation signatures}" =
   union(
     binop_arith_signatures,
     binop_rel_signatures,
@@ -5716,18 +5195,16 @@ constant binop_signatures
     binop_bits_signatures,
     binop_str_signatures
   )
-  { math_layout = [_] }
+    @math_layout [_]
 ;
 
 typing function unop_literals(op: unop, l: literal) ->
          (r: literal) | type_error
-{
-  "statically evaluates a unary operator {op} (a terminal
+  @description "statically evaluates a unary operator {op} (a terminal
   derived from the AST non-terminal for unary operators)
   over a literal {l} and returns the resulting literal
-  {r}. \ProseOtherwiseTypeError",
-  prose_transition = "evaluating the application of {op} to {l} yields",
-} =
+  {r}. \ProseOtherwiseTypeError"
+  @transition "evaluating the application of {op} to {l} yields" =
   case Error {
     (op, ast_label(l)) not_in unop_signatures;
     --
@@ -5766,16 +5243,14 @@ typing function unop_literals(op: unop, l: literal) ->
 
 typing function binop_literals(op: binop, v1: literal, v2: literal) ->
          (r: literal) | type_error
-{
-  "statically evaluates a binary operator {op} (a
+  @description "statically evaluates a binary operator {op} (a
   terminal derived from the AST non-terminal for binary
   operators) over a pair of literals {v1} and {v2} and
   returns the resulting literal {r}. The result is a
   \typingerrorterm{}, if it is illegal to apply the
   operator to the given values, or a different kind of
-  \typingerrorterm{} is detected.",
-  prose_transition = "applying {op} to {v1} and {v2} yields",
-} =
+  \typingerrorterm{} is detected."
+  @transition "applying {op} to {v1} and {v2} yields" =
   case error {
     (op, ast_label(v1), ast_label(v2)) not_in binop_signatures;
     --
@@ -6196,11 +5671,9 @@ render rule binop_literals_string = binop_literals(string);
 render rule binop_literals_label = binop_literals(label);
 
 typing function binary_to_unsigned(bits: list0(Bit)) -> (num: N)
-{
-  "converts the bit sequence {bits} into the natural number {num} or $0$ if {bits} is empty.",
-  prose_application = "the natural number represented by {bits}",
-  prose_transition = "converting {bits} yields",
-} =
+  @description "converts the bit sequence {bits} into the natural number {num} or $0$ if {bits} is empty."
+  @application "the natural number represented by {bits}"
+  @transition "converting {bits} yields" =
   case empty {
     bits = empty_list;
     --
@@ -6218,20 +5691,16 @@ typing function binary_to_unsigned(bits: list0(Bit)) -> (num: N)
 ;
 
 typing function int_to_bits(val: Z, width: Z) -> (bits: list0(Bit))
-{
-  "converts the integer {val} to its two's complement representation with {width} bits, yielding the result in {bits}.",
-  prose_application = "{val} as a two's complement bitvector with width given by {width}",
-  prose_transition = "converting {val} to a two's complement bitvector with width given by {width} yields",
-}; // This is a well-defined mathematical opeation. No rule needed.
+  @description "converts the integer {val} to its two's complement representation with {width} bits, yielding the result in {bits}."
+  @application "{val} as a two's complement bitvector with width given by {width}"
+  @transition "converting {val} to a two's complement bitvector with width given by {width} yields"; // This is a well-defined mathematical opeation. No rule needed.
 
 semantics function eval_unop(op: unop, v: native_value) ->
          (w: native_value) | TDynError
-{
-  "evaluates a unary operator {op} over a
+  @description "evaluates a unary operator {op} over a
   \nativevalueterm{} {v} and returns the
-  \nativevalueterm{} {w} or an error.",
-  prose_transition = "applying {op} to {v} yields",
-} =
+  \nativevalueterm{} {w} or an error."
+  @transition "applying {op} to {v} yields" =
   case ok {
     v =: NV_Literal(l);
     unop_literals(op, l) -> lit | ;
@@ -6255,12 +5724,10 @@ semantics function eval_unop(op: unop, v: native_value) ->
 
 semantics function eval_binop(op: binop, v1: native_value, v2: native_value) ->
          (w: native_value) | TDynError
-{
-  "evaluates a binary operator {op} over a pair of
+  @description "evaluates a binary operator {op} over a pair of
   \nativevaluesterm{}  {v1} and {v2} and returns
-  the \nativevalueterm{}  {w} or an error.",
-  prose_transition = "applying {op} to {v1} and {v2} yields",
-} =
+  the \nativevalueterm{}  {w} or an error."
+  @transition "applying {op} to {v1} and {v2} yields" =
   case ok {
     v1 =: NV_Literal(l1);
     v2 =: NV_Literal(l2);
@@ -6289,11 +5756,9 @@ semantics function eval_binop(op: binop, v1: native_value, v2: native_value) ->
 // Relations for Relations On Types
 
 typing function subtype_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) | type_error
-{
-    "determines whether a type {t} \emph{\subtypesatisfiesterm} a type {s} in the static environment {tenv},
-    yielding the result in {b}. \ProseOtherwiseTypeError",
-    prose_transition = "testing whether {t} \subtypesatisfiesterm{} {s} in {tenv} yields",
-} =
+  @description "determines whether a type {t} \emph{\subtypesatisfiesterm} a type {s} in the static environment {tenv},
+    yielding the result in {b}. \ProseOtherwiseTypeError"
+  @transition "testing whether {t} \subtypesatisfiesterm{} {s} in {tenv} yields" =
   case different_labels {
     make_anonymous(tenv, t) -> t2;
     make_anonymous(tenv, s) -> s2;
@@ -6355,7 +5820,7 @@ typing function subtype_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) 
     make_anonymous(tenv, t) -> T_Tuple(li_t);
     bool_transition(same_length(li_s, li_t)) -> True | False;
     ( INDEX(i, li_s: type_satisfies(tenv, li_t[i], li_s[i]) -> component_type_satisfies[i]) )
-    { ([_, [_] ]) };
+      @math_layout ([_, [_] ]);
     --
     list_and(component_type_satisfies);
   }
@@ -6374,9 +5839,9 @@ typing function subtype_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) 
     // always return `some`.
     // TODO: add the comment above to a special prose-related attribute.
     INDEX(i, names_s: field_type(fields_t, names_s[i]) -> some(field_types_t[i]))
-    { [_] };
+      @math_layout [_];
     ( INDEX(i, field_types_s: type_equal(tenv, field_types_s[i], field_types_t[i]) -> field_tys_equal[i]) )
-    { ([_, [_] ]) };
+      @math_layout ([_, [_] ]);
     --
     list_and(field_tys_equal);
   }
@@ -6384,11 +5849,9 @@ typing function subtype_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) 
 
 // The rule for this function isn't used. Instead a direct latex definition is used.
 typing function field_type(fields: list0((name: Identifier, type: ty)), id: Identifier) -> (ty_opt: option(ty))
-{
-  "returns the type associated with {id} in {fields}, if there exists a unique one, and $\none$, otherwise.",
-  prose_application = "the unique type associated with {id} in {fields}",
-  prose_transition = "finding the unique type associated with {id} in {fields} yields",
-} =
+  @description "returns the type associated with {id} in {fields}, if there exists a unique one, and $\none$, otherwise."
+  @application "the unique type associated with {id} in {fields}"
+  @transition "finding the unique type associated with {id} in {fields} yields" =
   case empty {
     fields = empty_list;
     --
@@ -6421,11 +5884,9 @@ typing function field_type(fields: list0((name: Identifier, type: ty)), id: Iden
 ;
 
 typing function type_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) | type_error
-{
-    "determines whether a type {t} \emph{\typesatisfiesterm} a type {s} in the static environment {tenv},
-    yielding the result {b}. \ProseOtherwiseTypeError",
-    prose_transition = "testing whether {t} \typesatisfiesterm{} {s} in {tenv} yields",
-} =
+  @description "determines whether a type {t} \emph{\typesatisfiesterm} a type {s} in the static environment {tenv},
+    yielding the result {b}. \ProseOtherwiseTypeError"
+  @transition "testing whether {t} \typesatisfiesterm{} {s} in {tenv} yields" =
   case equal {
     type_equal(tenv, t, s) -> True;
     --
@@ -6459,7 +5920,7 @@ typing function type_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) | t
           ast_label(t) != label_T_Bits,
           ast_label(s_struct) != label_T_Bits,
           (t =: T_Bits(_, t_fields)) && t_fields != empty_list
-        ) { [_] };
+        ) @math_layout [_];
         --
         False;
       }
@@ -6468,11 +5929,9 @@ typing function type_satisfies(tenv: static_envs, t: ty, s: ty) -> (b: Bool) | t
 ;
 
 typing function check_type_satisfies(tenv: static_envs, t: ty, s: ty) -> CheckResult | type_error
-{
-  "returns $\True$ if {t} \typesatisfiesterm{} a type {s} in the static environment {tenv}. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {t} \typesatisfiesterm{} {s} in {tenv} yields",
-  math_macro = \checktypesatisfies,
-} =
+  @description "returns $\True$ if {t} \typesatisfiesterm{} a type {s} in the static environment {tenv}. \ProseOtherwiseTypeError"
+  @transition "checking whether {t} \typesatisfiesterm{} {s} in {tenv} yields"
+  @math_macro \checktypesatisfies =
   case okay {
     type_satisfies(tenv, t, s) -> True;
     --
@@ -6487,12 +5946,10 @@ typing function check_type_satisfies(tenv: static_envs, t: ty, s: ty) -> CheckRe
 ;
 
 typing relation lowest_common_ancestor(tenv: static_envs, t: ty, s: ty) -> (ty: ty) | type_error
-{
-  "returns the \Proselca{} of types {t} and {s} in the \staticenvironmentterm{} {tenv}, yielding {ty}.
-  If a \Proselca{} does not exist or a \typingerrorterm{} is detected, the result is a \typingerrorterm{}.",
-  prose_transition = "the \Proselca{} of {t} and {s} in {tenv} is",
-  math_macro = \lca,
-} =
+  @description "returns the \Proselca{} of types {t} and {s} in the \staticenvironmentterm{} {tenv}, yielding {ty}.
+  If a \Proselca{} does not exist or a \typingerrorterm{} is detected, the result is a \typingerrorterm{}."
+  @transition "the \Proselca{} of {t} and {s} in {tenv} is"
+  @math_macro \lca =
   case type_equal {
     type_equal(tenv, t, s) -> True;
     --
@@ -6603,7 +6060,7 @@ typing relation lowest_common_ancestor(tenv: static_envs, t: ty, s: ty) -> (ty: 
     binary_or(
       ast_label(t) != ast_label(s),
       ast_label(t) in make_set(label_T_Collection, label_T_Enum, label_T_Exception, label_T_Record))
-    { (lhs, (_, [_])) };
+      @math_layout (lhs, (_, [_]));
     --
     TypeError(TE_LCA);
   }
@@ -6611,13 +6068,11 @@ typing relation lowest_common_ancestor(tenv: static_envs, t: ty, s: ty) -> (ty: 
 
 typing relation apply_unop_type(tenv: static_envs, op: unop, t: ty) ->
          (s: ty) | type_error
-{
-  "determines the result type of applying a unary
+  @description "determines the result type of applying a unary
   operator when the type of its operand is known.
   Similarly, we determine the negation of integer
-  constraints. \ProseOtherwiseTypeError",
-  prose_transition = "determining the type for applying {op} to {t} yields",
-} =
+  constraints. \ProseOtherwiseTypeError"
+  @transition "determining the type for applying {op} to {t} yields" =
   case bnot_t_bool {
     op = BNOT;
     check_type_satisfies(tenv, t, T_Bool) -> True;
@@ -6650,7 +6105,7 @@ typing relation apply_unop_type(tenv: static_envs, op: unop, t: ty) ->
   case neg_t_int_well_constrained {
     op = NEG;
     get_well_constrained_structure(tenv, t) -> T_Int(typed_WellConstrained(cs, p))
-    { [_] };
+      @math_layout [_];
     neg_cs := list_map(c, cs, negate_constraint(c));
     --
     T_Int(typed_WellConstrained(match_non_empty_list(neg_cs), p));
@@ -6666,13 +6121,11 @@ typing relation apply_unop_type(tenv: static_envs, op: unop, t: ty) ->
 
 typing function negate_constraint(c: int_constraint) ->
          (new_c: int_constraint)
-{
-  "takes an integer constraint {c} and returns the
+  @description "takes an integer constraint {c} and returns the
   constraint {new_c}, which corresponds to the negation
-  of all the values that {c} represents.",
-  prose_application = "the negation of {c}",
-  prose_transition = "symbolically negating {c} yields",
-} =
+  of all the values that {c} represents."
+  @application "the negation of {c}"
+  @transition "symbolically negating {c} yields" =
   case exact {
     c =: Constraint_Exact(e);
     neg_e := E_Unop(NEG, e);
@@ -6690,27 +6143,23 @@ typing function negate_constraint(c: int_constraint) ->
 ;
 
 constant arith_real_signatures
-{
-  "the \hyperlink{constant-arithrealsignatures}{table of arithmetic \realtypeterm{} signatures}"
-} =
+  @description "the \hyperlink{constant-arithrealsignatures}{table of arithmetic \realtypeterm{} signatures}" =
   make_set(
     (ADD, label_T_Real, label_T_Real),
     (MUL, label_T_Real, label_T_Real),
     (POW, label_T_Real, label_T_Int),
     (RDIV, label_T_Real, label_T_Real),
     (SUB, label_T_Real, label_T_Real))
-    { [_] }
+      @math_layout [_]
 ;
 
 typing relation apply_binop_types(tenv: static_envs, op: binop, t1: ty, t2: ty) ->
          (t: ty) | type_error
-{
-  "determines the result type {t} of applying the binary
+  @description "determines the result type {t} of applying the binary
   operator {op} to operands of type {t1} and {t2} in the
   \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "determining the type for applying {op} to {t1} and {t2} in {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "determining the type for applying {op} to {t1} and {t2} in {tenv} yields" =
   case named {
     binary_or(ast_label(t1) = label_T_Named, ast_label(t2) = label_T_Named);
     make_anonymous(tenv, t1) -> t1_anon;
@@ -6840,8 +6289,8 @@ typing relation apply_binop_types(tenv: static_envs, op: binop, t1: ty, t2: ty) 
   }
 ;
 
-constant max_constraint_size : N { math_macro = \maxconstraintsize };
-constant max_exploded_interal_size : N { math_macro = \maxexplodedintervalsize };
+constant max_constraint_size : N @math_macro \maxconstraintsize;
+constant max_exploded_interal_size : N @math_macro \maxexplodedintervalsize;
 
 // In the implementation, this function is inside the StaticApprox functor,
 // and we model the approximation direction via the extra `approx` argument.
@@ -6853,18 +6302,16 @@ typing relation annotate_constraint_binop(
     cs2: list0(int_constraint)) ->
          | (annotated_cs: list0(int_constraint), p: precision_loss_indicator)
          | type_error
-{
-  "annotates the application of the binary operation {op}
+  @description "annotates the application of the binary operation {op}
   to the lists of integer constraints {cs1} and {cs2},
   yielding a list of constraints {annotated_cs}.
   If the list is empty, the result is either
   $\CannotUnderapproximate$ or $\CannotOverapproximate$,
   based on {approx} (this function is invoked in the
   context of approximating lists of constraints).
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating the application of {op} to {cs1} and {cs2} in {tenv} with approximation mode {approx} yields",
-  math_layout = [ [_,_,_,_,_],_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating the application of {op} to {cs1} and {cs2} in {tenv} with approximation mode {approx} yields"
+  @math_layout [ [_,_,_,_,_],_] =
   case exploding {
     binop_filter_rhs(approx, tenv, op, cs2) -> cs2f;
     binop_is_exploding(op) -> TRUE;
@@ -6881,7 +6328,7 @@ typing relation annotate_constraint_binop(
       if expected_constraint_length < max_constraint_size
       then exploded_precise
       else exploded_imprecise
-    { (_, [_]) };
+      @math_layout (_, [_]);
     constraint_binop(op, cs1_arg, cs2_arg) -> cs_vanilla;
     refine_constraint_for_div(approx, op, cs_vanilla) -> refined_cs;
     reduce_constraints(tenv, refined_cs) -> annotated_cs;
@@ -6909,8 +6356,7 @@ typing relation binop_filter_rhs(
     op: binop,
     cs: list0(int_constraint)) ->
          (new_cs: list1(int_constraint)) | ApproximationFailure
-{
-  "filters the list of constraints {cs} by removing
+  @description "filters the list of constraints {cs} by removing
   values that will definitely result in a dynamic error
   if found on the right-hand-side of a binary operation
   expression with the operator {op} in any environment
@@ -6919,15 +6365,13 @@ typing relation binop_filter_rhs(
   If the list is empty, the result is either
   $\CannotUnderapproximate$ or $\CannotOverapproximate$,
   based on {approx} (this function is invoked in the
-  context of approximating lists of constraints).",
-  prose_transition = "filtering {cs} for {op} in {tenv} with approximation mode {approx} yields",
-  math_layout = [_,_],
-};
+  context of approximating lists of constraints)."
+  @transition "filtering {cs} for {op} in {tenv} with approximation mode {approx} yields"
+  @math_layout [_,_];
 
 typing relation refine_constraint_by_sign(tenv: static_envs, p: fun Z -> Bool, c: int_constraint) ->
          (c_opt: option(int_constraint))
-{
-  "takes a predicate {p} that returns $\True$ based on
+  @description "takes a predicate {p} that returns $\True$ based on
   the sign of its input. The function conservatively
   refines the constraint {c} in {tenv} by applying
   symbolic reasoning to yield a new constraint (inside
@@ -6936,23 +6380,20 @@ typing relation refine_constraint_by_sign(tenv: static_envs, p: fun Z -> Bool, c
   conservatively means that the new constraint may
   represent a superset of the values that a more precise
   reasoning may yield. If the set of those values is
-  empty the result is $\none$.",
-  prose_transition = "refining {c} using {p} in {tenv} yields",
-};
+  empty the result is $\none$."
+  @transition "refining {c} using {p} in {tenv} yields";
 
 typing function reduce_to_z_opt(tenv: static_envs, e: expr) ->
          (z_opt: option(Z))
-{
-  "returns an integer inside an optional if {e} can be
+  @description "returns an integer inside an optional if {e} can be
   symbolically simplified into an integer in {tenv} and
   $\none$ otherwise. The expression {e} is assumed not
   to yield a \typingerrorterm{} when applying
-  $\normalize$ to it.",
-  prose_transition = "symbolically simplifying {e} to an integer in {tenv} yields",
-} =
+  $\normalize$ to it."
+  @transition "symbolically simplifying {e} to an integer in {tenv} yields" =
   normalize(tenv, e) -> e_normalized;
   z_opt := if e_normalized =: ELint(z) then some(z) else none
-  { (_, [_]) };
+    @math_layout (_, [_]);
   --
   z_opt;
 ;
@@ -6963,33 +6404,29 @@ typing relation refine_constraints(
     f: fun int_constraint -> option(int_constraint),
     cs: list0(int_constraint)) ->
          (new_cs: list0(int_constraint)) | ApproximationFailure
-{
-  "refines a list of constraints {cs} by applying the
+  @description "refines a list of constraints {cs} by applying the
   refinement function {f} to each constraint and
   retaining the constraints that do not refine to
   $\none$. The resulting list of constraints is given in
   {new_cs}. If the list is empty, the result is either
   $\CannotUnderapproximate$ or $\CannotOverapproximate$,
   based on {approx} (this function is invoked in the
-  context of approximating lists of constraints).",
-  prose_transition = "refining {cs} via {f} in {tenv} using approximation mode {approx} yields",
-  math_layout = [input[_,_,_,_], _],
-};
+  context of approximating lists of constraints)."
+  @transition "refining {cs} via {f} in {tenv} using approximation mode {approx} yields"
+  @math_layout [input[_,_,_,_], _];
 
 typing relation refine_constraint_for_div(approx: constants_set(Over,Under), op: binop, cs: list0(int_constraint)) ->
          (res: list0(int_constraint)) | ApproximationFailure
-{
-  "filters the list of constraints {cs} for {op},
+  @description "filters the list of constraints {cs} for {op},
   removing constraints that represents a division
   operation that will definitely fail when {op} is the
   division operation. If the list is empty, the result
   is either $\CannotUnderapproximate$ or
   $\CannotOverapproximate$, based on {approx} (this
   function is invoked in the context of approximating
-  lists of constraints).",
-  prose_transition = "filtering {cs} for {op} using approximation mode {approx} yields",
-  math_layout = [_,_],
-} =
+  lists of constraints)."
+  @transition "filtering {cs} for {op} using approximation mode {approx} yields"
+  @math_layout [_,_] =
   case div {
     op = DIV;
     INDEX(i, cs: filter_reduce_constraint_div(cs[i]) -> c_opts[i]);
@@ -7005,7 +6442,7 @@ typing relation refine_constraint_for_div(approx: constants_set(Over,Under), op:
       res = empty_list;
       --
       if approx = Over then CannotOverapproximate else CannotUnderapproximate
-      { (_, [_]) };
+        @math_layout (_, [_]);
     }
   }
 
@@ -7018,17 +6455,15 @@ typing relation refine_constraint_for_div(approx: constants_set(Over,Under), op:
 
 typing relation filter_reduce_constraint_div(c: int_constraint) ->
          (c_opt: option(int_constraint))
-{
-  "returns $\none$ if {c} is an exact constraint for a
+  @description "returns $\none$ if {c} is an exact constraint for a
   \binopexpressionterm{} for dividing two integer
   literals where the denominator does not divide the
   numerator, and an optional containing {c} otherwise.
   The result is returned in {c_opt}. This is used to
   conservatively test whether {c} would always fail
-  dynamically.",
-  prose_application = "the exact-division filter result for {c}",
-  prose_transition = "filtering {c} for exact division yields",
-} =
+  dynamically."
+  @application "the exact-division filter result for {c}"
+  @transition "filtering {c} for exact division yields" =
   case exact_literal {
     c =: Constraint_Exact(e);
     get_literal_div_opt(e) -> some((z1, z2)) | none;
@@ -7049,9 +6484,9 @@ typing relation filter_reduce_constraint_div(c: int_constraint) ->
     get_literal_div_opt(e1) -> e1_opt;
     get_literal_div_opt(e2) -> e2_opt;
     z1_opt := if (e1_opt =: some((z1, z2))) && z2 > zero then some(round_up(fraction(z1, z2))) else none
-    { (_, [_]) };
+      @math_layout (_, [_]);
     z2_opt := if (e2_opt =: some((z3, z4))) && z4 > zero then some(round_down(fraction(z3, z4))) else none
-    { (_, [_]) };
+      @math_layout (_, [_]);
     // Build result constraint based on z1_opt and z2_opt
     c_opt :=
     cond(
@@ -7060,7 +6495,7 @@ typing relation filter_reduce_constraint_div(c: int_constraint) ->
       binary_and((z1_opt = none), (z2_opt =: some(z6e)))        : some(AbbrevConstraintRange(e1, ELint(z6e))),
       binary_and((z1_opt = none), (z2_opt = none))              : some(c)
     )
-    { (_, [c1[_, [_] ], c2[_, [_] ], c3[_, [_] ],_]) };
+      @math_layout (_, [c1[_, [_] ], c2[_, [_] ], c3[_, [_] ],_]);
     --
     c_opt;
   }
@@ -7068,28 +6503,24 @@ typing relation filter_reduce_constraint_div(c: int_constraint) ->
 
 typing function get_literal_div_opt(e: expr) ->
          (range_opt: option((Z, Z)))
-{
-  "matches the expression {e} to a binary operation
+  @description "matches the expression {e} to a binary operation
   expression over the division operation and two literal
   integer expressions. If {e} matches this pattern, the
   result {range_opt} is an optional containing the pair
   of integers appearing in the operand expressions.
-  Otherwise, the result is $\none$.",
-  prose_application = "the literal-division operands of {e}",
-  prose_transition = "extracting the operands of {e} when it is a literal division yields",
-} =
+  Otherwise, the result is $\none$."
+  @application "the literal-division operands of {e}"
+  @transition "extracting the operands of {e} when it is a literal division yields" =
   range_opt := if e =: AbbrevEBinop(DIV, ELint(z1), ELint(z2)) then some((z1, z2)) else none
-  { (_, [_]) };
+    @math_layout (_, [_]);
   --
   range_opt;
 ;
 
 typing function make_constraint_range_opt(z1: Z, z2: Z) -> option(int_constraint)
-{
-  "constructs a constraint for the set of numbers greater or equal to {z1} and less or equal to {z2}",
-  prose_application = "the integer constraint for the range from {z1} to {z2}",
-  prose_transition = "constructing an integer constraint for the range from {z1} to {z2} yields",
-} =
+  @description "constructs a constraint for the set of numbers greater or equal to {z1} and less or equal to {z2}"
+  @application "the integer constraint for the range from {z1} to {z2}"
+  @transition "constructing an integer constraint for the range from {z1} to {z2} yields" =
   case exact {
     z1 = z2;
     --
@@ -7111,15 +6542,13 @@ typing function make_constraint_range_opt(z1: Z, z2: Z) -> option(int_constraint
 
 typing function explode_intervals(tenv: static_envs, cs: list0(int_constraint)) ->
          (new_cs: list0(int_constraint), p: precision_loss_indicator)
-{
-  "applies $\explodeintervals$ to each constraint of {cs}
+  @description "applies $\explodeintervals$ to each constraint of {cs}
     in {tenv}, and returns a pair consisting of the list
   of exploded constraints in {new_cs} and a
-  \precisionlossindicatorterm{} {p}.",
-  prose_application = "the exploded constraints and \precisionlossindicatorterm{} for {cs} in {tenv}",
-  prose_transition = "exploding {cs} in {tenv} yields",
-  math_layout = [_,_],
-} =
+  \precisionlossindicatorterm{} {p}."
+  @application "the exploded constraints and \precisionlossindicatorterm{} for {cs} in {tenv}"
+  @transition "exploding {cs} in {tenv} yields"
+  @math_layout [_,_] =
   case empty {
     cs = empty_list;
     --
@@ -7142,17 +6571,15 @@ typing function explode_intervals(tenv: static_envs, cs: list0(int_constraint)) 
 // and join all precision loss flags in explode_intervals.
 typing function explode_constraint(tenv: static_envs, c: int_constraint) ->
   (vcs: list0(int_constraint), new_prec: precision_loss_indicator)
-{
-  "given the \staticenvironmentterm{} {tenv} and the constraint {c},
+  @description "given the \staticenvironmentterm{} {tenv} and the constraint {c},
   expands {c} into the equivalent list of exact constraints if
   {c} matches an ascending range constraint that is not too large.
   Otherwise, it returns the singleton list for {c}, otherwise.
   The resulting list of constraints and the \precisionlossindicatorterm{}
-  are {vcs} and {new_prec}, respectively.",
-  prose_application = "the exploded constraints and \precisionlossindicatorterm{} for {c} in {tenv}",
-  prose_transition = "exploding {c} in {tenv} yields",
-  math_layout = [_,_],
-} =
+  are {vcs} and {new_prec}, respectively."
+  @application "the exploded constraints and \precisionlossindicatorterm{} for {c} in {tenv}"
+  @transition "exploding {c} in {tenv} yields"
+  @math_layout [_,_] =
   case exact {
     c = Constraint_Exact(_);
     --
@@ -7190,42 +6617,36 @@ typing function explode_constraint(tenv: static_envs, c: int_constraint) ->
 
 typing function interval_too_large(z1: Z, z2: Z) ->
          (b: Bool)
-{
-  "determines whether the set of numbers between {z1} and
+  @description "determines whether the set of numbers between {z1} and
   {z2}, inclusive, contains more than
   $\maxexplodedintervalsize$ integers, yielding the
-  result in {b}.",
-  prose_application = "the interval from {z1} to {z2} exceeds $maxexplodedintervalsize$",
-  prose_transition = "determining whether the interval from {z1} to {z2} exceeds $\maxexplodedintervalsize$ yields",
-} =
+  result in {b}."
+  @application "the interval from {z1} to {z2} exceeds $maxexplodedintervalsize$"
+  @transition "determining whether the interval from {z1} to {z2} exceeds $\maxexplodedintervalsize$ yields" =
   --
   z2 - z1 > max_exploded_interal_size;
 ;
 
 typing function binop_is_exploding(op: binop) ->
          (b: Bool)
-{
-  "determines whether the binary operation {op} should
+  @description "determines whether the binary operation {op} should
   lead to applying $\explodeintervals$ when the {op} is
   applied to a pair of constraint lists. It is assumed
   that {op} is one of $\MUL$, $\SHL$, $\POW$, $\ADD$,
-  $\DIV$, $\SUB$, $\MOD$, $\SHR$, and $\DIVRM$.",
-  prose_application = "{op} is considered exploding",
-  prose_transition = "checking whether {op} is considered exploding
+  $\DIV$, $\SUB$, $\MOD$, $\SHR$, and $\DIVRM$."
+  @application "{op} is considered exploding"
+  @transition "checking whether {op} is considered exploding
     (meaning that $\explodeintervals$ should be applied when {op} is
-    applied to a pair of constraint lists) yields",
-} =
+    applied to a pair of constraint lists) yields" =
   --
   op in make_set(DIV, DIVRM, MOD, MUL, POW, SHL, SHR);
 ;
 
 typing function bitfields_included(tenv: static_envs, bfs1: list0(bitfield), bfs2: list0(bitfield)) -> (b: Bool) | type_error
-{
-    "tests whether the set of bit fields in {bfs1} is included in the set of bit fields in {bfs2}
+  @description "tests whether the set of bit fields in {bfs1} is included in the set of bit fields in {bfs2}
     in the static environment {tenv},
-    yielding the result in {b}. \ProseOtherwiseTypeError",
-    prose_transition = "testing whether {bfs1} is included in {bfs2} in the context of {tenv} yields",
-} =
+    yielding the result in {b}. \ProseOtherwiseTypeError"
+  @transition "testing whether {bfs1} is included in {bfs2} in the context of {tenv} yields" =
   INDEX(i, bfs1: mem_bfs(tenv, bfs2, bfs1[i]) -> bf_memberships[i]);
   --
   list_and(bf_memberships);
@@ -7233,12 +6654,10 @@ typing function bitfields_included(tenv: static_envs, bfs1: list0(bitfield), bfs
 
 typing function mem_bfs(tenv: static_envs, bfs2: list0(bitfield), bf1: bitfield) ->
          (b: Bool)
-{
-  "checks whether the bitfield {bf1} exists in {bfs2} in
-  the context of {tenv}, returning the result in {b}.",
-  prose_application = "{bf1} occurs in {bfs2} in the context of {tenv}",
-  prose_transition = "checking whether {bf1} occurs in {bfs2} in the context of {tenv} yields",
-} =
+  @description "checks whether the bitfield {bf1} exists in {bfs2} in
+  the context of {tenv}, returning the result in {b}."
+  @application "{bf1} occurs in {bfs2} in the context of {tenv}"
+  @transition "checking whether {bf1} occurs in {bfs2} in the context of {tenv} yields" =
   case none {
     bitfield_get_name(bf1) -> name;
     find_bitfield_opt(name, bfs2) -> none;
@@ -7319,11 +6738,9 @@ typing function mem_bfs(tenv: static_envs, bfs2: list0(bitfield), bf1: bitfield)
 ;
 
 typing function check_structure_label(tenv: static_envs, t: ty, l: ASTLabels) -> CheckResult | type_error
-{
-  "returns $\True$ if {t} has the \structureterm{} of a type corresponding to the \astlabelterm{} {l}. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether the \structureterm{} of {t} has the \astlabelterm{} {l} yields",
-  math_macro = \checkstructurelabel,
-} =
+  @description "returns $\True$ if {t} has the \structureterm{} of a type corresponding to the \astlabelterm{} {l}. \ProseOtherwiseTypeError"
+  @transition "checking whether the \structureterm{} of {t} has the \astlabelterm{} {l} yields"
+  @math_macro \checkstructurelabel =
   case okay {
     get_well_constrained_structure(tenv, t) -> t';
     ast_label(t') = l;
@@ -7341,13 +6758,11 @@ typing function check_structure_label(tenv: static_envs, t: ty, l: ASTLabels) ->
 
 typing function to_well_constrained(t: ty) ->
          (t': ty)
-{
-  "returns {t'}, the \wellconstrainedversionterm{} of a type {t}, which converts
+  @description "returns {t'}, the \wellconstrainedversionterm{} of a type {t}, which converts
   \parameterizedintegertypesterm{} to
   \wellconstrainedintegertypesterm{}, and leaves all
-  other types as are.",
-  prose_transition = "computing the \wellconstrainedversionterm{} of {t} yields",
-} =
+  other types as are."
+  @transition "computing the \wellconstrainedversionterm{} of {t} yields" =
   case t_int_parameterized {
     t =: T_Int(Parameterized(v));
     --
@@ -7370,12 +6785,10 @@ typing function to_well_constrained(t: ty) ->
 
 typing function get_well_constrained_structure(tenv: static_envs, t: ty) ->
          (t': ty) | type_error
-{
-  "returns the \wellconstrainedstructureterm{} of a type
+  @description "returns the \wellconstrainedstructureterm{} of a type
   {t} in the \staticenvironmentterm{} {tenv} --- {t'},
-  which is defined as follows. \ProseOtherwiseTypeError",
-  prose_transition = "computing the \wellconstrainedstructureterm{} of {t} in the context of {tenv} yields",
-} =
+  which is defined as follows. \ProseOtherwiseTypeError"
+  @transition "computing the \wellconstrainedstructureterm{} of {t} in the context of {tenv} yields" =
   get_structure(tenv, t) -> t1;
   to_well_constrained(t1) -> t';
   --
@@ -7384,13 +6797,11 @@ typing function get_well_constrained_structure(tenv: static_envs, t: ty) ->
 
 typing function get_bitvector_width(tenv: static_envs, t: ty) ->
          (e: expr) | type_error
-{
-  "returns the expression {e}, which represents the width
+  @description "returns the expression {e}, which represents the width
   of the bitvector type {t} in the
   \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "computing the bitvector width of {t} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "computing the bitvector width of {t} in the context of {tenv} yields" =
   case okay {
     get_structure(tenv, t) -> T_Bits(e, _);
     --
@@ -7407,13 +6818,11 @@ typing function get_bitvector_width(tenv: static_envs, t: ty) ->
 
 typing function get_bitvector_const_width(tenv: static_envs, t: ty) ->
          (w: Z) | type_error
-{
-  "returns the natural number {w}, which represents the
+  @description "returns the natural number {w}, which represents the
   width of the bitvector type {t} in the
   \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "computing the bitvector width for {t} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "computing the bitvector width for {t} in the context of {tenv} yields" =
   get_bitvector_width(tenv, t) -> e_width;
   static_eval(tenv, e_width) -> L_Int(w);
   --
@@ -7422,12 +6831,10 @@ typing function get_bitvector_const_width(tenv: static_envs, t: ty) ->
 
 typing function check_bits_equal_width(tenv: static_envs, t1: ty, t2: ty) ->
          CheckResult | type_error
-{
-  "tests whether the types {t1} and {t2} are bitvector
+  @description "tests whether the types {t1} and {t2} are bitvector
   types of the same width. If the answer is positive,
-  the result is $\True$. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {t1} and {t2} are bitvector types of equal width in the context of {tenv} yields",
-} =
+  the result is $\True$. \ProseOtherwiseTypeError"
+  @transition "checking whether {t1} and {t2} are bitvector types of equal width in the context of {tenv} yields" =
   get_bitvector_width(tenv, t1) -> n;
   get_bitvector_width(tenv, t2) -> m;
   bitwidth_equal(tenv, n, m) -> b;
@@ -7438,13 +6845,11 @@ typing function check_bits_equal_width(tenv: static_envs, t1: ty, t2: ty) ->
 
 typing function precision_join(p1: precision_loss_indicator, p2: precision_loss_indicator) ->
          (p: precision_loss_indicator)
-{
-  "returns the \precisionlossindicatorterm{} {p},
-  denoting whether {p1} or {p2} denote a precision loss.",
-  prose_transition = "combining {p1} and {p2} yields",
-  prose_application = "the \precisionlossindicatorterm{} for the combination of {p1} and {p2}",
-  math_layout = [_,_],
-} =
+  @description "returns the \precisionlossindicatorterm{} {p},
+  denoting whether {p1} or {p2} denote a precision loss."
+  @transition "combining {p1} and {p2} yields"
+  @application "the \precisionlossindicatorterm{} for the combination of {p1} and {p2}"
+  @math_layout [_,_] =
   case loss {
     binary_or(p1 = Precision_Lost, p2 = Precision_Lost);
     --
@@ -7463,13 +6868,11 @@ typing function precision_join(p1: precision_loss_indicator, p2: precision_loss_
 
 semantics function get_pending_calls(denv: dynamic_envs, name: Identifier) ->
          (s: N)
-{
-  "retrieves the value associated with {name} in
+  @description "retrieves the value associated with {name} in
   $\denv.\pendingcalls$ or $0$ if no value is associated
-  with it.",
-  prose_application = "the pending call count for {name} in {denv}",
-  prose_transition = "retrieving the pending call count for {name} from {denv} yields",
-} =
+  with it."
+  @application "the pending call count for {name} in {denv}"
+  @transition "retrieving the pending call count for {name} from {denv} yields" =
   case found {
     name in dom(denv.dynamic_envs_G.pending_calls);
     denv.dynamic_envs_G.pending_calls(name) =: s';
@@ -7486,12 +6889,10 @@ semantics function get_pending_calls(denv: dynamic_envs, name: Identifier) ->
 
 semantics function set_pending_calls(genv: global_dynamic_envs, name: Identifier, v: N) ->
          (new_genv: global_dynamic_envs)
-{
-  "updates the value bound to {name} in $\genv.\storage$
+  @description "updates the value bound to {name} in $\genv.\storage$
   to {v}, yielding the new \globaldynamicenvironmentterm{}
-  {new_genv}.",
-  prose_transition = "setting the pending call count for {name} to {v} in {genv} yields",
-} =
+  {new_genv}."
+  @transition "setting the pending call count for {name} to {v} in {genv} yields" =
   updated_pending := map_update(genv.pending_calls, name, v);
   --
   genv(pending_calls: updated_pending);
@@ -7499,13 +6900,11 @@ semantics function set_pending_calls(genv: global_dynamic_envs, name: Identifier
 
 semantics function incr_pending_calls(genv: global_dynamic_envs, name: Identifier) ->
          (new_genv: global_dynamic_envs)
-{
-  "increments the value associated with {name} in
+  @description "increments the value associated with {name} in
   $ {genv}.\pendingcalls $, yielding the updated global
-  dynamic environment {new_genv}.",
-  prose_application = "the pending call count for {name} in {genv}",
-  prose_transition = "incrementing the pending call count for {name} in {genv} yields",
-} =
+  dynamic environment {new_genv}."
+  @application "the pending call count for {name} in {genv}"
+  @transition "incrementing the pending call count for {name} in {genv} yields" =
   denv := [dynamic_envs_G: genv, dynamic_envs_L: empty_denv.dynamic_envs_L];
   get_pending_calls(denv, name) -> prev;
   set_pending_calls(genv, name, prev + one) -> new_genv;
@@ -7515,15 +6914,13 @@ semantics function incr_pending_calls(genv: global_dynamic_envs, name: Identifie
 
 semantics function decr_pending_calls(genv: global_dynamic_envs, name: Identifier) ->
          (new_genv: global_dynamic_envs)
-{
-  "decrements the value associated with {name} in
+  @description "decrements the value associated with {name} in
   $\genv.\pendingcalls$, yielding the updated global
   dynamic environment {new_genv}. It is assumed that\\
   $\getpendingcalls((\genv, \emptyfunc), \name)$ yields
-  a positive value.",
-  prose_application = "the \globaldynamicenvironmentterm{} with decremented pending call count for {name} in {genv}",
-  prose_transition = "decrementing the pending call count for {name} in {genv} yields",
-} =
+  a positive value."
+  @application "the \globaldynamicenvironmentterm{} with decremented pending call count for {name} in {genv}"
+  @transition "decrementing the pending call count for {name} in {genv} yields" =
   denv := [dynamic_envs_G: genv, dynamic_envs_L: empty_denv.dynamic_envs_L];
   get_pending_calls(denv, name) -> prev;
   set_pending_calls(genv, name, prev - one) -> new_genv;
@@ -7532,12 +6929,10 @@ semantics function decr_pending_calls(genv: global_dynamic_envs, name: Identifie
 ;
 
 semantics function remove_local(env: envs, name: Identifier) -> (new_env: envs)
-{
-   prose_description = "removes the binding of the identifier {name} from the
+  @description "removes the binding of the identifier {name} from the
                         local storage of the \environmentterm{} {env}, yielding the
-                        environment {new_env}.",
- prose_transition = "removing {name} from the local storage of {env} yields"
-} =
+                        environment {new_env}."
+  @transition "removing {name} from the local storage of {env} yields" =
   env =: (tenv, denv);
   local_bindings := bindings(denv.dynamic_envs_L);
   local_bindings_without_name := list_filter(x, local_bindings, binary_and((x =: (id, _)), id != name));
@@ -7548,12 +6943,10 @@ semantics function remove_local(env: envs, name: Identifier) -> (new_env: envs)
 ;
 
 semantics relation read_identifier(name: Identifier, v: native_value) -> (g: XGraphs)
-{
-  prose_description = "creates an \executiongraphterm{} that represents the
+  @description "creates an \executiongraphterm{} that represents the
                         reading of the value {v} into a storage element given
-                        by the identifier {name}.",
-  prose_transition = "the \executiongraphterm{} for reading {v} into a storage element given by {name} is"
-} =
+                        by the identifier {name}."
+  @transition "the \executiongraphterm{} for reading {v} into a storage element given by {name} is" =
   nodes := make_set(ReadEffect(name));
   edges := empty_set;
   outputs := make_set(ReadEffect(name));
@@ -7562,13 +6955,11 @@ semantics relation read_identifier(name: Identifier, v: native_value) -> (g: XGr
 ;
 
 semantics relation write_identifier(name: Identifier, v: native_value) -> (g: XGraphs)
-{
-  prose_description = "creates an \executiongraphterm{} that represents the
+  @description "creates an \executiongraphterm{} that represents the
                         writing of the value {v} into the storage element
-                        given by an identifier {name}.",
-  prose_application = "the \executiongraphterm{} for writing {v} to the storage element named by {name}",
-  prose_transition = "the \executiongraphterm{} for writing {v} to the storage element named by {name} is"
-} =
+                        given by an identifier {name}."
+  @application "the \executiongraphterm{} for writing {v} to the storage element named by {name}"
+  @transition "the \executiongraphterm{} for writing {v} to the storage element named by {name} is" =
   nodes := make_set(WriteEffect(name));
   edges := empty_set;
   outputs := make_set(WriteEffect(name));
@@ -7578,13 +6969,11 @@ semantics relation write_identifier(name: Identifier, v: native_value) -> (g: XG
 
 semantics function concat_bitvectors(vs: list0(tbitvector)) ->
          (new_vs: tbitvector)
-{
-  "transforms a (possibly empty) list of bitvector
+  @description "transforms a (possibly empty) list of bitvector
   \nativevaluesterm{} {vs} into a single bitvector
-  {new_vs}.",
-  prose_application = "the concatenation of {vs}",
-  prose_transition = "concatenating {vs} yields",
-} =
+  {new_vs}."
+  @application "the concatenation of {vs}"
+  @transition "concatenating {vs} yields" =
   case empty {
     vs = empty_list;
     --
@@ -7603,14 +6992,12 @@ semantics function concat_bitvectors(vs: list0(tbitvector)) ->
 
 semantics function slices_to_positions(slices: list0((native_value, native_value))) ->
          (positions: list0(Z)) | TDynError
-{
-  "returns the list of positions (indices) specified by
+  @description "returns the list of positions (indices) specified by
   a list of slices expressed as pairs. Each pair specifies the start
   and length of a slice.
   If all slices consist of only
-  non-negative integers. \ProseOtherwiseDynamicError",
-  prose_transition = "converting the slices given by {slices} to positions yields",
-} =
+  non-negative integers. \ProseOtherwiseDynamicError"
+  @transition "converting the slices given by {slices} to positions yields" =
   case empty {
     slices = empty_list;
     --
@@ -7632,13 +7019,11 @@ semantics function slices_to_positions(slices: list0((native_value, native_value
 
 semantics function max_pos_of_slice(s: (start: native_value, length: native_value)) ->
          (max_pos: native_value)
-{
-  "returns the maximum position specified by the slice
+  @description "returns the maximum position specified by the slice
   starting at {start} of length {length}, assuming that all slices consist only of
-  non-negative integers.",
-  prose_application = "the maximum position for {s}",
-  prose_transition = "computing the maximum position for {s} yields",
-} =
+  non-negative integers."
+  @application "the maximum position for {s}"
+  @transition "computing the maximum position for {s} yields" =
   start =: nvint(sv);
   length =: nvint(lv);
   case zero_width {
@@ -7656,12 +7041,10 @@ semantics function max_pos_of_slice(s: (start: native_value, length: native_valu
 
 semantics function read_from_bitvector(v: native_value, slices: list0((native_value, native_value))) ->
          (new_v: tbitvector) | TDynError
-{
-  "reads from a bitvector {v}, or an integer seen as a
+  @description "reads from a bitvector {v}, or an integer seen as a
   bitvector, the indices specified by the list of slices
-  {slices}, thereby concatenating their values, yielding the new bitvector {new_v}.",
-  prose_transition = "reading {slices} from {v} yields",
-} =
+  {slices}, thereby concatenating their values, yielding the new bitvector {new_v}."
+  @transition "reading {slices} from {v} yields" =
   case bitvector_empty {
     v =: nvbitvector(_);
     slices = empty_list;
@@ -7703,11 +7086,9 @@ semantics function read_from_bitvector(v: native_value, slices: list0((native_va
 
 semantics function write_to_bitvector(slices: list0((native_value, native_value)), src: native_value, dst: native_value) ->
          (v: native_value) | TDynError
-{
-  "overwrites the bits of {dst} at the positions given by
-  {slices} with the bits of {src}.",
-  prose_transition = "writing bits from {src} to {dst} at the positions given by {slices} yields",
-} =
+  @description "overwrites the bits of {dst} at the positions given by
+  {slices} with the bits of {src}."
+  @transition "writing bits from {src} to {dst} at the positions given by {slices} yields" =
   src =: nvbitvector(src_bits);
   dst =: nvbitvector(dst_bits);
   slices_to_positions(slices) -> positions;
@@ -7727,18 +7108,16 @@ semantics function write_to_bitvector(slices: list0((native_value, native_value)
     new_bits :=
       list_map(j, indices(dst_bits),
         if (j in dom(pos_map) && (map_apply(pos_map, j) =: b)) then b else dst_bits[j])
-    { (_, (_, _, [_])) };
+      @math_layout (_, (_, _, [_]));
     --
     nvbitvector(new_bits);
   }
 ;
 
 semantics function get_index(i: N, vec: native_value) -> (r: native_value) | TDynError
-{
-   prose_description = "reads the value {r} from the vector of values {vec}
-                        at the index {i}. \ProseOtherwiseDynamicError",
- prose_transition = "obtaining the value from {vec} at the index given by {i} yields"
-} =
+  @description "reads the value {r} from the vector of values {vec}
+                        at the index {i}. \ProseOtherwiseDynamicError"
+  @transition "obtaining the value from {vec} at the index given by {i} yields" =
   vec =: NV_Vector(values);
   case ok {
     zero <= i && i < list_len(values);
@@ -7754,12 +7133,10 @@ semantics function get_index(i: N, vec: native_value) -> (r: native_value) | TDy
 ;
 
 semantics function set_index(i: N, v: native_value, vec: native_value) -> (res: tvector) | TDynError
-{
-   prose_description = "overwrites the value at the given index {i} in a
+  @description "overwrites the value at the given index {i} in a
                         vector of values {vec} with the new value {v}.
-                        \ProseOtherwiseDynamicError",
- prose_transition = "overwriting the value of {vec} at the index given by {i} with {v} yields"
-} =
+                        \ProseOtherwiseDynamicError"
+  @transition "overwriting the value of {vec} at the index given by {i} with {v} yields" =
   vec =: NV_Vector(values);
   case ok {
     zero <= i && i < list_len(values);
@@ -7776,24 +7153,20 @@ semantics function set_index(i: N, v: native_value, vec: native_value) -> (res: 
 ;
 
 semantics function get_field(name: Identifier, record: native_value) -> (v: native_value)
-{
-  prose_description = "retrieves the value {v} corresponding to the field name
-                        {name} from the record value {record}.",
-  prose_application = "the value of the field given by {name} for {record}",
-  prose_transition = "the value of the field given by {name} for {record} is"
-} =
+  @description "retrieves the value {v} corresponding to the field name
+                        {name} from the record value {record}."
+  @application "the value of the field given by {name} for {record}"
+  @transition "the value of the field given by {name} for {record} is" =
   record =: NV_Record(field_map);
   --
   map_apply(field_map, name);
 ;
 
 semantics function set_field(name: Identifier, v: native_value, record: native_value) -> (trecord)
-{
-   prose_description = "overwrites the value corresponding to the field name
+  @description "overwrites the value corresponding to the field name
                         {name} in the record value {record} with the value
-                        {v}.",
- prose_transition = "overwriting the value corresponding to the field name given by {name} in {record} with {v} yields"
-} =
+                        {v}."
+  @transition "overwriting the value corresponding to the field name given by {name} in {record} with {v} yields" =
   record =: NV_Record(field_map);
   field_map' := map_update(field_map, name, v);
   --
@@ -7801,14 +7174,12 @@ semantics function set_field(name: Identifier, v: native_value, record: native_v
 ;
 
 semantics relation declare_local_identifier(env: envs, name: Identifier, v: native_value) -> (new_env: envs, g: XGraphs)
-{
-   prose_description = "associates {v} to {name} as a local storage element
+  @description "associates {v} to {name} as a local storage element
                         in the \environmentterm{} {env} and returns the updated
                         \environmentterm{} {new_env} with the \executiongraphterm{}
-                        consisting of a Write Effect to {name}.",
- prose_application = "the \environmentterm{} and \executiongraphterm{} after declaring {name} as local storage with {v} in {env}",
- prose_transition = "declaring {name} as local storage with {v} in {env} yields"
-} =
+                        consisting of a Write Effect to {name}."
+  @application "the \environmentterm{} and \executiongraphterm{} after declaring {name} as local storage with {v} in {env}"
+  @transition "declaring {name} as local storage with {v} in {env} yields" =
   write_identifier(name, v) -> g;
   env =: (tenv, denv);
   updated_local := map_update(denv.dynamic_envs_L, name, v);
@@ -7820,14 +7191,12 @@ semantics relation declare_local_identifier(env: envs, name: Identifier, v: nati
 
 semantics relation declare_local_identifier_m(env: envs, x: Identifier, m: (native_value, XGraphs)) ->
          (new_env: envs, new_g: XGraphs)
-{
-  "declares the local identifier {x} in the \environmentterm{}
+  @description "declares the local identifier {x} in the \environmentterm{}
   {env}, in the context of the value-graph pair $(\vv,
   \vg)$, yielding a pair consisting of the \environmentterm{}
-  {new_env} and \executiongraphterm{} {new_g}.",
-  prose_application = "the \environmentterm{} and \executiongraphterm{} after declaring {x} in {env} with {m}",
-  prose_transition = "declaring {x} in {env} with {m} yields",
-} =
+  {new_env} and \executiongraphterm{} {new_g}."
+  @application "the \environmentterm{} and \executiongraphterm{} after declaring {x} in {env} with {m}"
+  @transition "declaring {x} in {env} with {m} yields" =
   m =: (v, g);
   declare_local_identifier(env, x, v) -> (new_env, g1);
   new_g := ordered_data(g, g1);
@@ -7837,14 +7206,12 @@ semantics relation declare_local_identifier_m(env: envs, x: Identifier, m: (nati
 
 semantics relation declare_local_identifier_mm(env: envs, x: Identifier, m: (native_value, XGraphs)) ->
          (new_env: envs, new_g: XGraphs)
-{
-  "declares the local identifier {x} in the \environmentterm{}
+  @description "declares the local identifier {x} in the \environmentterm{}
   {env}, in the context of the value-graph pair $(\vv,
   \vg)$, yielding a pair consisting of an environment
-  {new_env} and an \executiongraphterm{} {new_g}.",
-  prose_application = "the \environmentterm{} and \executiongraphterm{} after declaring {x} in {env} with {m}",
-  prose_transition = "declaring {x} in {env} with {m} yields",
-} =
+  {new_env} and an \executiongraphterm{} {new_g}."
+  @application "the \environmentterm{} and \executiongraphterm{} after declaring {x} in {env} with {m}"
+  @transition "declaring {x} in {env} with {m} yields" =
   m =: (v, g);
   declare_local_identifier_m(env, x, m) -> (new_env, g1);
   new_g := ordered_po(g, g1);
@@ -7856,24 +7223,20 @@ semantics relation declare_local_identifier_mm(env: envs, x: Identifier, m: (nat
 // Relations for Side Effects
 
 typing function side_effect_is_pure(s: TSideEffect) -> (b: Bool)
-{
-  "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\pureterm},
-    yielding the result in {b}.",
-  prose_application = "{s} is \pureterm{}",
-  prose_transition = "testing whether {s} is \pureterm{} yields",
-} =
+  @description "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\pureterm},
+    yielding the result in {b}."
+  @application "{s} is \pureterm{}"
+  @transition "testing whether {s} is \pureterm{} yields" =
   pure_effects := make_set(GlobalEffect(SE_Pure), Immutability(True), LocalEffect(SE_Pure));
   --
   s in pure_effects;
 ;
 
 typing function side_effect_is_readonly(s: TSideEffect) -> (b: Bool)
-{
-  "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\readonlyterm},
-    yielding the result in {b}.",
-  prose_application = "{s} is \readonlyterm{}",
-  prose_transition = "testing whether {s} is \readonlyterm{} yields",
-} =
+  @description "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\readonlyterm},
+    yielding the result in {b}."
+  @application "{s} is \readonlyterm{}"
+  @transition "testing whether {s} is \readonlyterm{} yields" =
   case local_effect {
     s =: LocalEffect(p);
     --
@@ -7894,12 +7257,10 @@ typing function side_effect_is_readonly(s: TSideEffect) -> (b: Bool)
 ;
 
 typing function side_effect_is_symbolically_evaluable(s: TSideEffect) -> (b: Bool)
-{
-  "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\symbolicallyevaluableterm},
-    yielding the result in {b}.",
-  prose_application = "{s} is \symbolicallyevaluableterm{}",
-  prose_transition = "testing whether {s} is \symbolicallyevaluableterm{} yields",
-} =
+  @description "returns $\True$ if the \sideeffectdescriptorterm{} {s} is \emph{\symbolicallyevaluableterm},
+    yielding the result in {b}."
+  @application "{s} is \symbolicallyevaluableterm{}"
+  @transition "testing whether {s} is \symbolicallyevaluableterm{} yields" =
   case local_effect {
     s =: LocalEffect(p);
     --
@@ -7921,12 +7282,10 @@ typing function side_effect_is_symbolically_evaluable(s: TSideEffect) -> (b: Boo
 
 typing function ses_ldk(ldk: local_decl_keyword) ->
          (s: powerset(TSideEffect))
-{
-  "constructs a \sideeffectsetterm{} {s} corresponding to
+  @description "constructs a \sideeffectsetterm{} {s} corresponding to
   a read of a storage element declared with a local
-  declaration keyword {ldk}.",
-  prose_transition = "constructing the \sideeffectsetterm{} for {ldk} yields",
-} =
+  declaration keyword {ldk}."
+  @transition "constructing the \sideeffectsetterm{} for {ldk} yields" =
   b := (ldk = LDK_Let);
   --
   make_set(Immutability(b), LocalEffect(SE_Readonly));
@@ -7934,12 +7293,10 @@ typing function ses_ldk(ldk: local_decl_keyword) ->
 
 typing function ses_gdk(gdk: global_decl_keyword) ->
          (s: powerset(TSideEffect))
-{
-  "constructs a \sideeffectsetterm{} {s} corresponding to
+  @description "constructs a \sideeffectsetterm{} {s} corresponding to
   a read of a storage element declared with a global
-  declaration keyword {gdk}.",
-  prose_transition = "constructing the \sideeffectsetterm{} for {gdk} is",
-} =
+  declaration keyword {gdk}."
+  @transition "constructing the \sideeffectsetterm{} for {gdk} is" =
   purity := if (gdk = GDK_Constant) then SE_Pure else SE_Readonly;
   b := (gdk != GDK_Var);
   --
@@ -7948,24 +7305,20 @@ typing function ses_gdk(gdk: global_decl_keyword) ->
 
 typing function is_symbolically_evaluable(ses: powerset(TSideEffect)) ->
          (b: Bool)
-{
-  "tests whether a set of \sideeffectdescriptorsterm\
+  @description "tests whether a set of \sideeffectdescriptorsterm\
   {ses} are all \symbolicallyevaluableterm, yielding the
-  result in {b}.",
-  prose_application = "{ses} is \symbolicallyevaluableterm{}",
-  prose_transition = "testing whether {ses} is \symbolicallyevaluableterm{} yields",
-} =
+  result in {b}."
+  @application "{ses} is \symbolicallyevaluableterm{}"
+  @transition "testing whether {ses} is \symbolicallyevaluableterm{} yields" =
   b := forall(s, ses, side_effect_is_symbolically_evaluable(s));
   --
   b;
 ;
 
 typing function check_symbolically_evaluable(ses: powerset(TSideEffect)) -> CheckResult | type_error
-{
-  "returns $\True$ if the set of \sideeffectdescriptorsterm{} {ses} is \symbolicallyevaluableterm.
-  \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {ses} is \symbolicallyevaluableterm{} yields",
-} =
+  @description "returns $\True$ if the set of \sideeffectdescriptorsterm{} {ses} is \symbolicallyevaluableterm.
+  \ProseOtherwiseTypeError"
+  @transition "checking whether {ses} is \symbolicallyevaluableterm{} yields" =
   is_symbolically_evaluable(ses) -> b;
   te_check(b, TE_SEV) -> True;
   --
@@ -7974,12 +7327,10 @@ typing function check_symbolically_evaluable(ses: powerset(TSideEffect)) -> Chec
 
 typing function ses_is_readonly(ses: powerset(TSideEffect)) ->
          (b: Bool)
-{
-  "tests whether all side effects in the set {ses} are
-  \readonlyterm{}, yielding the result in {b}.",
-  prose_application = "{ses} is \readonlyterm{}",
-  prose_transition = "testing whether {ses} is \readonlyterm{} yields",
-} =
+  @description "tests whether all side effects in the set {ses} are
+  \readonlyterm{}, yielding the result in {b}."
+  @application "{ses} is \readonlyterm{}"
+  @transition "testing whether {ses} is \readonlyterm{} yields" =
   b := forall(s, ses, side_effect_is_readonly(s));
   --
   b;
@@ -7987,12 +7338,10 @@ typing function ses_is_readonly(ses: powerset(TSideEffect)) ->
 
 typing function ses_is_pure(ses: powerset(TSideEffect)) ->
          (b: Bool)
-{
-  "tests whether all side effects in the set {ses} are
-  \pureterm{}, yielding the result in {b}.",
-  prose_application = "{ses} is \pureterm{}",
-  prose_transition = "testing whether {ses} is \pureterm{} yields",
-} =
+  @description "tests whether all side effects in the set {ses} are
+  \pureterm{}, yielding the result in {b}."
+  @application "{ses} is \pureterm{}"
+  @transition "testing whether {ses} is \pureterm{} yields" =
   b := forall(s, ses, side_effect_is_pure(s));
   --
   b;
@@ -8001,11 +7350,9 @@ typing function ses_is_pure(ses: powerset(TSideEffect)) ->
 
 typing function ses_for_subprogram(qualifier: option(func_qualifier)) ->
          (s: powerset(TSideEffect))
-{
-  "produces a \sideeffectsetterm{} given a subprogram
-  qualifier {qualifier}.",
-  prose_transition = "computing the \sideeffectsetterm{} for {qualifier} yields",
-} =
+  @description "produces a \sideeffectsetterm{} given a subprogram
+  qualifier {qualifier}."
+  @transition "computing the \sideeffectsetterm{} for {qualifier} yields" =
   case none_or_noreturn {
     binary_or(qualifier = none, qualifier = some(Noreturn));
     s := make_set(GlobalEffect(SE_Impure), Immutability(False));
@@ -8032,12 +7379,10 @@ typing function ses_for_subprogram(qualifier: option(func_qualifier)) ->
 // Relations for Slicing
 
 typing relation annotate_slice(tenv: static_envs, s: slice) -> (s': slice, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a single slice {s} in the \staticenvironmentterm{} {tenv},
+  @description "annotates a single slice {s} in the \staticenvironmentterm{} {tenv},
   resulting in an annotated slice {s'} and a \sideeffectsetterm{}
-  {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {s} in the context of {tenv} yields"
-} =
+  {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {s} in the context of {tenv} yields" =
   case single {
     s =: Slice_Single(i);
     annotate_slice(tenv, Slice_Length(i, ELint(one))) -> (s', ses);
@@ -8053,7 +7398,7 @@ typing relation annotate_slice(tenv: static_envs, s: slice) -> (s': slice, ses: 
   case length {
     s =: Slice_Length(offset, length);
     annotate_expr(tenv, offset) -> (t_offset, offset', ses_offset);
-    annotate_symbolic_constrained_integer(tenv, length) -> (length', ses_length) { math_layout = [_] };
+    annotate_symbolic_constrained_integer(tenv, length) -> (length', ses_length) @math_layout [_];
     te_check(ses_is_readonly(ses_offset), TE_SEV) -> True;
     te_check(ses_is_readonly(ses_length), TE_SEV) -> True;
     check_underlying_integer(tenv, t_offset) -> True;
@@ -8066,12 +7411,10 @@ typing relation annotate_slice(tenv: static_envs, s: slice) -> (s': slice, ses: 
 
 typing relation slices_width(tenv: static_envs, slices: list0(slice)) ->
          (width: expr) | type_error
-{
-  "returns an expression {slices} that represents the
+  @description "returns an expression {slices} that represents the
   width of all slices given by {slices} in the
-  \staticenvironmentterm{} {tenv}.",
-  prose_transition = "the expression for the width of {slices} in the context of {tenv} is",
-} =
+  \staticenvironmentterm{} {tenv}."
+  @transition "the expression for the width of {slices} in the context of {tenv} is" =
   case empty {
     slices = empty_list;
     --
@@ -8090,11 +7433,9 @@ typing relation slices_width(tenv: static_envs, slices: list0(slice)) ->
 
 typing function slice_width(slice: slice) ->
          (width: expr)
-{
-  "returns an expression {width} that represents the
-  width of the slices given by {slice}.",
-  prose_transition = "the expression for the width of {slice} is",
-} =
+  @description "returns an expression {width} that represents the
+  width of the slices given by {slice}."
+  @transition "the expression for the width of {slice} is" =
   case single {
     slice = Slice_Single(_);
     --
@@ -8117,15 +7458,13 @@ typing function slice_width(slice: slice) ->
 
 typing relation annotate_symbolic_constrained_integer(tenv: static_envs, e: expr) ->
          (e'': expr, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a \symbolicallyevaluableterm{} integer
+  @description "annotates a \symbolicallyevaluableterm{} integer
   expression {e} of a constrained integer type in the
   \staticenvironmentterm{} {tenv} and returns the
   annotated expression {e''} and a \sideeffectsetterm{}
-  {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating the \symbolicallyevaluableterm{} integer expression {e} in the context of {tenv} yields",
-  math_layout = [_,_],
-} =
+  {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating the \symbolicallyevaluableterm{} integer expression {e} in the context of {tenv} yields"
+  @math_layout [_,_] =
   annotate_symbolically_evaluable_expr(tenv, e) -> (t, e', ses);
   check_constrained_integer(tenv, t) -> True;
   normalize(tenv, e') -> e'';
@@ -8135,15 +7474,13 @@ typing relation annotate_symbolic_constrained_integer(tenv: static_envs, e: expr
 
 typing relation annotate_slices(tenv: static_envs, slices: list0(slice)) ->
          (slices': list0(slice), ses: powerset(TSideEffect))
-{
-  "annotates a list of slices {slices} in the
+  @description "annotates a list of slices {slices} in the
   \staticenvironmentterm{} {tenv}, yielding a list of
   annotated slices (that is, slices in the \typedast)
   and a \sideeffectsetterm{} {ses}.
-  \ProseOtherwiseTypeError",
-  prose_application = "the annotated slices for {slices} in {tenv}",
-  prose_transition = "annotating {slices} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @application "the annotated slices for {slices} in {tenv}"
+  @transition "annotating {slices} in the context of {tenv} yields" =
   INDEX(i, slices: annotate_slice(tenv, slices[i]) -> (slices'[i], xs[i]));
   ses := union_list(xs);
   --
@@ -8153,14 +7490,12 @@ typing relation annotate_slices(tenv: static_envs, slices: list0(slice)) ->
 semantics relation eval_slice(env: envs, s: slice) ->
   | ((v_start: native_value, v_length: native_value), new_g: XGraphs)
   | TDynError | TDiverging
-{
-   prose_description = "evaluates an individual slice {s} in an environment
+  @description "evaluates an individual slice {s} in an environment
                         {env}, resulting in the range starting from {v_start} of length {v_length},
                         and the \executiongraphterm{} {new_g}.
-                        \ProseOtherwiseDynamicErrorOrDiverging",
- prose_transition = "evaluating {s} in {env} yields",
-  math_layout = [_,_],
-} =
+                        \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "evaluating {s} in {env} yields"
+  @math_layout [_,_] =
   case single {
     s =: Slice_Single(e);
     eval_expr_sef(env, e) -> ResultExprSEF(v_start, new_g);
@@ -8192,14 +7527,12 @@ semantics relation eval_slice(env: envs, s: slice) ->
 relation eval_slices(env: envs, slices: list0(slice)) ->
   | ResultSlices(ranges: list0((native_value, native_value)), new_g: XGraphs)
   | TDynError | TDiverging
-{
-   prose_description = "evaluates a list of slices {slices} in an environment
+  @description "evaluates a list of slices {slices} in an environment
                         {env}, resulting in \\
                         $\ResultSlices(\ranges, \newg)$.
-                        \ProseOtherwiseDynamicErrorOrDiverging",
- prose_transition = "evaluating {slices} in {env} yields",
-  math_layout = [_,_],
-} =
+                        \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "evaluating {slices} in {env} yields"
+  @math_layout [_,_] =
   case empty {
     slices = empty_list;
     --
@@ -8222,14 +7555,12 @@ relation eval_slices(env: envs, slices: list0(slice)) ->
 
 typing relation typecheck_decl(genv: global_static_envs, d: decl) ->
          (new_d: decl, new_genv: global_static_envs) | type_error
-{
-  "annotates a global declaration {d} in the
+  @description "annotates a global declaration {d} in the
   \globalstaticenvironmentterm{} {genv}, yielding an
   annotated global declaration {new_d} and modified
   \globalstaticenvironmentterm{} {new_genv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {d} in the context of {genv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {d} in the context of {genv} yields" =
   case global_storage {
     d =: D_GlobalStorage(gsd);
     declare_global_storage(genv, gsd) -> (new_genv, gsd');
@@ -8259,29 +7590,23 @@ render rule typecheck_decl_type_decl = typecheck_decl(type_decl);
 render rule typecheck_decl_func = typecheck_decl(func);
 
 operator scc[T](nodes: list0(T), edges: list0((T, T))) -> powerset(powerset(T))
-{
-  prose_application = "the strongly-connected components for the graph made of nodes given by {nodes} and edges given by {edges}",
-  math_macro = \sccop,
-  custom = true,
-};
+  @application "the strongly-connected components for the graph made of nodes given by {nodes} and edges given by {edges}"
+  @math_macro \sccop
+  @custom;
 
 operator topological_ordering_comps[T](comps: powerset(powerset(T)), edges: list0((T, T))) -> list0(powerset(T))
-{
-  prose_application = "the topological ordering of the sets of nodes given by {comps} relative to the edges given by {edges}",
-  math_macro = \topologicalorderingcomps,
-  custom = true,
-};
+  @application "the topological ordering of the sets of nodes given by {comps} relative to the edges given by {edges}"
+  @math_macro \topologicalorderingcomps
+  @custom;
 
 typing relation type_check_ast(genv: global_static_envs, decls: list0(decl)) ->
          (new_decls: list0(decl), new_tenv: static_envs) | type_error
-{
-  "annotates a list of declarations {decls} in an input
+  @description "annotates a list of declarations {decls} in an input
   \globalstaticenvironmentterm{} {genv}, yielding an
   output \staticenvironmentterm{} {new_tenv} and
   annotated list of declarations {new_decls}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {decls} in the context of {genv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {decls} in the context of {genv} yields" =
   override_subprograms(decls) -> decls';
   pragmas := list_filter(d, decls', ast_label(d) = label_D_Pragma);
   others := list_filter(d, decls', ast_label(d) != label_D_Pragma);
@@ -8307,15 +7632,13 @@ typing relation type_check_ast(genv: global_static_envs, decls: list0(decl)) ->
 
 typing relation annotate_decl_comps(genv: global_static_envs, comps: list0((list0(decl)))) ->
          (new_genv: global_static_envs, new_decls: list0(decl)) | type_error
-{
-  "annotates a list of declaration components {comps} (a
+  @description "annotates a list of declaration components {comps} (a
   list of lists) in the \globalstaticenvironmentterm{}
   {genv}, yielding the annotated list of declarations
   {new_decls} and modified
   \globalstaticenvironmentterm{} {new_genv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating the components given by {comps} in the context of {genv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating the components given by {comps} in the context of {genv} yields" =
   case empty {
     comps = empty_list;
     --
@@ -8344,18 +7667,16 @@ typing relation annotate_decl_comps(genv: global_static_envs, comps: list0((list
 
 typing relation type_check_mutually_rec(genv: global_static_envs, decls: list0(decl)) ->
          (new_decls: list0(decl), new_genv: global_static_envs) | type_error
-{
-  "annotates a list of mutually recursive declarations
+  @description "annotates a list of mutually recursive declarations
   {decls} in the \globalstaticenvironmentterm{} {genv},
   yielding the annotated list of subprogram declarations
   {new_decls} and modified
-  \globalstaticenvironmentterm{} {new_genv}.",
-  prose_transition = "annotating the mutually recursive declarations given by {decls} in the context of {genv} yields",
-} =
+  \globalstaticenvironmentterm{} {new_genv}."
+  @transition "annotating the mutually recursive declarations given by {decls} in the context of {genv} yields" =
   funcs_of_decls(decls) -> funcs;
   (
     INDEX(i, funcs: annotate_func_sig(genv, funcs[i]) -> (tenvs[i], fs[i], ses_fs[i]))
-  ) { ( [_] ) };
+  ) @math_layout ( [_] );
   lenvs := list_map(tenv', tenvs, tenv'.static_envs_L);
   env_and_fs1 := list_combine_three(lenvs, fs, ses_fs);
   declare_subprograms(genv, env_and_fs1) -> (genv2, env_and_fs2);
@@ -8368,7 +7689,7 @@ typing relation type_check_mutually_rec(genv: global_static_envs, decls: list0(d
       ) -> (new_fs[i], ses'[i])
     )
   )
-  { ( [_, [_] ] ) };
+    @math_layout ( [_, [_] ] );
   new_decls := list_map(i, indices(new_fs), D_Func(new_fs[i]));
   sess := list_combine(new_fs, ses');
   with_empty_local(genv2) -> tenv2;
@@ -8380,11 +7701,9 @@ typing relation type_check_mutually_rec(genv: global_static_envs, decls: list0(d
 
 typing function funcs_of_decls(decls: list0(decl)) ->
          (funcs: list0(func)) | type_error
-{
-  "extracts subprogram descriptors from the list of global declarations {decls},
-   while making sure they are all subprogram declarations. \ProseOtherwiseTypeError",
-  prose_transition = "extracting the subprogram descriptors from {decls} yields",
-} =
+  @description "extracts subprogram descriptors from the list of global declarations {decls},
+   while making sure they are all subprogram declarations. \ProseOtherwiseTypeError"
+  @transition "extracting the subprogram descriptors from {decls} yields" =
   case empty {
     decls = empty_list;
     --
@@ -8408,8 +7727,7 @@ typing function declare_subprograms(
          (new_genv: global_static_envs,
          new_env_and_fs: list0((local_static_envs, func, powerset(TSideEffect))))
          | type_error
-{
-  "processes a list of pairs, each consisting of a
+  @description "processes a list of pairs, each consisting of a
   \localstaticenvironmentterm{} and a subprogram
   declaration, {env_and_fs}, in the context of a
   \globalstaticenvironmentterm{} {genv}, declaring each
@@ -8419,11 +7737,10 @@ typing function declare_subprograms(
   \globalstaticenvironmentterm{} {new_genv} and list of
   tuples {new_env_and_fs} consisting of
   \localstaticenvironmentterm, annotated $\func$ AST
-  node, and \sideeffectdescriptorsetsterm.",
-  prose_transition = "declaring the subprograms given by
-    {env_and_fs} in the context of {genv} yields",
-  math_layout = [_,_],
-} =
+  node, and \sideeffectdescriptorsetsterm."
+  @transition "declaring the subprograms given by
+    {env_and_fs} in the context of {genv} yields"
+  @math_layout [_,_] =
   case empty {
     env_and_fs = empty_list;
     --
@@ -8443,13 +7760,11 @@ typing function declare_subprograms(
 
 typing function add_subprogram_decls(tenv: static_envs, funcs: list0((func, powerset(TSideEffect)))) ->
          (new_tenv: static_envs)
-{
-  "adds each subprogram definition given by a $\func$ AST
+  @description "adds each subprogram definition given by a $\func$ AST
   node in {funcs} to the $\subprograms$ map of
-  $\tenv.\staticenvsG$, yielding {new_tenv}.",
-  prose_application = "{tenv} with the added subprogram declarations from {funcs}",
-  prose_transition = "adding the subprogram declarations in {funcs} to {tenv} yields",
-} =
+  $\tenv.\staticenvsG$, yielding {new_tenv}."
+  @application "{tenv} with the added subprogram declarations from {funcs}"
+  @transition "adding the subprogram declarations in {funcs} to {tenv} yields" =
   case empty {
     funcs = empty_list;
     --
@@ -8467,12 +7782,10 @@ typing function add_subprogram_decls(tenv: static_envs, funcs: list0((func, powe
 
 typing relation override_subprograms(decls: list0(decl)) ->
          (decls': list0(decl)) | type_error
-{
-  "overrides subprograms in a list of declarations
+  @description "overrides subprograms in a list of declarations
   {decls}, yielding the new list of declarations
-  {decls'}. \ProseOtherwiseTypeError{}",
-  prose_transition = "overriding the subprograms in {decls} yields",
-} =
+  {decls'}. \ProseOtherwiseTypeError{}"
+  @transition "overriding the subprograms in {decls} yields" =
   override_decls_sort(decls) -> (impdefs, impls, normals);
   check_implementations_unique(impls) -> True;
   process_overrides(impdefs, impls) -> (impdefs', discarded);
@@ -8487,12 +7800,10 @@ typing relation override_subprograms(decls: list0(decl)) ->
 typing function override_decls_sort(
   decls: list0(decl)) ->
   (impdefs: list0(func), impls: list0(func), normals: list0(decl))
-{
-  "the splitting of {decls} into the sublist of \texttt{impdef} function definitions,
+  @description "the splitting of {decls} into the sublist of \texttt{impdef} function definitions,
   the sublist of \texttt{implementation} function definitions, and the sublist
-  of other declrations",
-  prose_transition = "splitting {decls} into \texttt{impdef} declarations, \texttt{implementation} declarations, and other declarations yields",
-} =
+  of other declrations"
+  @transition "splitting {decls} into \texttt{impdef} declarations, \texttt{implementation} declarations, and other declarations yields" =
   case empty {
     decls = empty_list;
     --
@@ -8524,11 +7835,9 @@ typing function override_decls_sort(
 
 typing function check_implementations_unique(impls: list0(func)) ->
          CheckResult | type_error
-{
-  "checks that the \Proseimplementationsubprograms{} {impls} have unique signatures.
-  \ProseOtherwiseTypeError{}",
-  prose_transition = "checking that the \Proseimplementationsubprograms{} given by {impls} have unique signatures yields",
-} =
+  @description "checks that the \Proseimplementationsubprograms{} {impls} have unique signatures.
+  \ProseOtherwiseTypeError{}"
+  @transition "checking that the \Proseimplementationsubprograms{} given by {impls} have unique signatures yields" =
   case empty {
     impls = empty_list;
     --
@@ -8547,12 +7856,10 @@ typing function check_implementations_unique(impls: list0(func)) ->
 
 typing function signatures_match(func1: func, func2: func) ->
          (Bool)
-{
-  "checks whether the signatures of subprograms {func1}
+  @description "checks whether the signatures of subprograms {func1}
   and {func2} match for overriding purposes.
-  \ProseOtherwiseTypeError{}",
-  prose_transition = "checking whether the signatures of {func1} and {func2} match yields",
-} =
+  \ProseOtherwiseTypeError{}"
+  @transition "checking whether the signatures of {func1} and {func2} match yields" =
   match := and(
     func1.name = func2.name,
     func1.qualifier = func2.qualifier,
@@ -8562,21 +7869,19 @@ typing function signatures_match(func1: func, func2: func) ->
     func1.parameters = func2.parameters,
     func1.return_type = func2.return_type
   )
-  { (_, [_]) };
+    @math_layout (_, [_]);
   --
   match;
 ;
 
 typing function process_overrides(impdefs: list0(func), impls: list0(func)) ->
          (impdefs': list0(func), discarded: list0(func)) | type_error
-{
-  "overrides the \Proseimpdefsubprograms{} {impdefs} with
+  @description "overrides the \Proseimpdefsubprograms{} {impdefs} with
   the \Proseimplementationsubprograms{} {impls},
   yielding the new \Proseimpdefsubprograms{} {impdefs}
   and the discarded subprograms {discarded}.
-  \ProseOtherwiseTypeError{}",
-  prose_transition = "overriding the \Proseimpdefsubprograms{} given by {impdefs} with the \Proseimplementationsubprograms{} given by {impls} yields",
-} =
+  \ProseOtherwiseTypeError{}"
+  @transition "overriding the \Proseimpdefsubprograms{} given by {impdefs} with the \Proseimplementationsubprograms{} given by {impls} yields" =
   case empty {
     impls = empty_list;
     --
@@ -8589,11 +7894,11 @@ typing function process_overrides(impdefs: list0(func), impls: list0(func)) ->
     matching_lists :=
       list_map(i, indices(impdefs),
         if matches[i] then make_singleton_list(impdefs[i]) else empty_list
-      ) { (_, (_, _, [_])) };
+      ) @math_layout (_, (_, _, [_]));
     nonmatching_lists :=
       list_map(i, indices(impdefs),
         if matches[i] then empty_list else make_singleton_list(impdefs[i])
-      ) { (_, (_, _, [_])) };
+      ) @math_layout (_, (_, _, [_]));
     // TODO: improve the above with lister_filter_map
     matching := list_flatten(matching_lists);
     nonmatching := list_flatten(nonmatching_lists);
@@ -8607,11 +7912,9 @@ typing function process_overrides(impdefs: list0(func), impls: list0(func)) ->
 
 typing relation rename_subprograms(discarded: list0(func)) ->
          (renamed_discarded: list0(func))
-{
-  "renames the subprograms {discarded} to give them fresh
-  names.",
-  prose_transition = "renaming {discarded} yields",
-} =
+  @description "renames the subprograms {discarded} to give them fresh
+  names."
+  @transition "renaming {discarded} yields" =
   case empty {
     discarded = empty_list;
     --
@@ -8630,18 +7933,16 @@ typing relation rename_subprograms(discarded: list0(func)) ->
 
 typing function build_dependencies(decls: list0(decl)) ->
          (defs: list0(def_use_name), depends: list0((def_use_name, def_use_name)))
-{
-  "takes a set of declarations {decls} and returns a
+  @description "takes a set of declarations {decls} and returns a
   graph whose set of nodes {defs} consists of
   the identifiers that are used to name declarations and
   whose set of edges {depends} consists of pairs $(a,b)$
   where the declaration of $a$ uses an identifier
   defined by the declaration of $b$. We refer to this
-  graph as the \emph{\dependencygraphterm} (of {decls}).",
-  prose_application = "the dependency graph for {decls}",
-  prose_transition = "building the dependency graph for {decls} yields",
-  math_layout = [_,_]
-} =
+  graph as the \emph{\dependencygraphterm} (of {decls})."
+  @application "the dependency graph for {decls}"
+  @transition "building the dependency graph for {decls} yields"
+  @math_layout [_,_] =
   defs_list := list_map(d, decls, def_decl(d));
   enum_lists := list_map(d, decls, list_set(def_enum_labels(d)));
   enum_labels := list_flatten(enum_lists);
@@ -8654,12 +7955,10 @@ typing function build_dependencies(decls: list0(decl)) ->
 
 typing function decl_dependencies(d: decl) ->
          (depends: list0((def_use_name, def_use_name)))
-{
-  "returns the set of dependent pairs of identifiers
-  {depends} induced by the declaration {d}.",
-  prose_application = "the dependency pairs induced by {d}",
-  prose_transition = "computing the dependency pairs induced by {d} yields",
-} =
+  @description "returns the set of dependent pairs of identifiers
+  {depends} induced by the declaration {d}."
+  @application "the dependency pairs induced by {d}"
+  @transition "computing the dependency pairs induced by {d} yields" =
   id1 := def_decl(d);
   labels := list_set(def_enum_labels(d));
   used := list_set(use_decl(d));
@@ -8671,12 +7970,10 @@ typing function decl_dependencies(d: decl) ->
 
 typing function def_decl(d: decl) ->
          (name: def_use_name)
-{
-  "returns the identifier {name} being defined by the
-  declaration {d}.",
-  prose_application = "the identifier defined by {d}",
-  prose_transition = "computing the identifier defined by {d} yields",
-} =
+  @description "returns the identifier {name} being defined by the
+  declaration {d}."
+  @application "the identifier defined by {d}"
+  @transition "computing the identifier defined by {d} yields" =
   case d_func {
     d =: D_Func(f);
     --
@@ -8698,13 +7995,11 @@ typing function def_decl(d: decl) ->
 
 typing function def_enum_labels(d: decl) ->
          (labels: powerset(def_use_name))
-{
-  "takes a declaration {d} and returns the set of
+  @description "takes a declaration {d} and returns the set of
   enumeration labels it defines in {labels}, if it
-  defines any.",
-  prose_application = "the enumeration labels defined by {d}",
-  prose_transition = "computing the enumeration labels defined by {d} yields",
-} =
+  defines any."
+  @application "the enumeration labels defined by {d}"
+  @transition "computing the enumeration labels defined by {d} yields" =
   case decl_enum {
     d =: D_TypeDecl(_, T_Enum(labels1));
     labels := set_from_list(l, labels1, Other(l));
@@ -8721,12 +8016,10 @@ typing function def_enum_labels(d: decl) ->
 
 typing function use_decl(d: decl) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  declaration {d} depends on.",
-  prose_application = "the set of identifiers used by {d}",
-  prose_transition = "computing the set of identifiers used by {d} yields",
-} =
+  @description "returns the set of identifiers {ids} which the
+  declaration {d} depends on."
+  @application "the set of identifiers used by {d}"
+  @transition "computing the set of identifiers used by {d} yields" =
   case decl_typedecl {
     d =: D_TypeDecl(_, ty);
     --
@@ -8759,12 +8052,10 @@ typing function use_decl(d: decl) ->
 ;
 
 typing function use_ty(t: ty) -> (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the type
-  {t} depends on.",
-  prose_application = "the set of identifiers used by {t}",
-  prose_transition = "computing the set of identifiers used by {t} yields",
-} =
+  @description "returns the set of identifiers {ids} which the type
+  {t} depends on."
+  @application "the set of identifiers used by {t}"
+  @transition "computing the set of identifiers used by {t} yields" =
   case simple {
     ast_label(t) in make_set(label_T_Bool, label_T_Enum, label_T_Real, label_T_String);
     --
@@ -8824,13 +8115,11 @@ typing function use_ty(t: ty) -> (ids: powerset(def_use_name))
 ;
 
 typing function use_expr(e: expr) -> (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  expression {e} depends on.",
-  prose_application = "the set of identifiers used by {e}",
-  prose_transition = "computing the set of identifiers used by {e} yields",
-  math_macro = \useexpr
-} =
+  @description "returns the set of identifiers {ids} which the
+  expression {e} depends on."
+  @application "the set of identifiers used by {e}"
+  @transition "computing the set of identifiers used by {e} yields"
+  @math_macro \useexpr =
   case e_literal {
     e = E_Literal(_);
     --
@@ -8951,13 +8240,11 @@ case e_array {
 
 typing function use_lexpr(le: lexpr) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  left-hand-side expression {le} depends on.",
-  prose_application = "the set of identifiers used by {le}",
-  prose_transition = "computing the set of identifiers used by {le} yields",
-  math_macro = \uselexpr
-} =
+  @description "returns the set of identifiers {ids} which the
+  left-hand-side expression {le} depends on."
+  @application "the set of identifiers used by {le}"
+  @transition "computing the set of identifiers used by {le} yields"
+  @math_macro \uselexpr =
   case le_var {
     le =: LE_Var(x);
     --
@@ -9007,12 +8294,10 @@ typing function use_lexpr(le: lexpr) ->
 
 typing function use_pattern(p: pattern) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  pattern {p} depends on.",
-  prose_application = "the set of identifiers used by {p}",
-  prose_transition = "computing the set of identifiers used by {p} yields",
-} =
+  @description "returns the set of identifiers {ids} which the
+  pattern {p} depends on."
+  @application "the set of identifiers used by {p}"
+  @transition "computing the set of identifiers used by {p} yields" =
   case mask_all {
     binary_or(p = Pattern_Mask(_), p = Pattern_All);
     --
@@ -9047,12 +8332,10 @@ typing function use_pattern(p: pattern) ->
 
 typing function use_slice(s: slice) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the slice
-  {s} depends on.",
-  prose_application = "the set of identifiers used by {s}",
-  prose_transition = "computing the set of identifiers used by {s} yields",
-} =
+  @description "returns the set of identifiers {ids} which the slice
+  {s} depends on."
+  @application "the set of identifiers used by {s}"
+  @transition "computing the set of identifiers used by {s} yields" =
   case single {
     s =: Slice_Single(e);
     --
@@ -9082,12 +8365,10 @@ typing function use_slice(s: slice) ->
 ;
 
 typing function use_bitfield(bf: bitfield) -> (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  bitfield {bf} depends on.",
-  prose_application = "the set of identifiers used by {bf}",
-  prose_transition = "computing the set of identifiers used by {bf} yields",
-} =
+  @description "returns the set of identifiers {ids} which the
+  bitfield {bf} depends on."
+  @application "the set of identifiers used by {bf}"
+  @transition "computing the set of identifiers used by {bf} yields" =
   case simple {
     bf =: BitField_Simple(_, slices);
     INDEX(i, slices: use_slice(slices[i]) -> ids_slices[i]);
@@ -9113,12 +8394,10 @@ typing function use_bitfield(bf: bitfield) -> (ids: powerset(def_use_name))
 
 typing function use_constraint(c: int_constraint) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the integer
-  constraint {c} depends on.",
-  prose_application = "the set of identifiers used by {c}",
-  prose_transition = "computing the set of identifiers used by {c} yields",
-} =
+  @description "returns the set of identifiers {ids} which the integer
+  constraint {c} depends on."
+  @application "the set of identifiers used by {c}"
+  @transition "computing the set of identifiers used by {c} yields" =
   case exact {
     c =: Constraint_Exact(e);
     --
@@ -9135,12 +8414,10 @@ typing function use_constraint(c: int_constraint) ->
 
 typing function use_ldi(l: local_decl_item) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  \localdeclarationitem{} {l} depends on.",
-  prose_application = "the set of identifiers used by {l}",
-  prose_transition = "computing the set of identifiers used by {l} yields",
-} =
+  @description "returns the set of identifiers {ids} which the
+  \localdeclarationitem{} {l} depends on."
+  @application "the set of identifiers used by {l}"
+  @transition "computing the set of identifiers used by {l} yields" =
   case ldi_var {
     l =: LDI_Var(x);
     --
@@ -9156,13 +8433,11 @@ typing function use_ldi(l: local_decl_item) ->
 
 typing function use_stmt(s: stmt) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the
-  statement {s} depends on.",
-  prose_application = "the set of identifiers used by {s}",
-  prose_transition = "computing the set of identifiers used by {s} yields",
-  math_macro = \usestmt
-} =
+  @description "returns the set of identifiers {ids} which the
+  statement {s} depends on."
+  @application "the set of identifiers used by {s}"
+  @transition "computing the set of identifiers used by {s} yields"
+  @math_macro \usestmt =
   case pass_return_none {
     binary_or(s = S_Pass, s = S_Return(none));
     --
@@ -9220,7 +8495,7 @@ typing function use_stmt(s: stmt) ->
       use_expr(end_e),
       use_stmt(body)
     ))
-    { (_, ([_])) };
+      @math_layout (_, ([_]));
   }
 
   case s_while {
@@ -9275,12 +8550,10 @@ typing function use_stmt(s: stmt) ->
 
 typing function use_catcher(c: catcher) ->
          (ids: powerset(def_use_name))
-{
-  "returns the set of identifiers {ids} which the try
-  statement catcher {c} depends on.",
-  prose_application = "the set of identifiers used by {c}",
-  prose_transition = "computing the set of identifiers used by {c} yields",
-} =
+  @description "returns the set of identifiers {ids} which the try
+  statement catcher {c} depends on."
+  @application "the set of identifiers used by {c}"
+  @transition "computing the set of identifiers used by {c} yields" =
   c =: (_, ty_name, s);
   ids := union(make_set(Other(ty_name)), use_stmt(s));
   --
@@ -9289,18 +8562,16 @@ typing function use_catcher(c: catcher) ->
 
 semantics relation eval_spec(tenv: static_envs, spec: spec) ->
          (v: native_value, g: XGraphs) | TDynError | TDiverging
-{
-   prose_description = "evaluates the specification {spec} with the
+  @description "evaluates the specification {spec} with the
                         \staticenvironmentterm{} {tenv}, yielding the native
                         integer value {v} and \executiongraphterm{} {g}. Otherwise,
-                        the result is a \dynamicerrorterm{}.",
- prose_transition = "evaluating {spec} in the context of {tenv} yields",
-} =
+                        the result is a \dynamicerrorterm{}."
+  @transition "evaluating {spec} in the context of {tenv} yields" =
   build_genv(tenv, spec) -> (env, g1);
   subprogram_for_signature(tenv, main, empty_list, ST_Function) -> (name', func_sig, _)
-  { [_] };
+    @math_layout [_];
   de_check( func_sig.return_type =: some(unconstrained_integer), DE_NEP) -> True
-  { [_] };
+    @math_layout [_];
   case normal {
     eval_subprogram(env, name', empty_list, empty_list) -> ResultCall((v_res, _), g2) | DynErrorConfig(), DivergingConfig();
     v_res =: match_singleton_list((v, _));
@@ -9317,16 +8588,14 @@ semantics relation eval_spec(tenv: static_envs, spec: spec) ->
 ;
 
 semantics relation build_genv(tenv: static_envs, typed_spec: spec) -> (new_env: envs, new_g: XGraphs) | TDynError | TDiverging
-{
-   prose_description = "populates {tenv} and output execution
+  @description "populates {tenv} and output execution
                         graph {new_g} with the global storage declarations in
                         {typed_spec}, starting from the
                         \staticenvironmentterm{} {tenv}. This works by
                         traversing the global storage declarations and
                         updating the \environmentterm{} accordingly.
-                        \ProseOtherwiseDynamicErrorOrDiverging",
- prose_transition = "building the \environmentterm{} and \executiongraphterm{} from {typed_spec} starting in the context of {tenv} yields",
-} =
+                        \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "building the \environmentterm{} and \executiongraphterm{} from {typed_spec} starting in the context of {tenv} yields" =
   env := (tenv, empty_denv);
   case normal {
     eval_globals(typed_spec, (env, empty_graph)) -> (new_env, new_g) | DynErrorConfig(), DivergingConfig();
@@ -9346,14 +8615,12 @@ semantics relation build_genv(tenv: static_envs, typed_spec: spec) -> (new_env: 
 
 typing relation annotate_stmt(tenv: static_envs, s: stmt) ->
          (new_s: stmt, new_tenv: static_envs, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a statement {s} in an environment {tenv},
+  @description "annotates a statement {s} in an environment {tenv},
   resulting in {new_s} --- the \typedast{} for {s}, which
   is also known as the \emph{annotated statement}, a
   modified environment {new_tenv}, and
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {s} in the context of {tenv} yields",
-}
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {s} in the context of {tenv} yields"
 =
   case SPass {
     s = S_Pass;
@@ -9375,7 +8642,7 @@ typing relation annotate_stmt(tenv: static_envs, s: stmt) ->
       s =: S_Decl(ldk, ldi, ty_opt, some(e));
       annotate_expr(tenv, e) -> (t_e, e', ses_e);
       annotate_local_decl_type_annot(tenv, ty_opt, t_e, ldk, (e', ses_e), ldi) -> (tenv1, ty_opt', ses_ldi)
-      { math_layout = [_,_] };
+        @math_layout [_,_];
       ses := union(ses_e, ses_ldi);
       new_s := S_Decl(ldk, ldi, ty_opt', some(e'));
       --
@@ -9471,7 +8738,7 @@ typing relation annotate_stmt(tenv: static_envs, s: stmt) ->
     make_anonymous(tenv, start_t) -> start_struct;
     make_anonymous(tenv, end_t) -> end_struct;
     get_for_constraints(tenv, start_struct, end_struct, start_e', end_e', dir) -> cs
-    { ([_,_,_,_,_,_], _) };
+      @math_layout ([_,_,_,_,_,_], _);
     ty := T_Int(cs);
     check_var_not_in_env(tenv, index_name) -> True;
     add_local(tenv, index_name, ty, LDK_Let) -> tenv';
@@ -9489,7 +8756,7 @@ typing relation annotate_stmt(tenv: static_envs, s: stmt) ->
       ],
       tenv,
       ses
-    ) { math_layout = (_,[_,_,_]) };
+    ) @math_layout (_,[_,_,_]);
   }
 
   case SThrow {
@@ -9510,7 +8777,7 @@ typing relation annotate_stmt(tenv: static_envs, s: stmt) ->
     s =: S_Try(s', catchers, otherwise);
     annotate_block(tenv, s') -> (s'', ses1);
     ( INDEX(i, catchers : annotate_catcher(tenv, ses1, catchers[i]) -> (_, (catchers'[i], xs[i]))) )
-    { math_layout =  ([_,_]) };
+      @math_layout ([_,_]);
     ses_catchers := union_list(xs);
     case No_Otherwise {
       otherwise = none;
@@ -9608,25 +8875,23 @@ typing relation annotate_local_decl_type_annot(
     typed_e: (expr, powerset(TSideEffect)),
     ldi: local_decl_item) ->
          (new_tenv: static_envs, ty_opt': option(ty), ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the type annotation {ty_opt} in the
+  @description "annotates the type annotation {ty_opt} in the
   \staticenvironmentterm{} {tenv} within the context of
   a local declaration with keyword {ldk}, item {ldi},
   an initializing expression with its associated side effects {typed_e}, and type {t_e}.
   It yields the modified \staticenvironmentterm{}
   {new_tenv}, the annotated type annotation {ty_opt'},
   and the inferred \sideeffectsetterm{} {ses}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {ty_opt} in the context of {tenv} with {ldk}, {ldi}, the typed expression {typed_e}, and {t_e} yields",
-  math_layout = [input[_,_,_,_,_,_], _],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {ty_opt} in the context of {tenv} with {ldk}, {ldi}, the typed expression {typed_e}, and {t_e} yields"
+  @math_layout [input[_,_,_,_,_,_], _] =
   case none {
     ty_opt = none;
     check_no_precision_loss(t_e) -> True;
     annotate_local_decl_item(tenv, t_e, ldk, some(typed_e), ldi) -> new_tenv;
     --
     (new_tenv, none, empty_set)
-    { [_] };
+      @math_layout [_];
   }
 
   case some {
@@ -9638,14 +8903,13 @@ typing relation annotate_local_decl_type_annot(
     annotate_local_decl_item(tenv, t'', ldk, some(typed_e), ldi) -> new_tenv;
     --
     (new_tenv, some(t''), ses_t)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
 typing function inherit_integer_constraints(lhs: ty, rhs: ty) ->
          (lhs': ty) | type_error
-{
-  "propagates integer constraints from the right-hand
+  @description "propagates integer constraints from the right-hand
   side type {rhs} to the left-hand side type annotation
   {lhs}. In particular, each occurrence of
   \pendingconstrainedintegertypeterm{} on the left-hand
@@ -9654,9 +8918,8 @@ typing function inherit_integer_constraints(lhs: ty, rhs: ty) ->
   side. If the corresponding right-hand side type is not
   a \wellconstrainedintegertypeterm{} (including if it
   is an \unconstrainedintegertypeterm{}), the result is
-  a \typingerrorterm{}.",
-  prose_transition = "propagating integer constraints from {rhs} to {lhs} yields",
-} =
+  a \typingerrorterm{}."
+  @transition "propagating integer constraints from {rhs} to {lhs} yields" =
   case int {
     lhs = T_Int(PendingConstrained);
     check_no_precision_loss(rhs) -> True;
@@ -9670,7 +8933,7 @@ typing function inherit_integer_constraints(lhs: ty, rhs: ty) ->
     rhs =: T_Tuple(rhs_tys);
     te_check(same_length(lhs_tys, rhs_tys), TE_UT) -> True;
     ( INDEX(i, lhs_tys: inherit_integer_constraints(lhs_tys[i], rhs_tys[i]) -> lhs_tys'[i]) )
-    { ([_]) };
+      @math_layout ([_]);
     --
     T_Tuple(lhs_tys');
   }
@@ -9680,7 +8943,7 @@ typing function inherit_integer_constraints(lhs: ty, rhs: ty) ->
       (lhs != T_Int(PendingConstrained)),
       (ast_label(lhs) != label_T_Tuple),
       (ast_label(rhs) != label_T_Tuple)
-    ) { [_] };
+    ) @math_layout [_];
     --
     lhs;
   }
@@ -9688,12 +8951,10 @@ typing function inherit_integer_constraints(lhs: ty, rhs: ty) ->
 
 typing function check_no_precision_loss(t: ty) ->
          CheckResult | type_error
-{
-  "checks whether the type {t} is the result of a
+  @description "checks whether the type {t} is the result of a
   precision loss in its constraint computation (see for
-  example \TypingRuleRef{ApplyBinopTypes}).",
-  prose_transition = "checking whether {t} involves a precision loss yields",
-} =
+  example \TypingRuleRef{ApplyBinopTypes})."
+  @transition "checking whether {t} involves a precision loss yields" =
   case well_constrained_typed {
     t =: T_Int(typed_WellConstrained(_, p));
     te_check(p = Precision_Full, TE_PLD) -> True;
@@ -9717,13 +8978,11 @@ typing function check_no_precision_loss(t: ty) ->
 
 typing function check_can_be_initialized_with(tenv: static_envs, s: ty, t: ty) ->
          CheckResult | type_error
-{
-  "checks whether an expression of type {s} can be used
+  @description "checks whether an expression of type {s} can be used
   to initialize a storage element of type {t} in the
   \staticenvironmentterm{} {tenv}. If the answer if
-  $\False$, the result is a \typingerrorterm.",
-  prose_transition = "checking whether an expression of {s} can initialize a storage element of {t} in the context of {tenv} yields",
-} =
+  $\False$, the result is a \typingerrorterm."
+  @transition "checking whether an expression of {s} can initialize a storage element of {t} in the context of {tenv} yields" =
   case okay {
     type_satisfies(tenv, t, s) -> True;
     --
@@ -9739,14 +8998,12 @@ typing function check_can_be_initialized_with(tenv: static_envs, s: ty, t: ty) -
 
 typing relation annotate_limit_expr(tenv: static_envs, e: option(expr)) ->
          (option(e': expr), ses: powerset(TSideEffect)) | type_error
-{
-  "annotates an optional expression {e} serving as the
+  @description "annotates an optional expression {e} serving as the
   limit of a loop or a recursive subprogram in {tenv},
   yielding a pair consisting of an expression {e'} and a
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {e} corresponding to a loop/recursion limit in the context of {tenv} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {e} corresponding to a loop/recursion limit in the context of {tenv} yields"
+  @math_layout [_,_] =
   case none {
     e = none;
     --
@@ -9769,8 +9026,7 @@ typing relation get_for_constraints(
     end_e': expr,
     dir: for_direction) ->
          (vis: constraint_kind) | type_error
-{
-  "infers the integer constraints for a \texttt{for} loop
+  @description "infers the integer constraints for a \texttt{for} loop
   index variable from the following:
   \begin{itemize}
   \item the \wellconstrainedversionterm{} of the type of
@@ -9781,16 +9037,15 @@ typing relation get_for_constraints(
   \item the annotated end expression {end_e'}
   \item the loop direction {dir}
   \end{itemize} The result is the integer constraint {vis}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "inferring the loop index constraints from {start_struct}, {end_struct}, {start_e'}, {end_e'}, and {dir} yields",
-  math_macro = \getforconstraints,
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "inferring the loop index constraints from {start_struct}, {end_struct}, {start_e'}, {end_e'}, and {dir} yields"
+  @math_macro \getforconstraints
+  @math_layout [_,_] =
   case not_integers {
     binary_or(ast_label(start_struct) != label_T_Int, ast_label(end_struct) != label_T_Int);
     --
     TypeError(TE_UT)
-    { [_] };
+      @math_layout [_];
   }
 
   case unconstrained {
@@ -9799,7 +9054,7 @@ typing relation get_for_constraints(
     binary_or(c1 = Unconstrained, c2 = Unconstrained);
     --
     Unconstrained
-    { [_] };
+      @math_layout [_];
   }
 
   case well_constrained {
@@ -9810,11 +9065,11 @@ typing relation get_for_constraints(
     normalize(tenv, start_e') -> start_n;
     normalize(tenv, end_e') -> end_n;
     (e_bot, e_top) := if dir = UP then (start_n, end_n) else (end_n, start_n)
-    { (_, [_]) };
+      @math_layout (_, [_]);
     vis := WellConstrained(make_singleton_list(Constraint_Range(e_bot, e_top)));
     --
     vis
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -9824,12 +9079,10 @@ semantics relation eval_stmt(env: envs, s: stmt) ->
     | TThrowing
     | TDynError
     | TDiverging
-{
-   prose_description = "evaluates a statement {s} in an environment {env},
-                        resulting in one of four types of \semanticsconfigurationsterm{}",
- prose_transition = "evaluating {s} in {env} yields",
- math_layout = (_, [_,_,_,_,_]),
-} =
+  @description "evaluates a statement {s} in an environment {env},
+                        resulting in one of four types of \semanticsconfigurationsterm{}"
+  @transition "evaluating {s} in {env} yields"
+  @math_layout (_, [_,_,_,_,_]) =
   case SPass {
     s = S_Pass;
     --
@@ -9842,7 +9095,7 @@ semantics relation eval_stmt(env: envs, s: stmt) ->
     rhs =: E_Call(call);
     list_forall(arg, les, lexpr_is_var(arg));
     eval_call(env, call.call_name, call.params, call.call_args) -> (ms, env1)
-    { math_layout = [_] };
+      @math_layout [_];
     protected_multi_assign(env1, les, ms) -> ResultLexpr(new_g, new_env);
     --
     Continuing(new_g, new_env);
@@ -9899,7 +9152,7 @@ semantics relation eval_stmt(env: envs, s: stmt) ->
   case SCall {
     s =: S_Call(call);
     eval_call(env, call.call_name, call.params, call.call_args) -> (_, new_env)
-    { math_layout = [_] };
+      @math_layout [_];
     --
     Continuing(empty_graph, new_env);
   }
@@ -9987,21 +9240,21 @@ semantics relation eval_stmt(env: envs, s: stmt) ->
       eval_block(env, body) -> Continuing(g2, env1);
       case continuing {
         eval_loop(env1, False, limit_opt2, e, body) -> Continuing(g3, new_env) | DynErrorConfig(), DivergingConfig()
-        { math_layout = [_] };
+          @math_layout [_];
         new_g := ordered_data(g1, ordered_po(g2, g3));
         --
         Continuing(new_g, new_env);
       }
       case returning {
         eval_loop(env1, False, limit_opt2, e, body) -> Returning((vs, g3), new_env) | DynErrorConfig(), DivergingConfig()
-        { math_layout = [_] };
+          @math_layout [_];
         new_g := ordered_data(g1, ordered_po(g2, g3));
         --
         Returning((vs, new_g), new_env);
       }
       case throwing {
         eval_loop(env1, False, limit_opt2, e, body) -> Throwing(v, t, g3, new_env) | DynErrorConfig(), DivergingConfig()
-        { math_layout = [_] };
+          @math_layout [_];
         new_g := ordered_data(g1, ordered_po(g2, g3));
         --
         Throwing(v, t, new_g, new_env);
@@ -10023,7 +9276,7 @@ semantics relation eval_stmt(env: envs, s: stmt) ->
     eval_limit(env, e_limit_opt) -> (limit_opt, g3);
     declare_local_identifier(env, index_name, start_v) -> (env1, g4);
     eval_for(env1, index_name, limit_opt, start_v, dir, end_v, body) -> Continuing(g5, env2)
-    { math_layout = [_] };
+      @math_layout [_];
     remove_local(env2, index_name) -> env3;
     new_g := ordered_data((parallel(g1, g2, g3)), ordered_po(g4, g5));
     new_env := env3;
@@ -10128,24 +9381,18 @@ render rule eval_stmt_SPrint = eval_stmt(SPrint);
 render rule eval_stmt_SUnreachable = eval_stmt(SUnreachable);
 
 semantics function output_to_console(env: envs, v: native_value) -> (new_env: envs)
-{
-  "communicates {v} to a console, where one exists, possibly updating the \environmentterm{} {env}, yielding {new_env}.",
-  prose_transition = "communicating {v} to the console in the context of {env} yields",
-}; // This rule is expressed directly in LaTeX as it needs to re-define environments.
+  @description "communicates {v} to a console, where one exists, possibly updating the \environmentterm{} {env}, yielding {new_env}."
+  @transition "communicating {v} to the console in the context of {env} yields"; // This rule is expressed directly in LaTeX as it needs to re-define environments.
 
 semantics function literal_to_string(l: literal) -> (s: Strings)
-{
-  "converts a literal {l} to its string representation {s}.",
-  prose_application = "the string representation of {l}",
-  prose_transition = "converting {l} to its string representation yields",
-}; // This function is defined by a table in LaTeX; no rule needed.
+  @description "converts a literal {l} to its string representation {s}."
+  @application "the string representation of {l}"
+  @transition "converting {l} to its string representation yields"; // This function is defined by a table in LaTeX; no rule needed.
 
 semantics function lexpr_is_var(le: lexpr) -> (res: Bool)
- {
-    "tests whether {le} is an assignable variable expression or a discarded \assignableexpression{}, yielding the result in {res}",
-    prose_application = "{le} is an assignable variable expression or a discarded \assignableexpression{}",
-    prose_transition = "testing whether {le} is an assignable variable expression or a discarded \assignableexpression{} yields",
- } =
+   @description "tests whether {le} is an assignable variable expression or a discarded \assignableexpression{}, yielding the result in {res}"
+   @application "{le} is an assignable variable expression or a discarded \assignableexpression{}"
+   @transition "testing whether {le} is an assignable variable expression or a discarded \assignableexpression{} yields" =
   --
   ast_label(le) in make_set(label_LE_Discard, label_LE_Var);
 ;
@@ -10158,17 +9405,15 @@ semantics relation eval_for(
   dir: for_direction,
   v_end: native_value,
   body: stmt) -> Continuing(new_g: XGraphs, new_env: envs) | TReturning | TThrowing | TDynError | TDiverging
-{
-   prose_description = "evaluates the \texttt{for} loop with the index
+  @description "evaluates the \texttt{for} loop with the index
                         variable {index_name}, optional limit value\\
                         {limit_opt}, starting from the value {v_start} going
                         in the direction given by {dir} until the value given
                         by {v_end}, executing {body} on each iteration. % The
                         evaluation utilizes two helper relations:
-                        $\evalforstep$ and $\evalforloop$.",
- prose_transition = "evaluating the \texttt{for} loop with {index_name}, {limit_opt}, {v_start}, {dir}, {v_end}, and {body} in {env} yields",
-  math_layout = [_,_],
-} =
+                        $\evalforstep$ and $\evalforloop$."
+  @transition "evaluating the \texttt{for} loop with {index_name}, {limit_opt}, {v_start}, {dir}, {v_end}, and {body} in {env} yields"
+  @math_layout [_,_] =
   comp := if dir = UP then LT else GT;
   v_start =: nvint(sv);
   read_identifier(index_name, v_start) -> g1;
@@ -10177,7 +9422,7 @@ semantics relation eval_for(
     v_cmp =: nvbool(True);
     --
     Continuing(g1, env)
-    { [_] };
+      @math_layout [_];
   }
 
   case continue {
@@ -10185,11 +9430,11 @@ semantics relation eval_for(
     tick_loop_limit(limit_opt) -> limit_opt1;
     eval_for_loop(env, index_name, limit_opt1, v_start, dir, v_end, body) ->
       Continuing(g2, new_env)
-    { [_] };
+      @math_layout [_];
     new_g := ordered_ctrl(g1, g2);
     --
     Continuing(new_g, new_env)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -10204,14 +9449,12 @@ semantics relation eval_for_step(
          TThrowing |
          TDynError |
          TDiverging
-{
-  "either increments or decrements the index variable,
+  @description "either increments or decrements the index variable,
   returning the new value of the index variable, the
   modified environment, and the resulting execution
-  graph. \ProseOtherwiseReturningOrAbnormal",
-  prose_transition = "updating the value of {index_name} from {v_start} with direction {dir} and optional limit {limit_opt} in {env} yields",
-  math_layout = [_,_],
-} =
+  graph. \ProseOtherwiseReturningOrAbnormal"
+  @transition "updating the value of {index_name} from {v_start} with direction {dir} and optional limit {limit_opt} in {env} yields"
+  @math_layout [_,_] =
   op := if dir = UP then ADD else SUB;
   read_identifier(index_name, v_start) -> g1;
   eval_binop(op, v_start, nvint(one)) -> v_step;
@@ -10223,7 +9466,7 @@ semantics relation eval_for_step(
   new_g := ordered_data(g1, g2);
   --
   ((v_step, new_env), new_g)
-  { [_] };
+    @math_layout [_];
 ;
 
 semantics relation eval_for_loop(
@@ -10235,26 +9478,24 @@ semantics relation eval_for_loop(
     v_end: native_value,
     body: stmt) ->
          Continuing(new_g: XGraphs, new_env: envs) | TReturning | TThrowing | TDynError | TDiverging
-{
-  "executes one iteration of the loop body and then uses
+  @description "executes one iteration of the loop body and then uses
   $\texttt{eval\_for}$ to execute the remaining
-  iterations.",
-  prose_transition = "executing one loop iteration for {body} starting from {env}
+  iterations."
+  @transition "executing one loop iteration for {body} starting from {env}
     and then continuing the \texttt{for} loop for {index_name},
     {limit_opt}, {v_start},
-    {dir}, and {v_end} yields",
-  math_layout = [_,_],
-} =
+    {dir}, and {v_end} yields"
+  @math_layout [_,_] =
   eval_block(env, body) -> Continuing(g1, env1);
   eval_for_step(env1, index_name, limit_opt, v_start, dir) -> ((v_step, env2), g2)
-  { [_] };
+    @math_layout [_];
   eval_for(env2, index_name, limit_opt, v_step, dir, v_end, body) ->
     Continuing(g3, new_env)
-  { [_] };
+    @math_layout [_];
   new_g := ordered_po(g1, g2, g3);
   --
   Continuing(new_g, new_env)
-  { [_] };
+    @math_layout [_];
 ;
 
 semantics relation eval_loop(env: envs, is_while: Bool, limit_opt: option(N), e_cond: expr, body: stmt) ->
@@ -10263,12 +9504,10 @@ semantics relation eval_loop(env: envs, is_while: Bool, limit_opt: option(N), e_
   | TThrowing
   | TDynError
   | TDiverging
-{
-  prose_description = "evaluates both \texttt{while} statements and
-                        \texttt{repeat} statements.",
-  prose_transition = "evaluating a loop with {e_cond}, {body}, {limit_opt}, and loop kind {is_while} in {env} yields",
-  math_layout = [_,_],
-} =
+  @description "evaluates both \texttt{while} statements and
+                        \texttt{repeat} statements."
+  @transition "evaluating a loop with {e_cond}, {body}, {limit_opt}, and loop kind {is_while} in {env} yields"
+  @math_layout [_,_] =
   case exit {
     eval_expr(env, e_cond) -> ResultExpr((v_cond, g_cond), new_env);
     v_cond =: nvbool(b);
@@ -10284,7 +9523,7 @@ semantics relation eval_loop(env: envs, is_while: Bool, limit_opt: option(N), e_
     tick_loop_limit(limit_opt) -> limit_opt';
     eval_block(env1, body) -> Continuing(g2, env2);
     eval_loop(env2, is_while, limit_opt', e_cond, body) -> Continuing(g3, new_env)
-    { [_] };
+      @math_layout [_];
     g1_g2 := ordered_ctrl(g1, g2);
     new_g := ordered_po(g1_g2, g3);
     --
@@ -10293,13 +9532,11 @@ semantics relation eval_loop(env: envs, is_while: Bool, limit_opt: option(N), e_
 ;
 
 semantics relation eval_limit(env: envs, e_limit_opt: option(expr)) -> (v_opt: option(N), g: XGraphs) | TDynError | TDiverging
-{
-   prose_description = "evaluates the optional expression {e_limit_opt} in
+  @description "evaluates the optional expression {e_limit_opt} in
                         the \environmentterm{} {env}, yielding the optional integer
                         value {v_opt} and \executiongraphterm{} {g}.
-                        \ProseOtherwiseDynamicErrorOrDiverging",
- prose_transition = "evaluating {e_limit_opt} in {env} yields"
-} =
+                        \ProseOtherwiseDynamicErrorOrDiverging"
+  @transition "evaluating {e_limit_opt} in {env} yields" =
   case none {
     e_limit_opt = none;
     v_opt := none;
@@ -10317,12 +9554,10 @@ semantics relation eval_limit(env: envs, e_limit_opt: option(expr)) -> (v_opt: o
 ;
 
 semantics relation tick_loop_limit(v_opt: option(N)) -> (v_opt': option(N)) | TDynError
-{
-   prose_description = "decrements the optional integer {v_opt}, yielding the
+  @description "decrements the optional integer {v_opt}, yielding the
                         optional integer value {v_opt'}. If the value is $0$,
-                        the result is a \DynamicErrorConfigurationTerm{}.",
- prose_transition = "decrementing {v_opt} yields"
-} =
+                        the result is a \DynamicErrorConfigurationTerm{}."
+  @transition "decrementing {v_opt} yields" =
   case none {
     v_opt = none;
     --
@@ -10351,16 +9586,14 @@ semantics relation eval_expr_list_m(env: envs, es: list0(expr)) ->
   | TThrowing
   | TDynError
   | TDiverging
-{
-  "evaluates a list of expressions {es} in left-to-right order
+  @description "evaluates a list of expressions {es} in left-to-right order
   in the initial environment {env} and returns the list
   of values associated with graphs {vms} and the new
   environment {new_env}. If the evaluation of any
   expression terminates abnormally then the abnormal
-  configuration is returned.",
-  prose_transition = "evaluating {es} in left-to-right order in {env} yields",
-  math_layout = [_,_],
-} =
+  configuration is returned."
+  @transition "evaluating {es} in left-to-right order in {env} yields"
+  @math_layout [_,_] =
   case empty {
     es = empty_list;
     --
@@ -10380,12 +9613,10 @@ semantics relation write_folder(
   vms: list0((native_value, XGraphs)),
   index: N) ->
          (vs: list0(native_value), new_g: XGraphs)
-{
-  "concatenates the input values in {vms} and generates
+  @description "concatenates the input values in {vms} and generates
   an \executiongraphterm{} by composing the graphs in {vms}
-  with Write Effects for the respective values.",
-  prose_transition = "folding {vms} into values and an \executiongraphterm{} yields",
-} =
+  with Write Effects for the respective values."
+  @transition "folding {vms} into values and an \executiongraphterm{} yields" =
   case empty {
     vms = empty_list;
     --
@@ -10410,14 +9641,12 @@ semantics relation write_folder(
 // Relations for Static Evaluation
 
 typing function static_eval(tenv: static_envs, e: expr) -> (v: literal) | type_error
-{
-  "evaluates an expression {e}
+  @description "evaluates an expression {e}
   in the \staticenvironmentterm{} {tenv}, returning a literal {v}.
   If evaluation terminates with a thrown exception, or if it produces
   a value that is not a literal (for example, a record value),
-  the result is a \typingerrorterm{}.",
-  prose_transition = "statically evaluating {e} in the context of {tenv} yields",
-} =
+  the result is a \typingerrorterm{}."
+  @transition "statically evaluating {e} in the context of {tenv} yields" =
   case normal_literal {
     static_env_to_env(tenv) -> env;
     eval_expr(env, e) -> ResultExpr(values_and_graph, _) | ; // No short-circuiting expressions
@@ -10456,12 +9685,10 @@ typing function static_eval(tenv: static_envs, e: expr) -> (v: literal) | type_e
 
 semantics function static_env_to_env(tenv: static_envs) ->
          (env: envs)
-{
-  "transforms the constants defined in the
+  @description "transforms the constants defined in the
   \staticenvironmentterm{} {tenv} into an environment
-  {env}.",
-  prose_transition = "transforming the constants defined in {tenv} into an \environmentterm{} yields",
-} =
+  {env}."
+  @transition "transforming the constants defined in {tenv} into an \environmentterm{} yields" =
   constant_bindings := bindings(tenv.static_envs_G.constant_values);
   constant_bindings =: list_combine(constant_ids, constant_literals);
   constant_values := list_map(l, constant_literals, NV_Literal(l));
@@ -10480,8 +9707,7 @@ semantics function static_env_to_env(tenv: static_envs) ->
 typing relation annotate_call(tenv: static_envs, call: call) ->
          (call': call, ret_ty_opt: option(ty), ses: powerset(TSideEffect))
          | type_error
-{
-  "annotates the call descriptor {call}, resulting in the following:
+  @description "annotates the call descriptor {call}, resulting in the following:
     \begin{itemize}
     \item the updated call {call'},
         with all arguments/parameters annotated and \\
@@ -10491,14 +9717,13 @@ typing relation annotate_call(tenv: static_envs, call: call) ->
     \item the \optionalterm{} annotated return type {ret_ty_opt};
     \item the \sideeffectsetterm{} inferred for {call}, {ses}.
     \end{itemize}
-    \ProseOtherwiseTypeError",
-  prose_transition = "annotating {call} in the context of {tenv} yields",
-} =
+    \ProseOtherwiseTypeError"
+  @transition "annotating {call} in the context of {tenv} yields" =
   annotate_exprs(tenv, call.call_args) -> typed_args;
   annotate_exprs(tenv, call.params) -> typed_params;
   annotate_call_actuals_typed(tenv, call.call_name, typed_params, typed_args, call.call_type) ->
     (call', ret_ty_opt, ses_call)
-  { ([_], [_]) };
+    @math_layout ([_], [_]);
   typed_args =: list_combine_three(arg_tys, arg_exprs, arg_ses);
   ses_args := union_list(arg_ses);
   ses := union(ses_args, ses_call);
@@ -10513,20 +9738,18 @@ typing relation annotate_call_actuals_typed(
   typed_args: list0((ty, expr, powerset(TSideEffect))),
   call_type: subprogram_type) ->
   (call: call, ret_ty_opt: option(ty), ses: powerset(TSideEffect)) | type_error
-{
-  "is similar to $\annotatecall$, except that it accepts
+  @description "is similar to $\annotatecall$, except that it accepts
   the annotated versions of the parameter and argument
   expressions as inputs, that is, tuples consisting of
   types, annotated expressions, and
   \sideeffectdescriptorsetsterm.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating the subprogram named by {name} with typed parameters and arguments given by {params}, {typed_args}, and {call_type} in the context of {tenv} yields",
-  math_layout = [input[_,_,_,_,_], _],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating the subprogram named by {name} with typed parameters and arguments given by {params}, {typed_args}, and {call_type} in the context of {tenv} yields"
+  @math_layout [input[_,_,_,_,_], _] =
   typed_args =: list_combine_three(arg_types, args, sess_args);
   ses_args := union_list(sess_args);
   subprogram_for_signature(tenv, name, arg_types, call_type) -> (name', func_sig, ses_call)
-  { [_] };
+    @math_layout [_];
   ses := union(ses_args, ses_call);
   insert_stdlib_param(tenv, func_sig, params, arg_types) -> params1;
   te_check(same_length(func_sig.parameters, params1), TE_BC) -> True;
@@ -10545,7 +9768,7 @@ typing relation annotate_call_actuals_typed(
   ];
   --
   (call, ret_ty_opt, ses)
-  { [_] };
+    @math_layout [_];
 ;
 
 typing function insert_stdlib_param(
@@ -10554,19 +9777,17 @@ typing function insert_stdlib_param(
   params: list0((ty, expr, powerset(TSideEffect))),
   arg_types: list0(ty)) ->
          (params1: list0((ty, expr, powerset(TSideEffect))))
-{
-  "inserts the (optionally) omitted input parameter of a
-  standard library function call.",
-  prose_application = "",
-  prose_transition = "inserting an omitted standard library parameter for {func_sig} with {params} and {arg_types} in the context of {tenv} yields",
-  math_layout = ([_,_,(_,_,_),_],[_])
-} =
+  @description "inserts the (optionally) omitted input parameter of a
+  standard library function call."
+  @application ""
+  @transition "inserting an omitted standard library parameter for {func_sig} with {params} and {arg_types} in the context of {tenv} yields"
+  @math_layout ([_,_,(_,_,_),_],[_]) =
   case can_insert {
     can_insert_stdlib_param := ( and(
         can_omit_stdlib_param(func_sig),
         list_len(params) < list_len(func_sig.parameters),
         arg_types != empty_list
-    ) ) { (_, ([_])) };
+    ) ) @math_layout (_, ([_]));
     can_insert_stdlib_param = True;
     arg_types =: match_cons(t, _);
     get_bitvector_width(tenv, t) -> width;
@@ -10581,7 +9802,7 @@ typing function insert_stdlib_param(
         can_omit_stdlib_param(func_sig),
         list_len(params) < list_len(func_sig.parameters),
         arg_types != empty_list
-    ) ) { (_, ([_])) };
+    ) ) @math_layout (_, ([_]));
     can_insert_stdlib_param = False;
     --
     params;
@@ -10590,13 +9811,11 @@ typing function insert_stdlib_param(
 
 typing function can_omit_stdlib_param(func_sig: func) ->
          (b: Bool)
-{
-  "tests whether the first parameter of the subprogram
+  @description "tests whether the first parameter of the subprogram
   defined by {func_sig} can be omitted (and thus
-  automatically inserted), yielding the result in {b}.",
-  prose_application = "{func_sig} allows omitting its first parameter",
-  prose_transition = "checking whether {func_sig} allows omitting its first parameter yields",
-} =
+  automatically inserted), yielding the result in {b}."
+  @application "{func_sig} allows omitting its first parameter"
+  @transition "checking whether {func_sig} allows omitting its first parameter yields" =
   bool_transition(func_sig.builtin) -> True | False;
   case builtin_one_or_two_params {
     case one_param {
@@ -10617,15 +9836,13 @@ typing function can_omit_stdlib_param(func_sig: func) ->
 
 typing function check_params_typesat(tenv: static_envs, func_sig_params: list0((Identifier, option(ty))), params: list0((ty, expr, powerset(TSideEffect)))) ->
          CheckResult | type_error
-{
-  "checks that annotated parameters {params} are correct
+  @description "checks that annotated parameters {params} are correct
   with respect to the declared parameters
   {func_sig_params}. \ProseOtherwiseTypeError{} It
   assumes that {func_sig_params} and {params} have the
-  same length.",
-  prose_transition = "checking that {params} satisfies {func_sig_params} in the context of {tenv} yields",
-  math_layout = [_,_],
-} =
+  same length."
+  @transition "checking that {params} satisfies {func_sig_params} in the context of {tenv} yields"
+  @math_layout [_,_] =
   case empty {
     func_sig_params = empty_list;
     --
@@ -10660,14 +9877,12 @@ typing function check_params_typesat(tenv: static_envs, func_sig_params: list0((
 
 typing relation rename_ty_eqs(tenv: static_envs, eqs: list0((Identifier, expr)), ty: ty) ->
          (new_ty: ty) | type_error
-{
-  "transforms the type {ty} in the
+  @description "transforms the type {ty} in the
   \staticenvironmentterm{} {tenv}, by substituting
   parameter names with their corresponding expressions
   in {eqs}, yielding the type {new_ty}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "transforming {ty} by substituting parameters names with the corresponding expressions in {eqs} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "transforming {ty} by substituting parameters names with the corresponding expressions in {eqs} in the context of {tenv} yields" =
   case t_bits {
     ty =: T_Bits(e, fields);
     subst_expr_normalize(tenv, eqs, e) -> new_e;
@@ -10678,7 +9893,7 @@ typing relation rename_ty_eqs(tenv: static_envs, eqs: list0((Identifier, expr)),
   case t_int_wellconstrained {
     ty =: T_Int(WellConstrained(constraints));
     ( INDEX(i, constraints: subst_constraint(tenv, eqs, constraints[i]) -> new_constraints[i]) )
-    { ([_]) };
+      @math_layout ([_]);
     new_constraints1 := match_non_empty_list(new_constraints);
     --
     T_Int(WellConstrained(new_constraints1));
@@ -10707,16 +9922,14 @@ typing relation rename_ty_eqs(tenv: static_envs, eqs: list0((Identifier, expr)),
 
 typing function subst_expr_normalize(tenv: static_envs, eqs: list0((Identifier, expr)), e: expr) ->
          (new_e: expr)
-{
-  "transforms the expression {e} in the
+  @description "transforms the expression {e} in the
   \staticenvironmentterm{} {tenv}, by substituting
   parameter names with their corresponding expressions
   in {eqs}, and then attempting to symbolically simplify
   the result, yielding the expression {new_e}.
-  \ProseOtherwiseTypeError",
-  prose_application = "the normalized expression from substituting parameter names in {e} with {eqs} in {tenv}",
-  prose_transition = "transforming {e} by substituting the parameter names with the corresponding expressions given by {eqs} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @application "the normalized expression from substituting parameter names in {e} with {eqs} in {tenv}"
+  @transition "transforming {e} by substituting the parameter names with the corresponding expressions given by {eqs} in the context of {tenv} yields" =
   subst_expr(tenv, eqs, e) -> e1;
   normalize(tenv, e1) -> new_e;
   --
@@ -10725,15 +9938,13 @@ typing function subst_expr_normalize(tenv: static_envs, eqs: list0((Identifier, 
 
 typing function subst_expr(tenv: static_envs, substs: list0((Identifier, expr)), e: expr) ->
          (new_e: expr)
-{
-  "transforms the expression {e} in the
+  @description "transforms the expression {e} in the
   \staticenvironmentterm{} {tenv}, by substituting
   parameter names with their corresponding expressions
   in {substs}, yielding the expression {new_e}.
-  \ProseOtherwiseTypeError",
-  prose_application = "the expression from substituting parameter names in {e} with {substs} in {tenv}",
-  prose_transition = "transforming {e} by substituting the parameter names with the corresponding expressions given by {substs} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @application "the expression from substituting parameter names in {e} with {substs} in {tenv}"
+  @transition "transforming {e} by substituting the parameter names with the corresponding expressions given by {substs} in the context of {tenv} yields" =
   case e_var_in_substs {
     e =: E_Var(s);
     assoc_opt(substs, s) =: some(new_e);
@@ -10824,7 +10035,7 @@ typing function subst_expr(tenv: static_envs, substs: list0((Identifier, expr)),
     e =: E_Record(ty, fields);
     fields =: list_combine(field_names, field_exprs);
     ( INDEX(i, field_exprs: subst_expr(tenv, substs, field_exprs[i]) -> field_exprs'[i]) )
-    { ([_]) } ;
+      @math_layout ([_]) ;
     fields' := list_combine(field_names, field_exprs');
     --
     E_Record(ty, fields');
@@ -10868,15 +10079,13 @@ typing function subst_expr(tenv: static_envs, substs: list0((Identifier, expr)),
 
 typing function subst_constraint(tenv: static_envs, eqs: list0((Identifier, expr)), c: int_constraint) ->
          (new_c: int_constraint)
-{
-  "transforms the integer constraint {c} in the
+  @description "transforms the integer constraint {c} in the
   \staticenvironmentterm{} {tenv}, by substituting
   parameter names with their corresponding expressions
   in {eqs}, and then attempting to symbolically simplify
   the result, yielding the integer constraint {new_c}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "transforming {c} by substituting the parameter names with the corresponding expressions given by {eqs} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "transforming {c} by substituting the parameter names with the corresponding expressions given by {eqs} in the context of {tenv} yields" =
   case exact {
     c =: Constraint_Exact(e);
     subst_expr_normalize(tenv, eqs, e) -> new_e;
@@ -10895,14 +10104,12 @@ typing function subst_constraint(tenv: static_envs, eqs: list0((Identifier, expr
 
 typing function check_args_typesat(tenv: static_envs, func_sig_args: list0((Identifier, ty)), arg_types: list0(ty), eqs: list0((Identifier, expr))) ->
          CheckResult | type_error
-{
-  "checks that the types {arg_types} \typesatisfyterm{}
+  @description "checks that the types {arg_types} \typesatisfyterm{}
   the types of the corresponding formal arguments
   {func_sig_args} with the parameters substituted with
   their corresponding arguments as per {eqs}.
-  \ProseOtherwiseTypeError{}",
-  prose_transition = "checking that {arg_types} \typesatisfyterm{} the types of {func_sig_args} with parameters substituted as per {eqs} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError{}"
+  @transition "checking that {arg_types} \typesatisfyterm{} the types of {func_sig_args} with parameters substituted as per {eqs} in the context of {tenv} yields" =
   case empty {
     func_sig_args = empty_list;
     arg_types = empty_list;
@@ -10923,15 +10130,13 @@ typing function check_args_typesat(tenv: static_envs, func_sig_args: list0((Iden
 
 typing relation annotate_ret_ty(tenv: static_envs, call_type: subprogram_type, func_sig_ret_ty_opt: option(ty), eqs: list0((Identifier, expr))) ->
          (ret_ty_opt: option(ty)) | type_error
-{
-  "annotates the \optionalterm{} return type
+  @description "annotates the \optionalterm{} return type
   {func_sig_ret_ty_opt} given with the subprogram type
   {call_type} with respect to the parameter expressions
   {eqs}, yielding the \optionalterm{} annotated type
-  {ret_ty_opt}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {func_sig_ret_ty_opt} given {call_type} with respect to {eqs} in the context of {tenv} yields",
-  math_layout = [_,_],
-} =
+  {ret_ty_opt}. \ProseOtherwiseTypeError"
+  @transition "annotating {func_sig_ret_ty_opt} given {call_type} with respect to {eqs} in the context of {tenv} yields"
+  @math_layout [_,_] =
   case function_or_getter {
     call_type in make_set(ST_Function, ST_Getter);
     func_sig_ret_ty_opt =: some(ty);
@@ -10950,28 +10155,26 @@ typing relation annotate_ret_ty(tenv: static_envs, call_type: subprogram_type, f
 
   case ret_type_mismatch {
     not((call_type in make_set(ST_Procedure, ST_Setter)) <=> (func_sig_ret_ty_opt = none))
-    { [_] };
+      @math_layout [_];
     --
     TypeError(TE_BC)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
 typing function subprogram_for_signature(tenv: static_envs, name: Strings, caller_arg_types: list0(ty), call_type: subprogram_type) ->
          (name': Strings, callee: func, ses: powerset(TSideEffect)) | type_error
-{
-  "looks up the \staticenvironmentterm{} {tenv} for a
+  @description "looks up the \staticenvironmentterm{} {tenv} for a
   subprogram associated with {name}, the list of
   argument types {caller_arg_types}, and a subprogram
-  type matching {call_type}.",
-  prose_transition = "looking up {tenv} for a subprogram associated with {name}, {caller_arg_types}, and {call_type} yields",
-  math_layout = [_,_],
-} =
+  type matching {call_type}."
+  @transition "looking up {tenv} for a subprogram associated with {name}, {caller_arg_types}, and {call_type} yields"
+  @math_layout [_,_] =
   case undefined {
     name not_in dom(tenv.static_envs_G.overloaded_subprograms);
     --
     TypeError(TE_UI)
-    { [_] };
+      @math_layout [_];
   }
 
   case no_candidates {
@@ -10980,7 +10183,7 @@ typing function subprogram_for_signature(tenv: static_envs, name: Strings, calle
     matches = empty_list;
     --
     TypeError(TE_BC)
-    { [_] };
+      @math_layout [_];
   }
 
   case one_candidate {
@@ -10990,24 +10193,22 @@ typing function subprogram_for_signature(tenv: static_envs, name: Strings, calle
     tenv.static_envs_G.subprogram(name') =: (_, ses);
     --
     (name', callee, ses)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
 typing function filter_call_candidates(tenv: static_envs, formal_types: list0(ty), call_type: subprogram_type, candidates: powerset(Strings)) ->
          (matches: list0((Strings, func)))
-{
-  "iterates over the set of subprogram names in
+  @description "iterates over the set of subprogram names in
   {candidates} and checks whether their lists of
   arguments clash with the types in {formal_types} and
   their subprogram types match {call_type} in {tenv}.
   The result is the set of pairs consisting of the names
   and function definitions of the subprograms whose
   arguments clash and subprogram types match in
-  {candidates}. \ProseOtherwiseTypeError",
-  prose_application = "the call candidates from {candidates} whose argument types clash with {formal_types} and whose subprogram type matches {call_type} in {tenv}",
-  prose_transition = "filtering {candidates} by argument type clashes with {formal_types} and subprogram type matching {call_type} in the context of {tenv} yields",
-} =
+  {candidates}. \ProseOtherwiseTypeError"
+  @application "the call candidates from {candidates} whose argument types clash with {formal_types} and whose subprogram type matches {call_type} in {tenv}"
+  @transition "filtering {candidates} by argument type clashes with {formal_types} and subprogram type matching {call_type} in the context of {tenv} yields" =
   case no_candidates {
     candidates = empty_set;
     --
@@ -11020,7 +10221,7 @@ typing function filter_call_candidates(tenv: static_envs, formal_types: list0(ty
     has_arg_clash(tenv, formal_types, func_def.args) -> b1;
     call_type_matches(func_def, call_type) -> b2;
     filter_call_candidates(tenv, formal_types, call_type, remaining_candidates) -> matches1
-    { ([_], _) };
+      @math_layout ([_], _);
     matches := if b1 && b2 then cons((name, func_def), matches1) else matches1;
     --
     matches;
@@ -11029,14 +10230,12 @@ typing function filter_call_candidates(tenv: static_envs, formal_types: list0(ty
 
 typing function call_type_matches(func: func, call_type: subprogram_type) ->
          (b: Bool)
-{
-  "checks whether a function definition {func} is
+  @description "checks whether a function definition {func} is
   compatible with the subprogram type expected by a
   function call, {call_type}, yielding the result in
-  {b}.",
-  prose_application = "{func} is compatible with {call_type}",
-  prose_transition = "checking whether {func} is compatible with {call_type} yields",
-} =
+  {b}."
+  @application "{func} is compatible with {call_type}"
+  @transition "checking whether {func} is compatible with {call_type} yields" =
   case getter_func {
     func.func_subprogram_type = ST_Getter;
     call_type = ST_Function;
@@ -11053,13 +10252,11 @@ typing function call_type_matches(func: func, call_type: subprogram_type) ->
 
 typing function has_arg_clash(tenv: static_envs, f_tys: list0(ty), args: list0((Identifier, ty))) ->
          (b: Bool) | type_error
-{
-  "checks whether a list of types {f_tys} clashes with
+  @description "checks whether a list of types {f_tys} clashes with
   the list of types appearing in the list of arguments
   {args} in {tenv}, yielding the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {f_tys} clashes with the types in {args} in the context of {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "checking whether {f_tys} clashes with the types in {args} in the context of {tenv} yields" =
   bool_transition(same_length(f_tys, args)) -> True | False;
   args =: list_combine(arg_names, arg_tys);
   INDEX(i, f_tys: type_clashes(tenv, f_tys[i], arg_tys[i]) -> clashes[i]);
@@ -11069,12 +10266,10 @@ typing function has_arg_clash(tenv: static_envs, f_tys: list0(ty), args: list0((
 
 typing function type_clashes(tenv: static_envs, t: ty, s: ty) ->
          (b: Bool) | type_error
-{
-  "determines whether a type {t} \emph{\Prosetypeclashes}
+  @description "determines whether a type {t} \emph{\Prosetypeclashes}
   with a type {s} in environment {tenv}, returning the
-  result {b}. \ProseOtherwiseTypeError",
-  prose_transition = "determining whether {t} clashes with {s} in the context of {tenv} yields",
-} =
+  result {b}. \ProseOtherwiseTypeError"
+  @transition "determining whether {t} clashes with {s} in the context of {tenv} yields" =
   case simple {
     ast_label(t) = ast_label(s);
     ast_label(t) in make_set(label_T_Bits, label_T_Bool, label_T_Int, label_T_Real, label_T_String);
@@ -11142,13 +10337,11 @@ typing function type_clashes(tenv: static_envs, t: ty, s: ty) ->
 
 typing relation annotate_exprs(tenv: static_envs, exprs: list0(expr)) ->
          (typed_exprs: list0((ty, expr, powerset(TSideEffect)))) | type_error
-{
-  "annotates a list of expressions {exprs} from left to
+  @description "annotates a list of expressions {exprs} from left to
   right, yielding a list of tuples \\ {typed_exprs},
   each consisting of a type, an annotated expression,
-  and a \sideeffectsetterm. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {exprs} from left to right in the context of {tenv} yields",
-} =
+  and a \sideeffectsetterm. \ProseOtherwiseTypeError"
+  @transition "annotating {exprs} from left to right in the context of {tenv} yields" =
   case empty {
     exprs = empty_list;
     --
@@ -11167,28 +10360,26 @@ typing relation annotate_exprs(tenv: static_envs, exprs: list0(expr)) ->
 semantics relation eval_call(env: envs, name: Identifier, params: list0(expr), args: list0(expr)) ->
     (call_result: ( values_and_graphs: list0((native_value, XGraphs)), new_env: envs ))
     | TThrowing | TDynError | TDiverging
-{
- prose_description = "evaluates a call to the subprogram named {name} in
+  @description "evaluates a call to the subprogram named {name} in
                         the \environmentterm{} {env}, with the parameter expressions
                         {params} and the argument expressions {args}. The
                         evaluation results in a list of pairs, each consisting
                         of a \nativevalueterm{} and an \executiongraphterm{},
-                        and a new environment. \ProseOtherwiseAbnormal",
- prose_transition = "evaluating the call to the subprogram identified by {name} in {env}
-    with the parameters given by {params} and arguments given by {args} yields",
-  math_layout = [_,_],
-} =
+                        and a new environment. \ProseOtherwiseAbnormal"
+  @transition "evaluating the call to the subprogram identified by {name} in {env}
+    with the parameters given by {params} and arguments given by {args} yields"
+  @math_layout [_,_] =
   eval_expr_list_m(env, params) -> ResultExprListM(vparams, env1)
-  { [_] };
+    @math_layout [_];
   eval_expr_list_m(env1, args) -> ResultExprListM(vargs, env2);
   env2 =: (tenv, denv2);
   incr_pending_calls(denv2.dynamic_envs_G, name) -> genv;
   env2' := (tenv, [dynamic_envs_G: genv, dynamic_envs_L: empty_denv.dynamic_envs_L]);
   case normal {
     eval_subprogram(env2', name, vparams, vargs) -> ResultCall((values_read, global), g)
-    { [_] };
+      @math_layout [_];
     ( INDEX(i, values_read: read_value_from(values_read[i]) -> ms2[i]) )
-    { ([_]) };
+      @math_layout ([_]);
     decr_pending_calls(global, name) -> genv2;
     new_denv := denv2(dynamic_envs_G: genv2);
     new_env := (tenv, new_denv);
@@ -11198,7 +10389,7 @@ semantics relation eval_call(env: envs, name: Identifier, params: list0(expr), a
 
   case throwing {
     eval_subprogram(env2', name, vparams, vargs) -> Throwing(v, t, g, env_throw)
-    { [_] };
+      @math_layout [_];
     env_throw =: (tenv_sub, denv_throw);
     vglobal := denv_throw.dynamic_envs_G;
     decr_pending_calls(vglobal, name) -> genv2;
@@ -11216,8 +10407,7 @@ semantics relation eval_subprogram(
   actual_args: list0((native_value, XGraphs))) ->
   | ResultCall((list0(value_read_from), new_genv: global_dynamic_envs), XGraphs)
   | TThrowing | TDynError | TDiverging
-{
-  prose_description = "evaluates the subprogram named {name} in the
+  @description "evaluates the subprogram named {name} in the
                         environment {env}, with {actual_args} the list of
                         actual arguments, and {params} the list of arguments
                         deduced by type equality. The result is either a
@@ -11228,11 +10418,10 @@ semantics relation eval_subprogram(
                         environment {new_genv}. The values represent values
                         returned by the subprogram call and the identifiers
                         are used in generating \executiongraphterm{} constraints
-                        for the returned values.",
- prose_transition = "evaluating the subprogram named by {name} in {env}
-    with actual values for arguments and parameters given by {actual_args} and {params} yields",
-  math_layout = [_,_],
-} =
+                        for the returned values."
+  @transition "evaluating the subprogram named by {name} in {env}
+    with actual values for arguments and parameters given by {actual_args} and {params} yields"
+  @math_layout [_,_] =
   env =: (tenv, denv);
   tenv.static_envs_G.subprogram(name) =: (func_sig, _);
   func_sig =:
@@ -11251,29 +10440,27 @@ semantics relation eval_subprogram(
   case returning {
     eval_stmt(env3, func_body) -> Returning((vs, body_g), body_env);
     match_func_res(Returning((vs, body_g), body_env)) -> ResultCall((res_vs, new_genv), res_g)
-    { [_] };
+      @math_layout [_];
   }
   case continuing {
     eval_stmt(env3, func_body) -> Continuing(body_g, body_env);
     match_func_res(Continuing(body_g, body_env)) -> ResultCall((res_vs, new_genv), res_g)
-    { [_] };
+      @math_layout [_];
   }
   g2_g3 := ordered_po(g2, g3);
   new_g := ordered_data(g1, g2_g3);
   --
   ResultCall((res_vs, new_genv), new_g)
-  { [_] };
+    @math_layout [_];
 ;
 
 semantics relation assign_args((env: envs, g1: XGraphs), ids: list0(Identifier), actuals: list0((native_value, XGraphs))) -> (new_env: envs, new_g: XGraphs)
-{
-   prose_description = "updates the pair consisting of the \environmentterm{} {env}
+  @description "updates the pair consisting of the \environmentterm{} {env}
                         and \executiongraphterm{} {g1} by assigning the values
                         given by {actuals} to the identifiers given by {ids},
-                        yielding the updated pair ({new_env}, {new_g}).",
- prose_application = "{env} and {g1} after assigning {actuals} to {ids}",
- prose_transition = "updating the pair consisting of {env} and {g1} by assigning {actuals} to {ids} yields",
-} =
+                        yielding the updated pair ({new_env}, {new_g})."
+  @application "{env} and {g1} after assigning {actuals} to {ids}"
+  @transition "updating the pair consisting of {env} and {g1} by assigning {actuals} to {ids} yields" =
   case empty {
     ids = empty_list;
     actuals = empty_list;
@@ -11293,15 +10480,13 @@ semantics relation assign_args((env: envs, g1: XGraphs), ids: list0(Identifier),
 
 semantics relation match_func_res(C: TContinuingOrReturning) ->
     ResultCall(vms2: (list0(value_read_from), new_gdenv: global_dynamic_envs), XGraphs)
-{
-  prose_description = "converts continuing configurations and returning
+  @description "converts continuing configurations and returning
                         configurations into corresponding normal
                         configurations that can be returned by a subprogram
-                        evaluation.",
-  prose_application = "{C} as a normal configuration",
-  prose_transition = "converting {C} to a normal configuration yields",
-  math_layout = [_,_],
-} =
+                        evaluation."
+  @application "{C} as a normal configuration"
+  @transition "converting {C} to a normal configuration yields"
+  @math_layout [_,_] =
   case continuing {
     C =: Continuing(g, env);
     env =: (tenv, denv);
@@ -11321,16 +10506,14 @@ semantics relation match_func_res(C: TContinuingOrReturning) ->
 
 semantics relation check_recurse_limit(env: envs, name: Identifier, e_limit_opt: option(expr)) ->
          (g: XGraphs) | TDynError | TDiverging
-{
-  "checks whether the value in the optional expression
+  @description "checks whether the value in the optional expression
   {e_limit_opt} has reached the limit associated with
   {name} in {env}, yielding the \executiongraphterm{}
   resulting from evaluating the optional expression in
   {g}. Otherwise, the result is a
   \DynamicErrorConfigurationTerm{} indicating that the
-  recursion limit has been reached.",
-  prose_transition = "checking whether {e_limit_opt} has reached the limit associated with {name} in {env} yields",
-} =
+  recursion limit has been reached."
+  @transition "checking whether {e_limit_opt} has reached the limit associated with {name} in {env} yields" =
   case none {
     eval_limit(env, e_limit_opt) -> (none, _);
     --
@@ -11357,11 +10540,9 @@ semantics relation check_recurse_limit(env: envs, name: Identifier, e_limit_opt:
 ;
 
 semantics relation read_value_from(vrf: value_read_from) -> (native_value, XGraphs)
-{
-  "constructs from the storage location whose name and value are given by {vrf} a pair consisting of the \nativevalueterm{} in {vrf}
-   and \executiongraphterm{} for reading it with the given value.",
-  prose_transition = "obtaining the pair consisting of the read value and \executiongraphterm{} from {vrf} yields",
-} =
+  @description "constructs from the storage location whose name and value are given by {vrf} a pair consisting of the \nativevalueterm{} in {vrf}
+   and \executiongraphterm{} for reading it with the given value."
+  @transition "obtaining the pair consisting of the read value and \executiongraphterm{} from {vrf} yields" =
   vrf =: (v, id);
   read_identifier(id, v) -> g;
   --
@@ -11373,15 +10554,13 @@ semantics relation read_value_from(vrf: value_read_from) -> (native_value, XGrap
 
 typing relation annotate_and_declare_func(genv: global_static_envs, func_sig: func) ->
          (new_tenv: static_envs, new_func_sig: func, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a subprogram definition {func_sig} in the
+  @description "annotates a subprogram definition {func_sig} in the
     \globalstaticenvironmentterm{} {genv}, yielding a new
     subprogram definition {new_func_sig}, a modified
     \staticenvironmentterm{} {new_tenv}, and an inferred
-    \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {func_sig} in the context of {genv} yields",
-  math_layout = [_,_],
-} =
+    \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {func_sig} in the context of {genv} yields"
+  @math_layout [_,_] =
   annotate_func_sig(genv, func_sig) -> (tenv1, func_sig1, ses1);
   declare_one_func(tenv1, func_sig1, ses1) -> (new_tenv, new_func_sig);
   --
@@ -11390,21 +10569,19 @@ typing relation annotate_and_declare_func(genv: global_static_envs, func_sig: fu
 
 typing relation annotate_func_sig(genv: global_static_envs, func_sig: func) ->
          (new_tenv: static_envs, new_func_sig: func, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the signature of a function definition
+  @description "annotates the signature of a function definition
   {func_sig} in the \globalstaticenvironmentterm{}
   {genv}, yielding a new function definition
   {new_func_sig}, a modified \staticenvironmentterm{}
   {new_tenv}, and an inferred \sideeffectsetterm{} {ses}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating {func_sig} in the context of {genv} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating {func_sig} in the context of {genv} yields"
+  @math_layout [_,_] =
   with_empty_local(genv) -> tenv;
   annotate_limit_expr(tenv, func_sig.recurse_limit) -> (rec_limit, ses_limit);
   annotate_params(tenv, func_sig.parameters, (tenv, empty_list)) ->
     (tenv_with_params, ses_with_params_raw, params)
-  { [_] };
+    @math_layout [_];
   ses_with_params := union(ses_limit, ses_with_params_raw);
   check_param_decls(tenv, func_sig) -> True;
   annotate_args(
@@ -11412,14 +10589,14 @@ typing relation annotate_func_sig(genv: global_static_envs, func_sig: func) ->
     func_sig.args,
     (tenv_with_params, empty_list, ses_with_params)
   ) -> (tenv_with_args, args, ses_with_args)
-  { [ [_], _] };
+    @math_layout [ [_], _];
   annotate_return_type(
     tenv_with_args,
     tenv_with_params,
     func_sig.return_type,
     ses_with_args
   ) -> (new_tenv, return_type, ses_with_return)
-  { [ [_], _]};
+    @math_layout [ [_], _];
   ses_list := list_set(ses_with_return);
   ses_list_no_locals := list_filter(se, ses_list, not(se = LocalEffect(_)));
   ses' := list_to_set(ses_list_no_locals);
@@ -11442,18 +10619,16 @@ typing relation annotate_params(
          (tenv_with_params: static_envs,
          ses: powerset(TSideEffect),
          params1: list0((Identifier, option(ty)))) | type_error
-{
-  "annotates each parameter in {params} with respect to
+  @description "annotates each parameter in {params} with respect to
   {tenv}, and declares it in environment {new_tenv}. It
   returns the updated environment {tenv_with_params},
   the inferred \sideeffectsetterm{}, and
   the annotated parameters {params1}, together with any
   annotated parameters already in the accumulator {acc}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "annotating the parameters given by {params}
-    in the context of {tenv} with {acc} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "annotating the parameters given by {params}
+    in the context of {tenv} with {acc} yields"
+  @math_layout [_,_] =
   case empty {
     params = empty_list;
     --
@@ -11463,14 +10638,14 @@ typing relation annotate_params(
   case non_empty {
     params =: match_cons((x, ty_opt), params');
     annotate_one_param(tenv, new_tenv, (x, ty_opt)) -> (new_tenv', ty, ses1)
-    { [_] };
+      @math_layout [_];
     acc' := concat(acc, match_singleton_list((x, some(ty))));
     annotate_params(tenv, params', (new_tenv', acc')) -> (tenv_with_params, ses2, params2)
-    { [_] };
+      @math_layout [_];
     ses := union(ses1, ses2);
     --
     (tenv_with_params, ses, params2)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -11479,16 +10654,14 @@ typing relation annotate_one_param(
     new_tenv: static_envs,
     (x: Identifier, ty_opt: option(ty))) ->
     (new_tenv': static_envs, ty: ty, ses: powerset(TSideEffect)) | type_error
-{
-   prose_description = "annotates the parameter given by {x} and the
+  @description "annotates the parameter given by {x} and the
                         \optionalterm{} type {ty_opt} with respect to {tenv} and
                         then declares the parameter {x} in environment
                         {new_tenv}. The updated environment {new_tenv'},
                         annotated parameter type {ty}, and its \sideeffectsetterm{} are returned.
-                        \ProseOtherwiseTypeError",
-  prose_transition = "annotating the parameter given by {x} and {ty_opt} in the context of {tenv} and {new_tenv} yields",
-  math_layout = [_,_],
-} =
+                        \ProseOtherwiseTypeError"
+  @transition "annotating the parameter given by {x} and {ty_opt} in the context of {tenv} and {new_tenv} yields"
+  @math_layout [_,_] =
   case type_parameterized {
     binary_or(ty_opt = none, (ty_opt =: some(unconstrained_integer)));
     ty' := T_Int(Parameterized(x));
@@ -11514,10 +10687,8 @@ typing relation annotate_one_param(
 
 typing relation check_param_decls(tenv: static_envs, func_sig: func) ->
          (b: Bool) | type_error
-{
-  "checks the validity of the parameters declared in {func_sig}.",
-  prose_transition = "checking the parameters in {func_sig} in the context of {tenv} yields",
-} =
+  @description "checks the validity of the parameters declared in {func_sig}."
+  @transition "checking the parameters in {func_sig} in the context of {tenv} yields" =
   extract_parameters(tenv, func_sig) -> inferred_parameters;
   func_sig.parameters =: list_combine(declared_parameters, param_types);
   te_check(inferred_parameters = declared_parameters, TE_BSPD) -> True;
@@ -11527,13 +10698,11 @@ typing relation check_param_decls(tenv: static_envs, func_sig: func) ->
 
 typing function extract_parameters(tenv: static_envs, func_sig: func) ->
          (unique_parameters: list0(Identifier)) | type_error
-{
-  "returns the parameter names declared in {func_sig}
+  @description "returns the parameter names declared in {func_sig}
     into {unique_parameters}, while checking their validity
     in the \staticenvironmentterm{} {tenv}.
-    \ProseOtherwiseTypeError",
-  prose_transition = "extracting the parameter names from {func_sig} while checking their validity in the context of {tenv} yields",
-} =
+    \ProseOtherwiseTypeError"
+  @transition "extracting the parameter names from {func_sig} while checking their validity in the context of {tenv} yields" =
   func_sig_types(func_sig) -> tys;
   case empty {
     tys = empty_list;
@@ -11552,28 +10721,24 @@ typing function extract_parameters(tenv: static_envs, func_sig: func) ->
 
 typing function unique_list(ids: list0(Identifier)) ->
          (unique_ids: list0(Identifier))
-{
-  "removes duplicate identifiers from {ids}, preserving
-  their first occurrence order.",
-  prose_transition = "removing duplicate identifiers from {ids} yields",
-  prose_application = "{ids} with duplicates removed",
-};
+  @description "removes duplicate identifiers from {ids}, preserving
+  their first occurrence order."
+  @transition "removing duplicate identifiers from {ids} yields"
+  @application "{ids} with duplicates removed";
 
 typing function func_sig_types(func_sig: func) ->
          (tys: list0(ty))
-{
-  "returns the list of types {tys} in the subprogram
+  @description "returns the list of types {tys} in the subprogram
   signature {func_sig}. Their ordering is return type
   first (if any), followed by argument types
-  left-to-right.",
-  prose_application = "the list of types in {func_sig}",
-  prose_transition = "returning the list of types in {func_sig} yields",
-} =
+  left-to-right."
+  @application "the list of types in {func_sig}"
+  @transition "returning the list of types in {func_sig} yields" =
   return_type_lst :=
     if func_sig.return_type =: some(ret_ty)
     then make_list(ret_ty)
     else empty_list
-    { (_, [_]) };
+      @math_layout (_, [_]);
   func_sig.args =: list_combine(arg_names, arg_types);
   --
   concat(return_type_lst, arg_types);
@@ -11581,13 +10746,11 @@ typing function func_sig_types(func_sig: func) ->
 
 typing function paramsofty(tenv: static_envs, ty: ty) ->
          (ids: list0(Identifier)) | type_error
-{
-  "extracts the list of parameters appearing in the type
+  @description "extracts the list of parameters appearing in the type
   {ty}, assuming that {ty} appears in a function
-  signature. \ProseOtherwiseTypeError",
-  prose_transition = "extracting the list of parameters in {ty} in the context of {tenv} yields",
-  math_macro = \paramsofty
-} =
+  signature. \ProseOtherwiseTypeError"
+  @transition "extracting the list of parameters in {ty} in the context of {tenv} yields"
+  @math_macro \paramsofty =
   case t_bits {
     ty =: T_Bits(e, _);
     params_of_expr(tenv, e) -> ids;
@@ -11613,7 +10776,7 @@ typing function paramsofty(tenv: static_envs, ty: ty) ->
     or(
       ast_label(ty) in make_set(label_T_Array, label_T_Bool, label_T_Named, label_T_Real, label_T_String),
       is_unconstrained_integer(ty)
-    ) { [_] };
+    ) @math_layout [_];
     --
     empty_list;
   }
@@ -11632,15 +10795,13 @@ typing function paramsofty(tenv: static_envs, ty: ty) ->
 
 typing function params_of_expr(tenv: static_envs, e: expr) ->
          (ids: list0(Identifier)) | type_error
-{
-  "extracts the list of parameters appearing in the
+  @description "extracts the list of parameters appearing in the
   expression {e}. It assumes that {e} appears as
   $\TBits(\ve, \Ignore)$ or as part of a
   \wellconstrainedintegertypeterm{} in a function
-  signature. \ProseOtherwiseTypeError",
-  prose_transition = "extracting the list of parameters in {e} in the context of {tenv} yields",
-  math_macro = \paramsofexpr
-} =
+  signature. \ProseOtherwiseTypeError"
+  @transition "extracting the list of parameters in {e} in the context of {tenv} yields"
+  @math_macro \paramsofexpr =
   case e_var {
     e =: E_Var(x);
     ids := if_then_else(is_undefined(tenv, x), match_singleton_list(x), empty_list);
@@ -11702,15 +10863,13 @@ typing function params_of_expr(tenv: static_envs, e: expr) ->
 
 typing function params_of_constraint(tenv: static_envs, c: int_constraint) ->
          (ids: list0(Identifier))
-{
-  "finds the list of parameters in the constraint {c}. It
+  @description "finds the list of parameters in the constraint {c}. It
   assumes that {c} appears within a
   \wellconstrainedintegertypeterm{} in a function
-  signature.",
-  prose_application = "the list of parameters in {c} in {tenv}",
-  prose_transition = "finding the list of parameters in {c} in the context of {tenv} yields",
-  math_macro = \paramsofconstraint
-} =
+  signature."
+  @application "the list of parameters in {c} in {tenv}"
+  @transition "finding the list of parameters in {c} in the context of {tenv} yields"
+  @math_macro \paramsofconstraint =
   case exact {
     c =: Constraint_Exact(e);
     params_of_expr(tenv, e) -> ids;
@@ -11733,24 +10892,22 @@ typing relation annotate_args(
   (new_tenv: static_envs, acc: list0((Identifier, ty)), ses_in: powerset(TSideEffect))
   ) ->
          (tenv_with_args: static_envs, new_args: list0((Identifier, ty)), ses: powerset(TSideEffect)) | type_error
-{
-  "annotates each argument in {args} with respect to
+  @description "annotates each argument in {args} with respect to
   {tenv} and a \sideeffectsetterm{} {ses_in}, and
   declares it in environment {new_tenv}. It returns the
   updated environment {tenv_with_args}, the annotated
   arguments {new_args}, together with any annotated
   arguments already in the accumulator {acc}, and a
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating the arguments given by {args} in the context of {tenv}
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating the arguments given by {args} in the context of {tenv}
     with the result of annotating previous arguments, given by {new_tenv} and
-    annotated arguments given by {acc} and {ses_in} yields",
-  math_layout = [_,_],
-} =
+    annotated arguments given by {acc} and {ses_in} yields"
+  @math_layout [_,_] =
   case empty {
     args = empty_list;
     --
     (new_tenv, acc, ses_in)
-    { [_] };
+      @math_layout [_];
   }
 
   case non_empty {
@@ -11758,26 +10915,24 @@ typing relation annotate_args(
     annotate_one_arg(tenv, new_tenv, (x, ty)) -> (new_tenv1, ty', ses_ty);
     acc' := concat(acc, match_singleton_list((x, ty')));
     annotate_args(tenv, args1, (new_tenv1, acc', ses_in)) -> (tenv_with_args, new_args, ses1)
-    { [_] };
+      @math_layout [_];
     ses := union(ses_ty, ses1);
     --
     (tenv_with_args, new_args, ses)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
 typing relation annotate_one_arg(tenv: static_envs, new_tenv: static_envs, (x: Identifier, ty: ty)) ->
          (new_tenv': static_envs, ty': ty, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the argument given by the identifier {x} and
+  @description "annotates the argument given by the identifier {x} and
   the type {ty} with respect to {tenv} and then declares
   the parameter {x} in environment {new_tenv}. The
   result is the updated environment {new_tenv'},
   annotated argument type {ty'}, and inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating the argument given by {x} and {ty} in the context of {tenv} and declaring it in {new_tenv} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating the argument given by {x} and {ty} in the context of {tenv} and declaring it in {new_tenv} yields"
+  @math_layout [_,_] =
   annotate_type(False, tenv, ty) -> (ty', ses);
   check_var_not_in_env(new_tenv, x) -> True;
   add_local(new_tenv, x, ty', LDK_Let) -> new_tenv';
@@ -11793,8 +10948,7 @@ typing relation annotate_return_type(
          (new_tenv: static_envs,
          new_return_type: option(ty),
          ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the \optionalterm{} return type {return_type} in
+  @description "annotates the \optionalterm{} return type {return_type} in
   the context of the \staticenvironmentterm{}
   {tenv_with_params}, where all parameters have been
   declared, and the \sideeffectsetterm{} {ses_in}. The
@@ -11802,15 +10956,14 @@ typing relation annotate_return_type(
   {tenv_with_args} (where all parameters and arguments
   have been declared) with the \optionalterm{} annotated
   return type {new_return_type} added and the inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {return_type} in the context of {tenv_with_params} and {tenv_with_args} with {ses_in} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {return_type} in the context of {tenv_with_params} and {tenv_with_args} with {ses_in} yields"
+  @math_layout [_,_] =
   case no_return_type {
     return_type = none;
     --
     (tenv_with_args, none, ses_in)
-    { ([_], [_]) };
+      @math_layout ([_], [_]);
   }
 
   case has_return_type {
@@ -11822,19 +10975,17 @@ typing relation annotate_return_type(
     ses := union(ses_in, ses_ty);
     --
     (new_tenv, new_return_type, ses)
-    { ([_], [_]) };
+      @math_layout ([_], [_]);
   }
 ;
 
 typing function check_subprogram_purity(qualifier: option(func_qualifier), ses: powerset(TSideEffect)) ->
          (b: Bool) | type_error
-{
-  "checks that the \sideeffectsetterm{} {ses} is
+  @description "checks that the \sideeffectsetterm{} {ses} is
   consistent with the subprogram qualifier {qualifier}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "checking that {ses} is consistent with {qualifier} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "checking that {ses} is consistent with {qualifier} yields"
+  @math_layout [_,_] =
   case none_or_noreturn {
     binary_or(qualifier = none, qualifier = some(Noreturn));
     --
@@ -11858,25 +11009,23 @@ typing function check_subprogram_purity(qualifier: option(func_qualifier), ses: 
 
 typing relation declare_one_func(tenv: static_envs, func_sig: func, ses_func_sig: powerset(TSideEffect)) ->
          (new_tenv: static_envs, new_func_sig: func) | type_error
-{
-  "checks that a subprogram defined by {func_sig} and
+  @description "checks that a subprogram defined by {func_sig} and
     associated with the \sideeffectsetterm{} {ses_func_sig}
     can be added to the \staticenvironmentterm{} {tenv},
     resulting in an annotated function definition
     {new_func_sig} and new \staticenvironmentterm{}
-    {new_tenv}. \ProseOtherwiseTypeError",
-  prose_transition = "declaring {func_sig} in the context of {tenv} with {ses_func_sig} yields",
-  math_layout = [_,_],
-} =
+    {new_tenv}. \ProseOtherwiseTypeError"
+  @transition "declaring {func_sig} in the context of {tenv} with {ses_func_sig} yields"
+  @math_layout [_,_] =
   func_sig =: [name: name, qualifier: qualifier, args: args, func_subprogram_type: subprogram_type];
   add_new_func(tenv, name, qualifier, args, subprogram_type) -> (tenv1, name')
-  { [_] };
+    @math_layout [_];
   te_check(name' not_in dom(tenv1.static_envs_G.subprogram), TE_IAD) -> True;
   new_func_sig := func_sig(name: name');
   add_subprogram(tenv1, name', new_func_sig, ses_func_sig) -> new_tenv;
   --
   (new_tenv, new_func_sig)
-  { [_] };
+    @math_layout [_];
 ;
 
 typing function subprogram_clash(
@@ -11886,33 +11035,29 @@ typing function subprogram_clash(
   qualifier: option(func_qualifier),
   formal_types: list0(ty)) ->
     (b: Bool) | type_error
-{
-  "checks whether the unique subprogram associated with
+  @description "checks whether the unique subprogram associated with
   {name} clashes with another subprogram that has
   subprogram type {subpgm_type}, qualifier {qualifier},
   and list of formal types {formal_types}, yielding a
-  Boolean value in {b}. \ProseOtherwiseTypeError",
-  prose_transition = "checking whether the subprogram associated with {name} clashes with a subprogram with {subpgm_type}, {qualifier}, and {formal_types} in the context of {tenv} yields",
-  math_layout = [_,_],
-} =
+  Boolean value in {b}. \ProseOtherwiseTypeError"
+  @transition "checking whether the subprogram associated with {name} clashes with a subprogram with {subpgm_type}, {qualifier}, and {formal_types} in the context of {tenv} yields"
+  @math_layout [_,_] =
   tenv.static_envs_G.subprogram(name) =: (other_func_sig, _);
   subprogram_types_clash(other_func_sig.func_subprogram_type, subpgm_type) -> subpgm_types_clash
-  { [_] };
+    @math_layout [_];
   qualifiers_differ := other_func_sig.qualifier != qualifier;
   has_arg_clash(tenv, formal_types, other_func_sig.args) -> arg_types_clash
-  { [_] };
+    @math_layout [_];
   --
   binary_and(subpgm_types_clash, (qualifiers_differ || arg_types_clash))
-  { [_] };
+    @math_layout [_];
 ;
 
 typing function subprogram_types_clash(s1: subprogram_type, s2: subprogram_type) ->
          (b: Bool)
-{
-  "defines whether the subprogram types {s1} and {s2}
-  clash, yielding the result in {b}.",
-  prose_transition = "determining whether {s1} clashes with {s2} yields",
-} =
+  @description "defines whether the subprogram types {s1} and {s2}
+  clash, yielding the result in {b}."
+  @transition "determining whether {s1} clashes with {s2} yields" =
   b := not((s1 = ST_Getter && s2 = ST_Setter) || (s1 = ST_Setter && s2 = ST_Getter));
   --
   b;
@@ -11925,8 +11070,7 @@ typing relation add_new_func(
   formals: list0(typed_identifier),
   subpgm_type: subprogram_type) ->
          (new_tenv: static_envs, new_name: Strings) | type_error
-{
-  "ensures that the subprogram given by the identifier
+  @description "ensures that the subprogram given by the identifier
   {name}, qualifier {qualifier}, list of formals
   {formals}, and subprogram type {subpgm_type} has a
   unique name among all the potential subprograms that
@@ -11935,14 +11079,13 @@ typing relation add_new_func(
   in the set of overloaded subprograms (that is, other
   subprograms that share the same name) and the
   environment {new_tenv}, which is updated with
-  {new_name}. \ProseOtherwiseTypeError",
-  prose_transition = "ensuring that the subprogram given by {name},
+  {new_name}. \ProseOtherwiseTypeError"
+  @transition "ensuring that the subprogram given by {name},
     {qualifier},
     {formals},
     and {subpgm_type} has a unique name in the context of {tenv}
-    and adding it to {tenv} yields",
-  math_layout = ([_,_,_,_,_],_),
-} =
+    and adding it to {tenv} yields"
+  @math_layout ([_,_,_,_,_],_) =
   case first_name {
     name not_in dom(tenv.static_envs_G.overloaded_subprograms);
     updated_map := map_update(tenv.static_envs_G.overloaded_subprograms, name, make_set(name));
@@ -11950,7 +11093,7 @@ typing relation add_new_func(
     new_tenv := tenv(static_envs_G : new_genv);
     --
     (new_tenv, name)
-    { [_] };
+      @math_layout [_];
   }
 
   case name_exists {
@@ -11961,19 +11104,19 @@ typing relation add_new_func(
     ( INDEX(i, othernames_list:
       subprogram_clash(tenv, othernames_list[i], subpgm_type, qualifier, formal_types) -> bs[i]
     ) )
-    { ([_, ([_],_)]) };
+      @math_layout ([_, ([_],_)]);
     te_check(list_and(bs), TE_BSPD) -> True;
     ( updated_map := map_update(
       tenv.static_envs_G.overloaded_subprograms,
       name,
       union(other_names, make_set(new_name))
     ) )
-    { ([_]) };
+      @math_layout ([_]);
     new_genv := tenv.static_envs_G(overloaded_subprograms : updated_map);
     new_tenv := tenv(static_envs_G : new_genv);
     --
     (new_tenv, new_name)
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -11982,14 +11125,12 @@ typing relation annotate_subprogram(
   f: func,
   ses_func_sig: powerset(TSideEffect)) ->
          (f': func, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates a subprogram {f} in an environment {tenv}
+  @description "annotates a subprogram {f} in an environment {tenv}
   and \sideeffectsetterm{} {ses_func_sig}, resulting in
   an annotated subprogram {f'} and inferred
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {f} in the context of {tenv} with {ses_func_sig} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {f} in the context of {tenv} with {ses_func_sig} yields"
+  @math_layout [_,_] =
   annotate_block(tenv, f.func_body) -> (new_body, ses_body);
   check_control_flow(tenv, f, new_body) -> True;
   f' := f(func_body: new_body);
@@ -12005,12 +11146,10 @@ typing relation annotate_subprogram(
 
 typing function check_control_flow(tenv: static_envs, f: func, body: stmt) ->
          CheckResult | type_error
-{
-  "checks whether the annotated body statement {body} of the
+  @description "checks whether the annotated body statement {body} of the
   function definition {f} obeys the control-flow
-  requirements in the \staticenvironmentterm{} {tenv}.",
-  prose_transition = "checking whether {body} of {f} obeys control-flow requirements in the context of {tenv} yields",
-} =
+  requirements in the \staticenvironmentterm{} {tenv}."
+  @transition "checking whether {body} of {f} obeys control-flow requirements in the context of {tenv} yields" =
   approx_stmt(tenv, body) -> abs_configs;
   te_check(subseteq(abs_configs, allowed_abs_configs(f)), TE_BSPD) -> True;
   --
@@ -12019,13 +11158,11 @@ typing function check_control_flow(tenv: static_envs, f: func, body: stmt) ->
 
 typing function allowed_abs_configs(f: func) ->
          (abs_configs: powerset(abstract_configuration))
-{
-  "determines the set of \Proseabstractconfigurations{}
+  @description "determines the set of \Proseabstractconfigurations{}
   allowed for the function definition {f}, yielding the
-  result in {abs_configs}.",
-  prose_application = "the set of \Proseabstractconfigurations{} allowed for {f}",
-  prose_transition = "determining the set of \Proseabstractconfigurations{} allowed for {f} yields",
-} =
+  result in {abs_configs}."
+  @application "the set of \Proseabstractconfigurations{} allowed for {f}"
+  @transition "determining the set of \Proseabstractconfigurations{} allowed for {f} yields" =
   case noreturn {
     f.qualifier = some(Noreturn);
     --
@@ -12049,14 +11186,12 @@ typing function allowed_abs_configs(f: func) ->
 
 typing function approx_stmt(tenv: static_envs, s: stmt) ->
          (abs_configs: powerset(abstract_configuration))
-{
-  "returns in {abs_configs} a superset of the set of
+  @description "returns in {abs_configs} a superset of the set of
   \Proseabstractconfigurations{} (defined next), that an
   evaluation of {s} in any environment consisting of the
-  \staticenvironmentterm{} {tenv} yields.",
-  prose_application = "a superset of \Proseabstractconfigurations{} for {s} in {tenv}",
-  prose_transition = "approximating the set of \Proseabstractconfigurations{} for {s} in the context of {tenv} yields",
-} =
+  \staticenvironmentterm{} {tenv} yields."
+  @application "a superset of \Proseabstractconfigurations{} for {s} in {tenv}"
+  @transition "approximating the set of \Proseabstractconfigurations{} for {s} in the context of {tenv} yields" =
   case s_pass {
     s = S_Pass;
     --
@@ -12086,7 +11221,7 @@ typing function approx_stmt(tenv: static_envs, s: stmt) ->
       f.qualifier = some(Noreturn),
       make_set(Abs_Abnormal),
       make_set(Abs_Abnormal, Abs_Continuing)
-    ) { (_, [_]) };
+    ) @math_layout (_, [_]);
     --
     abs_configs;
   }
@@ -12112,7 +11247,7 @@ typing function approx_stmt(tenv: static_envs, s: stmt) ->
       list_map(c, configs1_list,
         if_then_else(c = Abs_Continuing, configs2, make_set(c))
       )
-    { (_, (_, _, [_])) };
+      @math_layout (_, (_, _, [_]));
     --
     union_list(config_sets);
   }
@@ -12188,13 +11323,11 @@ typing function approx_stmt(tenv: static_envs, s: stmt) ->
 
 typing function normalize(tenv: static_envs, e: expr) ->
          (new_e: expr) | type_error
-{
-  "\hypertarget{def-symbolicallysimplifies}{symbolically
+  @description "\hypertarget{def-symbolicallysimplifies}{symbolically
   simplifies} an expression {e} in the
   \staticenvironmentterm{} {tenv}, yielding an
-  expression {new_e}. \ProseOtherwiseTypeError",
-  prose_transition = "normalizing {e} in the context of {tenv} yields",
-} =
+  expression {new_e}. \ProseOtherwiseTypeError"
+  @transition "normalizing {e} in the context of {tenv} yields" =
 
   case normalizable {
     to_ir(tenv, e) -> some(p);
@@ -12211,12 +11344,10 @@ typing function normalize(tenv: static_envs, e: expr) ->
 
 typing function reduce_constraint(tenv: static_envs, c: int_constraint) ->
          (new_c: int_constraint)
-{
-  "\symbolicallysimplifiesterm{} an integer constraint
-  {c}, yielding the integer constraint {new_c}.",
-  prose_application = "the \symbolicallysimplifiedterm{} form of {c} in {tenv}",
-  prose_transition = "\symbolicallysimplifyingterm{} {c} in the context of {tenv} yields",
-} =
+  @description "\symbolicallysimplifiesterm{} an integer constraint
+  {c}, yielding the integer constraint {new_c}."
+  @application "the \symbolicallysimplifiedterm{} form of {c} in {tenv}"
+  @transition "\symbolicallysimplifyingterm{} {c} in the context of {tenv} yields" =
   case exact {
     c =: Constraint_Exact(e);
     normalize(tenv, e) -> e';
@@ -12235,13 +11366,11 @@ typing function reduce_constraint(tenv: static_envs, c: int_constraint) ->
 
 typing function reduce_constraints(tenv: static_envs, cs: list0(int_constraint)) ->
          (new_cs: list0(int_constraint))
-{
-  "\symbolicallysimplifiesterm{} a list of integer
+  @description "\symbolicallysimplifiesterm{} a list of integer
   constraints {cs}, yielding a list of integer
-  constraints {new_cs}.",
-  prose_application = "the \symbolicallysimplifiedterm{} form of {cs} in {tenv}",
-  prose_transition = "\symbolicallysimplifyingterm{} {cs} in the context of {tenv} yields",
-} =
+  constraints {new_cs}."
+  @application "the \symbolicallysimplifiedterm{} form of {cs} in {tenv}"
+  @transition "\symbolicallysimplifyingterm{} {cs} in the context of {tenv} yields" =
   INDEX(i, cs: reduce_constraint(tenv, cs[i]) -> new_cs[i]);
   --
   new_cs;
@@ -12249,16 +11378,14 @@ typing function reduce_constraints(tenv: static_envs, cs: list0(int_constraint))
 
 typing function to_ir(tenv: static_envs, e: expr) ->
          (p_opt: option(polynomial)) | type_error
-{
-  "transforms a subset of ASL expressions into
+  @description "transforms a subset of ASL expressions into
   \symbolicexpressionsterm{}. If an ASL expression
   cannot be represented by a symbolic expression
   (because, for example, it contains operations that are
   not available in \symbolicexpressionsterm{}), the
-  result is $\none$.",
-  prose_transition = "transforming {e} in the context of {tenv}
-    into a \symbolicexpressionsterm{} yields",
-} =
+  result is $\none$."
+  @transition "transforming {e} in the context of {tenv}
+    into a \symbolicexpressionsterm{} yields" =
   case literal_int {
     e =: E_Literal(L_Int(i));
     polynomial_of_int(i) -> p;
@@ -12464,26 +11591,20 @@ typing function to_ir(tenv: static_envs, e: expr) ->
 ;
 
 typing function polynomial_of_int(z: Z) -> (p: polynomial)
-{
-  "returns the polynomial for the integer {z}.",
-  prose_transition = "the polynomial for {z} is",
-};
+  @description "returns the polynomial for the integer {z}."
+  @transition "the polynomial for {z} is";
 
 typing function polynomial_of_var(s: Identifier) -> (p: polynomial)
-{
-  "returns the polynomial for the variable {s}.",
-  prose_transition = "the polynomial for {s} is",
-} =
+  @description "returns the polynomial for the variable {s}."
+  @transition "the polynomial for {s} is" =
   m := bindings_to_map(make_singleton_list((s, n_to_n_pos(one))));
   --
   bindings_to_map(make_singleton_list((m, as_rational(one))));
 ;
 
 typing function scale_polynomial(p1: polynomial, f: Q) -> (p: polynomial)
-{
-  "scales the coefficients of {p1} by {f}, which is assumed to be non-zero.",
-  prose_transition = "scaling the coefficients of {p1} by {f} yields",
-} =
+  @description "scales the coefficients of {p1} by {f}, which is assumed to be non-zero."
+  @transition "scaling the coefficients of {p1} by {f} yields" =
   bindings(p1) =: list_combine(ms, fs);
   fs_scaled := list_map(f1, fs, f1 * f);
   scaled_bindings := list_map(i, indices(ms), (ms[i], fs_scaled[i]));
@@ -12492,24 +11613,20 @@ typing function scale_polynomial(p1: polynomial, f: Q) -> (p: polynomial)
 ;
 
 typing function is_div_binop(e: expr) -> (b: Bool)
-{
-  "tests whether {e} is a division binop expression.",
-  prose_application = "{e} is a division expression",
-  prose_transition = "testing whether {e} is a division expression yields",
-} =
+  @description "tests whether {e} is a division binop expression."
+  @application "{e} is a division expression"
+  @transition "testing whether {e} is a division expression yields" =
   --
   (e = E_Binop(DIV, _, _));
 ;
 
 typing function expr_equal(tenv: static_envs, e1: expr, e2: expr) ->
          (b: Bool) | type_error
-{
-  "conservatively checks whether {e1} and {e2} are
+  @description "conservatively checks whether {e1} and {e2} are
   \equivalentexprsterm{} in the \staticenvironmentterm{}
   {tenv}. The result is given in {b} or a
-  \typingerrorterm{}, if one is detected.",
-  prose_transition = "conservatively checking whether {e1} and {e2} are \equivalentexprsterm{} in the context of {tenv} yields",
-} =
+  \typingerrorterm{}, if one is detected."
+  @transition "conservatively checking whether {e1} and {e2} are \equivalentexprsterm{} in the context of {tenv} yields" =
   case norm_true {
     expr_equal_norm(tenv, e1, e2) -> True;
     --
@@ -12526,17 +11643,15 @@ typing function expr_equal(tenv: static_envs, e1: expr, e2: expr) ->
 
 typing function expr_equal_norm(tenv: static_envs, e1: expr, e2: expr) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether {e1} and {e2} are
+  @description "conservatively tests whether {e1} and {e2} are
   \equivalentexprsterm{} in the \staticenvironmentterm{}
   {tenv} by attempting to transform both expressions to
   their \symbolicexpressionterm{} form and, if
   successful, comparing the resulting
   \symbolicexpressionsterm{} for equality. The result is
   given in {b} or a \typingerrorterm{}, if one is
-  detected.",
-  prose_transition = "conservatively testing whether {e1} and {e2} are \equivalentexprsterm{} in {tenv} by attempting to transform both expressions to their \symbolicexpressionterm{} form and, if successful, comparing the resulting \symbolicexpressionsterm{} for equality yields",
-} =
+  detected."
+  @transition "conservatively testing whether {e1} and {e2} are \equivalentexprsterm{} in {tenv} by attempting to transform both expressions to their \symbolicexpressionterm{} form and, if successful, comparing the resulting \symbolicexpressionsterm{} for equality yields" =
   to_ir(tenv, e1) -> ir1_opt;
   to_ir(tenv, e2) -> ir2_opt;
   case all_supported {
@@ -12555,13 +11670,11 @@ typing function expr_equal_norm(tenv: static_envs, e1: expr, e2: expr) ->
 
 typing function expr_equal_case(tenv: static_envs, e1: expr, e2: expr) ->
          (b: Bool) | type_error
-{
-  "specializes the equivalence test for expressions {e1}
+  @description "specializes the equivalence test for expressions {e1}
   and {e2} in {tenv} for the different types of
   expressions. The result is given in {b} or a
-  \typingerrorterm{}, if one is detected.",
-  prose_transition = "specializing the equivalence test for {e1} and {e2} in {tenv} for the different types of expressions yields",
-} =
+  \typingerrorterm{}, if one is detected."
+  @transition "specializing the equivalence test for {e1} and {e2} in {tenv} for the different types of expressions yields" =
   case different_labels {
     ast_label(e1) != ast_label(e2);
     --
@@ -12585,12 +11698,12 @@ typing function expr_equal_case(tenv: static_envs, e1: expr, e2: expr) ->
     call_args2 := call2.call_args;
     bool_transition(same_length(call_args1, call_args2)) -> True | False;
     ( INDEX(i, call_args1: expr_equal(tenv, call_args1[i], call_args2[i]) -> args_equal[i]) )
-    { ([_]) };
+      @math_layout ([_]);
     call_params1 := call1.params;
     call_params2 := call2.params;
     bool_transition(same_length(call_params1, call_params2)) -> True | False;
     ( INDEX(i, call_params1: expr_equal(tenv, call_params1[i], call_params2[i]) -> params_equal[i]) )
-    { ([_]) };
+      @math_layout ([_]);
     --
     list_and(args_equal) && list_and(params_equal);
   }
@@ -12722,7 +11835,7 @@ typing function expr_equal_case(tenv: static_envs, e1: expr, e2: expr) ->
     fields1 =: list_combine(field_names1, field_types1);
     fields2 =: list_combine(field_names2, field_types2);
     ( INDEX(i, fields1: expr_equal(tenv, field_types1[i], field_types2[i]) -> True | False, TypeErrorConfig()) )
-    { ([_]) };
+      @math_layout ([_]);
     --
     True;
   }
@@ -12730,11 +11843,9 @@ typing function expr_equal_case(tenv: static_envs, e1: expr, e2: expr) ->
 
 typing function pattern_equal(tenv: static_envs, p1: pattern, p2: pattern) ->
   (b: Bool) | type_error
-{
-  "tests whether {p1} is equivalent to {p2} in {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "testing whether {p1} is equivalent to {p2} in {tenv} yields",
-} =
+  @description "tests whether {p1} is equivalent to {p2} in {tenv} and yields the result in {b}.
+  \ProseOtherwiseTypeError"
+  @transition "testing whether {p1} is equivalent to {p2} in {tenv} yields" =
   case all {
     p1 = Pattern_All;
     p2 = Pattern_All;
@@ -12791,12 +11902,10 @@ typing function pattern_equal(tenv: static_envs, p1: pattern, p2: pattern) ->
 
 typing function pattern_matcher_equal(tenv: static_envs, pattern_matcher1: pattern_matcher, pattern_matcher2: pattern_matcher) ->
   (b: Bool) | type_error
-{
-  "tests whether the pattern matcher {pattern_matcher1} is equivalent
+  @description "tests whether the pattern matcher {pattern_matcher1} is equivalent
   to the pattern matcher given by {pattern_matcher2} in {tenv} and yields the
-  result in {b}. \ProseOtherwiseTypeError",
-  prose_transition = "testing whether the pattern matcher given by {pattern_matcher1} is equivalent to {pattern_matcher2} in {tenv} yields",
-} =
+  result in {b}. \ProseOtherwiseTypeError"
+  @transition "testing whether the pattern matcher given by {pattern_matcher1} is equivalent to {pattern_matcher2} in {tenv} yields" =
   pattern_matcher1 =: (ps1, pk1);
   pattern_matcher2 =: (ps2, pk2);
   bool_transition(same_length(ps1, ps2)) -> True | False;
@@ -12807,13 +11916,11 @@ typing function pattern_matcher_equal(tenv: static_envs, pattern_matcher1: patte
 
 typing function type_equal(tenv: static_envs, t1: ty, t2: ty) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether {t1} and {t2} are
+  @description "conservatively tests whether {t1} and {t2} are
   \equivalenttypesterm{} in the \staticenvironmentterm{}
   {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {t1} and {t2} are \equivalenttypesterm{} in {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {t1} and {t2} are \equivalenttypesterm{} in {tenv} yields" =
   case different_labels {
     ast_label(t1) != ast_label(t2);
     --
@@ -12908,13 +12015,11 @@ typing function type_equal(tenv: static_envs, t1: ty, t2: ty) ->
 
 typing function bitwidth_equal(tenv: static_envs, w1: expr, w2: expr) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the bitwidth expression
+  @description "conservatively tests whether the bitwidth expression
   {w1} is equivalent to the bitwidth expression {w2} in
   environment {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether the bitwidth given by {w1} is equivalent to the bitwidth given by {w2} in environment {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether the bitwidth given by {w1} is equivalent to the bitwidth given by {w2} in environment {tenv} yields" =
   expr_equal(tenv, w1, w2) -> b;
   --
   b;
@@ -12922,13 +12027,11 @@ typing function bitwidth_equal(tenv: static_envs, w1: expr, w2: expr) ->
 
 typing function bitfields_equal(tenv: static_envs, bf1: list0(bitfield), bf2: list0(bitfield)) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the list of bitfields
+  @description "conservatively tests whether the list of bitfields
   {bf1} is equivalent to the list of bitfields {bf2} in
   environment {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {bf1} are equivalent to {bf2} in environment {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {bf1} are equivalent to {bf2} in environment {tenv} yields" =
   bool_transition(same_length(bf1, bf2)) -> True | False;
   INDEX(i, bf1: bitfield_equal(tenv, bf1[i], bf2[i]) -> bf_equal[i]);
   --
@@ -12937,13 +12040,11 @@ typing function bitfields_equal(tenv: static_envs, bf1: list0(bitfield), bf2: li
 
 typing function bitfield_equal(tenv: static_envs, bf1: bitfield, bf2: bitfield) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the bitfield {bf1} is
+  @description "conservatively tests whether the bitfield {bf1} is
   equivalent to the bitfield {bf2} in environment {tenv}
   and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {bf1} is equivalent to {bf2} in environment {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {bf1} is equivalent to {bf2} in environment {tenv} yields" =
   case different_labels {
     ast_label(bf1) != ast_label(bf2);
     --
@@ -12982,13 +12083,11 @@ typing function bitfield_equal(tenv: static_envs, bf1: bitfield, bf2: bitfield) 
 
 typing function constraints_equal(tenv: static_envs, cs1: list0(int_constraint), cs2: list0(int_constraint)) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the constraint list {cs1}
+  @description "conservatively tests whether the constraint list {cs1}
   is equivalent to the constraint list {cs2} in
   environment {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {cs1} is equivalent to {cs2} in environment {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {cs1} is equivalent to {cs2} in environment {tenv} yields" =
   bool_transition(same_length(cs1, cs2)) -> True | False;
   INDEX(i, cs1: constraint_equal(tenv, cs1[i], cs2[i]) -> cs_equal[i]);
   --
@@ -12997,13 +12096,11 @@ typing function constraints_equal(tenv: static_envs, cs1: list0(int_constraint),
 
 typing function constraint_equal(tenv: static_envs, c1: int_constraint, c2: int_constraint) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the constraint {c1} is
+  @description "conservatively tests whether the constraint {c1} is
   equivalent to the constraint {c2} in environment
   {tenv} and yields the result in {b}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {c1} is equivalent to {c2} in environment {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {c1} is equivalent to {c2} in environment {tenv} yields" =
   case different_labels {
     ast_label(c1) != ast_label(c2);
     --
@@ -13030,28 +12127,24 @@ typing function constraint_equal(tenv: static_envs, c1: int_constraint, c2: int_
 
 typing function slices_equal(tenv: static_envs, slices1: list0(slice), slices2: list0(slice)) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the list of slices
+  @description "conservatively tests whether the list of slices
   {slices1} is equivalent to the list of slices
   {slices2} in environment {tenv} and yields the result
-  in {b}.  \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {slices1} is equivalent to {slices2} in environment {tenv} yields",
-} =
+  in {b}.  \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {slices1} is equivalent to {slices2} in environment {tenv} yields" =
   bool_transition(same_length(slices1, slices2)) -> True | False;
   ( INDEX(i, slices1: slice_equal(tenv, slices1[i], slices2[i]) -> equal_at_index[i]) )
-  { ([_]) };
+    @math_layout ([_]);
   --
   list_and(equal_at_index);
 ;
 
 typing function slice_equal(tenv: static_envs, slice1: slice, slice2: slice) ->
          (b: Bool) | type_error
-{
-  "conservatively tests whether the slice {slice1} is
+  @description "conservatively tests whether the slice {slice1} is
   equivalent to the slice {slice2} in environment {tenv}
-  and yields the result in {b}. \ProseOtherwiseTypeError",
-  prose_transition = "conservatively testing whether {slice1} is equivalent to {slice2} in environment {tenv} yields",
-} =
+  and yields the result in {b}. \ProseOtherwiseTypeError"
+  @transition "conservatively testing whether {slice1} is equivalent to {slice2} in environment {tenv} yields" =
   case single_expr {
     slice1 =: Slice_Single(e1);
     slice2 =: Slice_Single(e2);
@@ -13086,50 +12179,38 @@ typing function slice_equal(tenv: static_envs, slice1: slice, slice2: slice) ->
 ;
 
 typing function mul_monomials(m1: unitary_monomial, m2: unitary_monomial) -> (m: unitary_monomial)
-{
-  "multiplies the unitary monomial {m1} with the unitary monomial {m2},
-  yielding the unitary monomial {m}.",
-  prose_transition = "multiplying {m1} with {m2} yields",
-}; // This function is defined by a table in LaTeX; no rule needed.
+  @description "multiplies the unitary monomial {m1} with the unitary monomial {m2},
+  yielding the unitary monomial {m}."
+  @transition "multiplying {m1} with {m2} yields"; // This function is defined by a table in LaTeX; no rule needed.
 
 typing function add_polynomials(p1: polynomial, p2: polynomial) -> (p: polynomial)
-{
-  "adds the polynomial {p1} with the polynomial {p2},
-  yielding the polynomial {p}.",
-  prose_application = "the sum of {p1} and {p2}",
-  prose_transition = "adding {p1} with {p2} yields",
-}; // This function is defined by a table in LaTeX; no rule needed.
+  @description "adds the polynomial {p1} with the polynomial {p2},
+  yielding the polynomial {p}."
+  @application "the sum of {p1} and {p2}"
+  @transition "adding {p1} with {p2} yields"; // This function is defined by a table in LaTeX; no rule needed.
 
 typing function mul_polynomials(p1: polynomial, p2: polynomial) -> (p: polynomial)
-{
-  "multiplies the polynomial {p1} with the polynomial {p2}, yielding the polynomial {p}.",
-  prose_application = "the multiplication of {p1} with {p2},",
-  prose_transition = "multiplying {p1} with {p2} yields"
-}; // This function is defined by a table in LaTeX; no rule needed.
+  @description "multiplies the polynomial {p1} with the polynomial {p2}, yielding the polynomial {p}."
+  @application "the multiplication of {p1} with {p2},"
+  @transition "multiplying {p1} with {p2} yields"; // This function is defined by a table in LaTeX; no rule needed.
 
 typing function polynomial_divide_by_term(p1: polynomial, m: unitary_monomial, f: Q) ->
   (p_opt: option(polynomial))
-{
-  "returns the result of dividing the polynomial {p1} by the unitary monomial {m} multiplied by {f}.
-  If the division can be performed, the result is a polynomial, and otherwise it is $\none$.",
-  prose_transition = "returning the result of dividing {p1} by {m} multiplied by {f} yields",
-  math_layout = ([_,_,_], _),
-}; // This function is expressed directly in LaTeX; no rule needed.
+  @description "returns the result of dividing the polynomial {p1} by the unitary monomial {m} multiplied by {f}.
+  If the division can be performed, the result is a polynomial, and otherwise it is $\none$."
+  @transition "returning the result of dividing {p1} by {m} multiplied by {f} yields"
+  @math_layout ([_,_,_], _); // This function is expressed directly in LaTeX; no rule needed.
 
 // TODO: define this operator in terms of sort and then remove it.
 operator sort_monomial_bindings(monoms: list0((unitary_monomial, Q))) -> list0((unitary_monomial, Q))
-{
-  math_macro = \sortmonomialbindings,
-  prose_application = "{monoms} sorted",
-};
+  @math_macro \sortmonomialbindings
+  @application "{monoms} sorted";
 
 typing function polynomial_to_expr(p: polynomial) ->
          (e: expr)
-{
-  "transforms a polynomial {p} into the corresponding expression {e}.",
-  prose_transition = "transforming {p} yields",
-  prose_application = "the expression corresponding to {p}",
-} =
+  @description "transforms a polynomial {p} into the corresponding expression {e}."
+  @transition "transforming {p} yields"
+  @application "the expression corresponding to {p}" =
   case empty {
     bindings(p) = empty_list;
     --
@@ -13145,33 +12226,29 @@ typing function polynomial_to_expr(p: polynomial) ->
       s1 = equal_sign,
       ELint(zero),
       if_then_else(s1 = positive_sign, e1, E_Unop(NEG, e1)))
-    { (_, [_]) };
+      @math_layout (_, [_]);
     --
     e;
   }
 ;
 
 constant compare_identifier : fun Identifier -> Sign
-{
-  "identifier comparison",
-};
+  @description "identifier comparison";
 
 typing function compare_monomial_bindings(
   (m1: unitary_monomial, q1: Q),
   (m2: unitary_monomial, q2: Q)) ->
          (s: Sign)
-{
-  "compares two unitary monomial bindings given by $(\vmone,
+  @description "compares two unitary monomial bindings given by $(\vmone,
   \vqone)$ and $(\vmtwo, \vqtwo)$ and yields in {s} $-1$
   to mean that the first monomial binding should be
   ordered before the second, $0$ to mean that any
   ordering of the monomial bindings is acceptable, and
   $1$ to mean that the second monomial binding should be
-  ordered before the first.",
-  prose_application = "the sign comparing the unitary monomial binding {m1} and {q1} to the unitary monomial binding {m2} and {q2}",
-  prose_transition = "comparing the unitary monomial binding {m1} and {q1} to the unitary monomial binding {m2} and {q2} yields",
-  math_layout = ([_,_],_)
-} =
+  ordered before the first."
+  @application "the sign comparing the unitary monomial binding {m1} and {q1} to the unitary monomial binding {m2} and {q2}"
+  @transition "comparing the unitary monomial binding {m1} and {q1} to the unitary monomial binding {m2} and {q2} yields"
+  @math_layout ([_,_],_) =
   case equal_monomials {
     m1 = m2;
     --
@@ -13190,7 +12267,7 @@ typing function compare_monomial_bindings(
       k_only_in_m2 : positive_sign,
       k_only_in_m1 : negative_sign,
       k_in_both_m1_m2 : if map_apply(m1, k) > map_apply(m2, k) then positive_sign else negative_sign,
-    ) { (_, [_,_,([_], [_])]) };
+    ) @math_layout (_, [_,_,([_], [_])]);
     --
     s;
   }
@@ -13198,17 +12275,15 @@ typing function compare_monomial_bindings(
 
 typing function monomials_to_expr(monoms: list0((unitary_monomial, Q))) ->
          (e: expr, s: Sign)
-{
-  "transforms a list consisting of pairs of unitary
+  @description "transforms a list consisting of pairs of unitary
   monomials and rational factors {monoms} (so, general
   monomials), into an expression {e}, which represents
   the absolute value of the sum of all the monomials,
   and a sign value {s}, which indicates the sign of the
-  resulting sum.",
-  prose_application = "{monoms} as expressions",
-  prose_transition = "transforming {monoms} into an expression that represents the absolute value of the sum of all the monomials,
-    and a sign value that indicates the sign of the resulting sum yields",
-} =
+  resulting sum."
+  @application "{monoms} as expressions"
+  @transition "transforming {monoms} into an expression that represents the absolute value of the sum of all the monomials,
+    and a sign value that indicates the sign of the resulting sum yields" =
   case empty {
     monoms = empty_list;
     --
@@ -13228,16 +12303,14 @@ typing function monomials_to_expr(monoms: list0((unitary_monomial, Q))) ->
 
 typing function monomial_to_expr(e: expr, q: Q) ->
          (new_e: expr, s: Sign)
-{
-  "transforms an expression {e} and rational {q} into the
+  @description "transforms an expression {e} and rational {q} into the
   expression {new_e}, which represents the absolute
   value of {e} multiplied by {q}, and the sign of {q} as
-  {s}.",
-  prose_application = "{e} and {q}
+  {s}."
+  @application "{e} and {q}
     transformed into an expression for the absolute value of {e} multiplied by {q}
-    and the corresponding sign",
-  prose_transition = "transforming {e} and {q} yields",
-} =
+    and the corresponding sign"
+  @transition "transforming {e} and {q} yields" =
   case q_zero {
     q = rational_zero;
     --
@@ -13270,12 +12343,10 @@ typing function monomial_to_expr(e: expr, q: Q) ->
 ;
 
 typing function sym_mul_expr(e1: expr, e2: expr) -> (e: expr)
-{
-  "symbolically multiplies expressions {e1} and {e2},
-  simplifying away a literal \texttt{1} operand when present.",
-  prose_application = "the symbolic product of {e1} and {e2}",
-  prose_transition = "symbolically multiplying {e1} by {e2} yields",
-} =
+  @description "symbolically multiplies expressions {e1} and {e2},
+  simplifying away a literal \texttt{1} operand when present."
+  @application "the symbolic product of {e1} and {e2}"
+  @transition "symbolically multiplying {e1} by {e2} yields" =
   case one_operand {
     binary_or(e1 = ELint(one), e2 = ELint(one));
     --
@@ -13291,13 +12362,11 @@ typing function sym_mul_expr(e1: expr, e2: expr) -> (e: expr)
 
 typing function sym_add_expr(e1: expr, s1: Sign, e2: expr, s2: Sign) ->
          (e: expr, s: Sign)
-{
-  "symbolically sums the expressions {e1} and {e2} with
+  @description "symbolically sums the expressions {e1} and {e2} with
   respective signs {s1} and {s2}, yielding the expression
-  {e} and sign {s}.",
-  prose_application = "the symbolic sum of {e1} with sign {s1} and {e2} with sign {s2}",
-  prose_transition = "symbolically summing {e1} and {s1} with {e2}  and {s2} yields",
-} =
+  {e} and sign {s}."
+  @application "the symbolic sum of {e1} with sign {s1} and {e2} with sign {s2}"
+  @transition "symbolically summing {e1} and {s1} with {e2}  and {s2} yields" =
   case zero {
     binary_or(s1 = equal_sign, s2 = equal_sign);
     (e, s) := if (s1 = equal_sign) then (e2, s2) else (e1, s1);
@@ -13320,14 +12389,12 @@ typing function sym_add_expr(e1: expr, s1: Sign, e2: expr, s2: Sign) ->
 
 typing function unitary_monomials_to_expr(monoms: list0((Identifier, N))) ->
          (e: expr)
-{
-  "transforms a list of single-variable unitary monomials
+  @description "transforms a list of single-variable unitary monomials
   {monoms} into an expression {e}. Intuitively, {monoms}
   represent a multiplication of the single-variable
-  unitary monomials.",
-  prose_application = "the expression for {monoms}",
-  prose_transition = "transforming a list of single-variable unitary monomials given by {monoms} into an expression yields",
-} =
+  unitary monomials."
+  @application "the expression for {monoms}"
+  @transition "transforming a list of single-variable unitary monomials given by {monoms} into an expression yields" =
   case empty {
     monoms = empty_list;
     --
@@ -13375,13 +12442,11 @@ typing function unitary_monomials_to_expr(monoms: list0((Identifier, N))) ->
 
 typing function type_of(tenv: static_envs, s: Identifier) ->
          (ty: ty) | type_error
-{
-  "looks up the \staticenvironmentterm{} {tenv} for a type {ty}
+  @description "looks up the \staticenvironmentterm{} {tenv} for a type {ty}
   associated with an identifier {s}. The result is
   \typingerrorterm{} if {s} is not associated with any
-  type.",
-  prose_transition = "looking up {tenv} for the type associated with {s} yields",
-} =
+  type."
+  @transition "looking up {tenv} for the type associated with {s} yields" =
   case local {
     tenv.static_envs_L.local_storage_types(s) =: (ty, _);
     --
@@ -13405,12 +12470,10 @@ typing function type_of(tenv: static_envs, s: Identifier) ->
 
 typing function normalize_opt(tenv: static_envs, e: expr) ->
          (new_e_opt: option(expr)) | type_error
-{
-  "is similar to $\normalize$, except that it returns
+  @description "is similar to $\normalize$, except that it returns
   $\none$ when {e} is not an expression that can be
-  symbolically simplified. \ProseOtherwiseTypeError",
-  prose_transition = "normalizing {e} in the context of {tenv} yields",
-} =
+  symbolically simplified. \ProseOtherwiseTypeError"
+  @transition "normalizing {e} in the context of {tenv} yields" =
   to_ir(tenv, e) -> some(p) | none, TypeErrorConfig();
   // to_ir(tenv, e) -> CannotBeTransformed;
   normalize(tenv, e) -> new_e;
@@ -13423,16 +12486,14 @@ typing function normalize_opt(tenv: static_envs, e: expr) ->
 
 typing function symdom_subset_unions(tenv: static_envs, sd1: symdom_or_top, sd2: symdom_or_top) ->
          (b: Bool)
-{
-  "conservatively tests whether the set of integers
+  @description "conservatively tests whether the set of integers
   represented by {sd1} is a subset of the set of
   integers represented by {sd2}, in the context of the
   \staticenvironmentterm{} {tenv}, yielding the result
-  in {b}.",
-  prose_application = "the integers represented by {sd1} are a subset of those represented by {sd2} in {tenv}",
-  prose_transition = "conservatively testing whether the set of integers represented by {sd1} is a subset
-    of the set of integers represented by {sd2}, in the context of {tenv} yields",
-} =
+  in {b}."
+  @application "the integers represented by {sd1} are a subset of those represented by {sd2} in {tenv}"
+  @transition "conservatively testing whether the set of integers represented by {sd1} is a subset
+    of the set of integers represented by {sd2}, in the context of {tenv} yields" =
   case right_top {
     sd2 = Top;
     --
@@ -13452,7 +12513,7 @@ typing function symdom_subset_unions(tenv: static_envs, sd1: symdom_or_top, sd2:
     symdom_normalize(symdoms1) -> symdoms1n;
     symdom_normalize(symdoms2) -> symdoms2n;
     b := list_forall(s1, symdoms1n, list_exists(s2, symdoms2n, symdom_subset(tenv, s1, s2)))
-    { (_, _) };
+      @math_layout (_, _);
     --
     b;
   }
@@ -13460,17 +12521,15 @@ typing function symdom_subset_unions(tenv: static_envs, sd1: symdom_or_top, sd2:
 
 typing function symdom_normalize(symdoms: list1(symdom)) ->
          (new_symdoms: list1(symdom))
-{
-  "transforms the list of symbolic domain {symdoms} into
+  @description "transforms the list of symbolic domain {symdoms} into
   an equivalent list of symbolic domains {new_symdoms}
   (in the sense that they both represent the same set of
   integers) where all symbolic finite set integer
   domains are merged into a single symbolic finite set
   integer domain whose set of integers is the union of
   the sets of integers in the merged symbolic finite set
-  integer domains.",
-  prose_transition = "transforming {symdoms} into an equivalent list of symbolic domains yields",
-} =
+  integer domains."
+  @transition "transforming {symdoms} into an equivalent list of symbolic domains yields" =
   finite_sets := list_map(sd, symdoms, if sd =: Finite(s) then s else empty_set);
   finite_set := set_as_finite(union_list(finite_sets));
   others := list_filter(sd, symdoms, not(sd = Finite(_)));
@@ -13486,13 +12545,11 @@ typing function symdom_normalize(symdoms: list1(symdom)) ->
 
 typing function symdom_of_type(tenv: static_envs, t: ty) ->
          (d: symdom_or_top)
-{
-  "transforms a type {t} in a \staticenvironmentterm{}
+  @description "transforms a type {t} in a \staticenvironmentterm{}
   {tenv} into a symbolic domain {d}. It assumes its
   input type has an \underlyingtypeterm{} which is an
-  integer.",
-  prose_transition = "transforming {t} in the context of {tenv} into a symbolic domain yields",
-} =
+  integer."
+  @transition "transforming {t} in the context of {tenv} into a symbolic domain yields" =
   case int_unconstrained {
     t = unconstrained_integer;
     --
@@ -13524,13 +12581,11 @@ typing function symdom_of_type(tenv: static_envs, t: ty) ->
 
 typing function symdom_of_width_expr(e: expr) ->
          (d: symdom_or_top)
-{
-  "assigns a symbolic domain {d} to an \underline{integer
+  @description "assigns a symbolic domain {d} to an \underline{integer
   typed} expression {e}, where {e} is assumed to be the
   expression conveying the width of a
-  \bitvectortypeterm.",
-  prose_transition = "assigning a symbolic domain to {e} yields",
-} =
+  \bitvectortypeterm."
+  @transition "assigning a symbolic domain to {e} yields" =
   d := Subdomains(make_singleton_list(ConstrainedDom(Constraint_Exact(e))));
   --
   d;
@@ -13538,14 +12593,12 @@ typing function symdom_of_width_expr(e: expr) ->
 
 typing function symdom_of_constraint(tenv: static_envs, c: int_constraint) ->
          (d: symdom)
-{
-  "transforms an integer constraint {c} into a symbolic
+  @description "transforms an integer constraint {c} into a symbolic
   domain {d} in the context of the
   \staticenvironmentterm{} {tenv}. It produces $\Top$
   when the expressions involved in the integer
-  constraints cannot be simplified to integers.",
-  prose_transition = "transforming {c} into a symbolic domain in the context of {tenv} yields",
-} =
+  constraints cannot be simplified to integers."
+  @transition "transforming {c} into a symbolic domain in the context of {tenv} yields" =
   case exact_top {
     c =: Constraint_Exact(e);
     symdom_eval(tenv, e) -> Top | ;
@@ -13586,13 +12639,11 @@ typing function symdom_of_constraint(tenv: static_envs, c: int_constraint) ->
 
 typing function symdom_eval(tenv: static_envs, e: expr) ->
          (n: Z) | constants_set(Top)
-{
-  "\symbolicallysimplifiesterm{} the
+  @description "\symbolicallysimplifiesterm{} the
   \underline{integer-typed} expression {e} and returns
   the resulting integer or $\Top$ if the result of the
-  simplification is not an integer.",
-  prose_transition = "\symbolicallysimplifyingterm{} {e} yields",
-} =
+  simplification is not an integer."
+  @transition "\symbolicallysimplifyingterm{} {e} yields" =
   case integer {
     normalize(tenv, e) -> e1;
     static_eval(tenv, e1) -> L_Int(n);
@@ -13611,18 +12662,16 @@ typing function symdom_eval(tenv: static_envs, e: expr) ->
 
 typing function symdom_subset(tenv: static_envs, cd1: symdom, cd2: symdom) ->
          (b: Bool)
-{
-  "conservatively tests whether the values represented by
+  @description "conservatively tests whether the values represented by
   the \symbolicdomainterm{} {cd1} are a subset of the
   values represented by the \symbolicdomainterm{} {cd2}
   in any environment consisting of the
   \staticenvironmentterm{} {tenv}, yielding the result
-  in {b}.",
-  prose_transition = "conservatively testing whether the values represented by {cd1}
+  in {b}."
+  @transition "conservatively testing whether the values represented by {cd1}
     are a subset of the values represented by {cd2} in any environment consisting
-    of {tenv} yields",
-  prose_application = "{cd1} represents a subset of the values of {cd2} in the context of {tenv}",
-} =
+    of {tenv} yields"
+  @application "{cd1} represents a subset of the values of {cd2} in the context of {tenv}" =
   case finite_finite {
     cd1 =: Finite(s1);
     cd2 =: Finite(s2);
@@ -13676,16 +12725,14 @@ typing function symdom_subset(tenv: static_envs, cd1: symdom, cd2: symdom) ->
 
 typing function approx_constraints(tenv: static_envs, approx: constants_set(Over,Under), cs: list0(int_constraint)) ->
          (s: option(powerset_finite(Z)))
-{
-  "conservatively approximates the non-empty list of
+  @description "conservatively approximates the non-empty list of
   constraints {cs} by a set of integers. The
   approximation is over all environments consisting of
   the \staticenvironmentterm{} {tenv}. The approximation
   is either overapproximation or underapproximation,
-  based on the \approximationdirectionterm{} {approx}.",
-  prose_application = "a conservative approximation of {cs} by a set of integers",
-  prose_transition = "conservatively approximating {cs} by a set of integers yields",
-} =
+  based on the \approximationdirectionterm{} {approx}."
+  @application "a conservative approximation of {cs} by a set of integers"
+  @transition "conservatively approximating {cs} by a set of integers yields" =
   case empty {
     cs = empty_list;
     --
@@ -13723,18 +12770,16 @@ typing function approx_constraints(tenv: static_envs, approx: constants_set(Over
 
 typing function approx_constraint(tenv: static_envs, approx: constants_set(Over,Under), c: int_constraint) ->
          (s: option(powerset(Z)))
-{
-  "conservatively approximates the constraint {c} by a
+  @description "conservatively approximates the constraint {c} by a
   set of integers. The approximation is over all
   environments that consist of the
   \staticenvironmentterm{} {tenv}. The approximation is
   either overapproximation or underapproximation, based
   on the \approximationdirectionterm{} {approx}.
   If {c} can be approximated, the result is the approximating set in an optional.
-  Otherwise, the result is $\none$.",
-  prose_application = "a conservative approximation of {c} by a set of integers",
-  prose_transition = "conservatively approximating {c} by a set of integers yields",
-} =
+  Otherwise, the result is $\none$."
+  @application "a conservative approximation of {c} by a set of integers"
+  @transition "conservatively approximating {c} by a set of integers yields" =
   case exact {
     c =: Constraint_Exact(e);
     approx_expr(tenv, approx, e) -> s_opt;
@@ -13776,12 +12821,10 @@ typing function approx_constraint(tenv: static_envs, approx: constants_set(Over,
 
 typing function make_interval(approx: constants_set(Over,Under), z1: Z, z2: Z) ->
          (s_opt: option(powerset(Z)))
-{
-  "returns the interval between the integers {z1} and
-  {z2}, or an approximation based on {approx}.",
-  prose_application = "the interval between {z1} and {z2}",
-  prose_transition = "returning the interval between {z1} and {z2} yields",
-} =
+  @description "returns the interval between the integers {z1} and
+  {z2}, or an approximation based on {approx}."
+  @application "the interval between {z1} and {z2}"
+  @transition "returning the interval between {z1} and {z2} yields" =
   case interval {
     z1 <= z2;
     --
@@ -13798,15 +12841,13 @@ typing function make_interval(approx: constants_set(Over,Under), z1: Z, z2: Z) -
 
 typing function approx_expr_min(tenv: static_envs, e: expr) ->
          (z_opt: option(Z))
-{
-  "approximates the minimal integer represented by the
+  @description "approximates the minimal integer represented by the
   expression {e} in any environment consisting of the
   \staticenvironmentterm{} {tenv}.
-  The result is an integer, or $\none$ if approximation fails.",
-  prose_application = "a conservative approximation of the minimal integer represented by {e} in {tenv}",
-  prose_transition = "approximating the minimal integer represented by {e} in any environment consisting
-    of {tenv} yields",
-} =
+  The result is an integer, or $\none$ if approximation fails."
+  @application "a conservative approximation of the minimal integer represented by {e} in {tenv}"
+  @transition "approximating the minimal integer represented by {e} in any environment consisting
+    of {tenv} yields" =
   approx_expr(tenv, Over, e) -> some(s) | none;
   --
   some(set_min(s));
@@ -13814,15 +12855,13 @@ typing function approx_expr_min(tenv: static_envs, e: expr) ->
 
 typing function approx_expr_max(tenv: static_envs, e: expr) ->
          (z_opt: option(Z))
-{
-  "approximates the maximal integer represented by the
+  @description "approximates the maximal integer represented by the
   expression {e} in any environment consisting of the
   \staticenvironmentterm{} {tenv}.
-  The result is an integer, or $\none$ if approximation fails.",
-  prose_application = "a conservative approximation of the maximal integer represented by {e} in {tenv}",
-  prose_transition = "approximating the maximal integer represented by {e} in any environment consisting
-    of {tenv} yields",
-} =
+  The result is an integer, or $\none$ if approximation fails."
+  @application "a conservative approximation of the maximal integer represented by {e} in {tenv}"
+  @transition "approximating the maximal integer represented by {e} in any environment consisting
+    of {tenv} yields" =
   approx_expr(tenv, Over, e) -> some(s) | none;
   --
   some(set_max(s));
@@ -13830,12 +12869,10 @@ typing function approx_expr_max(tenv: static_envs, e: expr) ->
 
 typing function approx_bottom_top(approx: constants_set(Under,Over)) ->
          (s_opt: option(powerset_finite(Z)))
-{
-  "returns either the empty set in an optional, if {approx} is $\Under$,
-  and $\none$ otherwise.",
-  prose_application = "either the empty set or $\none$, depending on {approx}",
-  prose_transition = "returning either the empty set or $\none$, depending on {approx} yields",
-} =
+  @description "returns either the empty set in an optional, if {approx} is $\Under$,
+  and $\none$ otherwise."
+  @application "either the empty set or $\none$, depending on {approx}"
+  @transition "returning either the empty set or $\none$, depending on {approx} yields" =
   case under {
     --
     some(empty_set);
@@ -13850,34 +12887,30 @@ typing function approx_bottom_top(approx: constants_set(Under,Over)) ->
 
 typing function intset_to_constraints(s: powerset_finite(Z)) ->
          (cs: list0(int_constraint))
-{
-  "converts a finite set of integers {s} into an
-  equivalent list of constraints.",
-  prose_application = "the list of constraints that are equivalent to {s}",
-  prose_transition = "converting {s} into an equivalent list of constraints yields",
-} =
+  @description "converts a finite set of integers {s} into an
+  equivalent list of constraints."
+  @application "the list of constraints that are equivalent to {s}"
+  @transition "converting {s} into an equivalent list of constraints yields" =
   s =: union_list_finite(ranges);
   list_forall(s1, ranges, list_forall(s2, ranges, implies(subseteq(s1, s2), s1 = s2)));
   cs := list_map(range, ranges,
     if (range =: match_set(v))
     then AbbrevConstraintExact(ELint(v))
     else AbbrevConstraintRange(ELint(set_min(range)), ELint(set_max(range))))
-  { (_, (_, _, [_]))};
+    @math_layout (_, (_, _, [_]));
   --
   cs;
 ;
 
 typing function approx_expr(tenv: static_envs, approx: constants_set(Over,Under), e: expr) ->
          (s_opt: option(powerset_finite(Z)))
-{
-  "conservatively approximates the expression {e} by a
+  @description "conservatively approximates the expression {e} by a
   set of integers in the \staticenvironmentterm{}
   {tenv}. The approximation is either overapproximation
   or underapproximation, based on the
-  \approximationdirectionterm{} {approx}.",
-  prose_application = "a conservative approximation of {e} by a set of integers in {tenv}",
-  prose_transition = "conservatively approximating {e} by a set of integers in {tenv} yields",
-} =
+  \approximationdirectionterm{} {approx}."
+  @application "a conservative approximation of {e} by a set of integers in {tenv}"
+  @transition "conservatively approximating {e} by a set of integers in {tenv} yields" =
   case literal_int {
     e =: E_Literal(L_Int(z));
     --
@@ -13926,7 +12959,7 @@ typing function approx_expr(tenv: static_envs, approx: constants_set(Over,Under)
     cs1 := intset_to_constraints(s1);
     cs2 := intset_to_constraints(s2);
     approx_constraint_binop(tenv, approx, op, cs1, cs2) -> some((cs, plf)) | none
-    { [_] };
+      @math_layout [_];
     binary_or(plf = Precision_Full, (plf = Precision_Lost && approx = Under));
     approx_constraints(tenv, approx, cs) -> s_approx;
     --
@@ -13940,7 +12973,7 @@ typing function approx_expr(tenv: static_envs, approx: constants_set(Over,Under)
     cs1 := intset_to_constraints(s1);
     cs2 := intset_to_constraints(s2);
     approx_constraint_binop(tenv, approx, op, cs1, cs2) -> some((cs_unused, plf)) | none
-    { [_] };
+      @math_layout [_];
     plf = Precision_Lost && approx = Over;
     --
     none;
@@ -13965,21 +12998,19 @@ typing function approx_expr(tenv: static_envs, approx: constants_set(Over,Under)
 
 typing function approx_constraint_binop(tenv: static_envs, approx: constants_set(Over,Under), op: binop, s1: list0(int_constraint), s2: list0(int_constraint)) ->
          option((s: list0(int_constraint), plf: precision_loss_indicator))
-{
-  "approximates the application of the binary operator
+  @description "approximates the application of the binary operator
   {op} to lists of constraints {s1} and {s2} with the
   \approximationdirectionterm{} {approx} in the context
   of the static environment {tenv}, resulting in the
   list of constraints and \precisionlossindicatorterm{},
-  or $\none$ if the result could not be overapproximated.",
-  prose_application = "a conservative approximation of applying {op} to {s1} and {s2}",
-  prose_transition = "approximating the application of {op} to
+  or $\none$ if the result could not be overapproximated."
+  @application "a conservative approximation of applying {op} to {s1} and {s2}"
+  @transition "approximating the application of {op} to
     {s1} and
     {s2} with
     the \approximationdirectionterm{} given by {approx}
-    in the context of {tenv} yields",
-  math_layout = [ [_,_,_,_,_],_],
-} =
+    in the context of {tenv} yields"
+  @math_layout [ [_,_,_,_,_],_] =
   case over {
     approx = Over;
     annotate_constraint_binop(Over, tenv, op, s1, s2) -> (s, plf);
@@ -14011,15 +13042,13 @@ typing function approx_constraint_binop(tenv: static_envs, approx: constants_set
 
 typing function approx_type(tenv: static_envs, approx: constants_set(Over,Under), t: ty) ->
          (s: option(powerset_finite(Z)))
-{
-  "conservatively approximates the type {t} by a set of
+  @description "conservatively approximates the type {t} by a set of
   integers in the \staticenvironmentterm{} {tenv}.
   The approximation is either overapproximation or
   underapproximation, based on the
-  \approximationdirectionterm{} {approx}.",
-  prose_application = "a conservative approximation of {t} by a set of integers in {tenv}",
-  prose_transition = "conservatively approximating {t} by a set of integers in {tenv} yields",
-} =
+  \approximationdirectionterm{} {approx}."
+  @application "a conservative approximation of {t} by a set of integers in {tenv}"
+  @transition "conservatively approximating {t} by a set of integers in {tenv} yields" =
   case named {
     is_named(t) -> True;
     make_anonymous(tenv, t) -> t1;
@@ -14045,20 +13074,18 @@ typing function approx_type(tenv: static_envs, approx: constants_set(Over,Under)
 
 typing function constraint_binop(op: binop, cs1: list0(int_constraint), cs2: list0(int_constraint)) ->
          (new_cs: list0(int_constraint))
-{
-  "symbolically applies the binary operation {op} to the
+  @description "symbolically applies the binary operation {op} to the
   lists of integer constraints {cs1} and {cs2}, yielding
-  the integer constraints {new_cs}.",
-  prose_application = "the integer constraints from symbolically applying {op} to {cs1} and {cs2}",
-  prose_transition = "symbolically applying {op}
-    to {cs1} and {cs2} yields",
-} =
+  the integer constraints {new_cs}."
+  @application "the integer constraints from symbolically applying {op} to {cs1} and {cs2}"
+  @transition "symbolically applying {op}
+    to {cs1} and {cs2} yields" =
   case extremities {
     op in make_set(ADD, DIV, DIVRM, MUL, SHL, SHR, SUB);
     cs := list_cross(cs1, cs2);
     cs =: list_combine(cs_fst, cs_snd);
     extremities := list_map(i, indices(cs), apply_binop_extremities(op, cs_fst[i], cs_snd[i]))
-    { [_] };
+      @math_layout [_];
     --
     list_flatten(extremities);
   }
@@ -14074,7 +13101,7 @@ typing function constraint_binop(op: binop, cs1: list0(int_constraint), cs2: lis
     op = POW;
     cs := list_cross(cs1, cs2);
     cs =: list_combine(cs_fst, cs_snd);
-    pow_cs := list_map(i, indices(cs), constraint_pow(cs_fst[i], cs_snd[i])) { [_] };
+    pow_cs := list_map(i, indices(cs), constraint_pow(cs_fst[i], cs_snd[i])) @math_layout [_];
     --
     list_flatten(pow_cs);
   }
@@ -14082,14 +13109,12 @@ typing function constraint_binop(op: binop, cs1: list0(int_constraint), cs2: lis
 
 typing function apply_binop_extremities(op: binop, c1: int_constraint, c2: int_constraint) ->
          (new_cs: list0(int_constraint))
-{
-  "yields a list of constraints {new_cs} for the
+  @description "yields a list of constraints {new_cs} for the
   constraints {c1} and {c2}, which are needed to include
   range constraints for cases where the binary operation
-  {op} yields a \dynamicerrorterm{}.",
-  prose_application = "the range constraints for {c1} and {c2}",
-  prose_transition = "computing the range constraints for {c1} and {c2} yields",
-} =
+  {op} yields a \dynamicerrorterm{}."
+  @application "the range constraints for {c1} and {c2}"
+  @transition "computing the range constraints for {c1} and {c2} yields" =
   case exact_exact {
     c1 =: Constraint_Exact(a);
     c2 =: Constraint_Exact(c);
@@ -14140,15 +13165,13 @@ typing function apply_binop_extremities(op: binop, c1: int_constraint, c2: int_c
 
 typing function possible_extremities_left(op: binop, a: expr, b: expr) ->
          (extpairs: list0((expr, expr)))
-{
-  "yields a list of pairs of (lower bound/upper bound) expressions {extpairs} given
+  @description "yields a list of pairs of (lower bound/upper bound) expressions {extpairs} given
   the binary operation {op} and pair of expressions {a}
   and {b}, which are needed to form constraints for
   cases where applying {op} to {a} and {b} would lead to
-  a \dynamicerrorterm{}.",
-  prose_transition = "computing the (lower bound/upper bound) pairs of expressions needed to form constraints
-    for cases where applying {op} to {a} and {b} would lead to a \dynamicerrorterm{} yields",
-} =
+  a \dynamicerrorterm{}."
+  @transition "computing the (lower bound/upper bound) pairs of expressions needed to form constraints
+    for cases where applying {op} to {a} and {b} would lead to a \dynamicerrorterm{} yields" =
   case mul {
     op = MUL;
     --
@@ -14164,16 +13187,14 @@ typing function possible_extremities_left(op: binop, a: expr, b: expr) ->
 
 typing function possible_extremities_right(op: binop, c: expr, d: expr) ->
          (extpairs: list0((expr, expr)))
-{
-  "yields a list of pairs of (lower bound/upper bound) expressions {extpairs} given
+  @description "yields a list of pairs of (lower bound/upper bound) expressions {extpairs} given
   the binary operation {op} and pair of expressions {c}
   and {d}, which are needed to form constraints for
   cases where applying {op} to {c} and {d} would lead to
-  a \dynamicerrorterm{}.",
-  prose_transition = "computing the (lower bound/upper bound) pairs of expressions needed to form constraints for cases
+  a \dynamicerrorterm{}."
+  @transition "computing the (lower bound/upper bound) pairs of expressions needed to form constraints for cases
     where applying {op} to {c} and {d}
-    would lead to a \dynamicerrorterm{} yields",
-} =
+    would lead to a \dynamicerrorterm{} yields" =
   case plus {
     op = ADD;
     --
@@ -14207,13 +13228,11 @@ typing function possible_extremities_right(op: binop, c: expr, d: expr) ->
 
 typing function constraint_mod(c: int_constraint) ->
          (new_c: int_constraint)
-{
-  "yields a range constraint {new_c} from $0$ to the
+  @description "yields a range constraint {new_c} from $0$ to the
   expression in {c} that is maximal. This is needed to
-  apply the modulus operation to a pair of constraints.",
-  prose_application = "the range constraint from $0$ to the maximal expression in {c}",
-  prose_transition = "computing the range constraint from $0$ to the maximal expression in {c} yields",
-} =
+  apply the modulus operation to a pair of constraints."
+  @application "the range constraint from $0$ to the maximal expression in {c}"
+  @transition "computing the range constraint from $0$ to the maximal expression in {c} yields" =
   case exact {
     c =: Constraint_Exact(e);
     --
@@ -14229,14 +13248,12 @@ typing function constraint_mod(c: int_constraint) ->
 
 typing function constraint_pow(c1: int_constraint, c2: int_constraint) ->
          (new_cs: list1(int_constraint))
-{
-  "yields a list of range constraints {new_cs} that are
+  @description "yields a list of range constraints {new_cs} that are
   needed to calculate the result of applying a $\POW$
-  operation to the constraints {c1} and {c2}.",
-  prose_application = "the range constraints for applying a $\POW$ operation to {c1} and {c2}",
-  prose_transition = "computing the range constraints needed to calculate the result
-    of applying a $\POW$ operation to {c1} and {c2} yields",
-} =
+  operation to the constraints {c1} and {c2}."
+  @application "the range constraints for applying a $\POW$ operation to {c1} and {c2}"
+  @transition "computing the range constraints needed to calculate the result
+    of applying a $\POW$ operation to {c1} and {c2} yields" =
   case exact_exact {
     c1 =: Constraint_Exact(a);
     c2 =: Constraint_Exact(c);
@@ -14252,7 +13269,7 @@ typing function constraint_pow(c1: int_constraint, c2: int_constraint) ->
     make_list(
       AbbrevConstraintRange(ELint(zero), AbbrevEBinop(POW, b, c)),
       AbbrevConstraintRange(E_Unop(NEG, mac), mac))
-    { [_] };
+      @math_layout [_];
   }
 
   case exact_range {
@@ -14264,7 +13281,7 @@ typing function constraint_pow(c1: int_constraint, c2: int_constraint) ->
       AbbrevConstraintRange(ELint(zero), AbbrevEBinop(POW, a, d)),
       AbbrevConstraintRange(E_Unop(NEG, mad), mad),
       AbbrevConstraintExact(ELint(one)))
-      { [_]} ;
+        @math_layout [_] ;
   }
 
   case range_range {
@@ -14276,7 +13293,7 @@ typing function constraint_pow(c1: int_constraint, c2: int_constraint) ->
       AbbrevConstraintRange(ELint(zero), AbbrevEBinop(POW, b, d)),
       AbbrevConstraintRange(E_Unop(NEG, mad), mad),
       AbbrevConstraintExact(ELint(one)))
-    { [_] };
+      @math_layout [_];
   }
 ;
 
@@ -14284,72 +13301,58 @@ typing function constraint_pow(c1: int_constraint, c2: int_constraint) ->
 // Relations for Type Attributes
 
 typing function is_unconstrained_integer(t: ty) -> Bool
-{
-  "Tests whether {t} is the unconstrained integer type.",
-  prose_application = "{t} is the \unconstrainedintegertypeterm{}",
-  prose_transition = "testing whether {t} is the \unconstrainedintegertypeterm{} yields",
-} =
+  @description "Tests whether {t} is the unconstrained integer type."
+  @application "{t} is the \unconstrainedintegertypeterm{}"
+  @transition "testing whether {t} is the \unconstrainedintegertypeterm{} yields" =
   --
   t = T_Int(Unconstrained);
 ;
 
 typing function is_parameterized_integer(t: ty) -> Bool
-{
-  "Tests whether {t} is a parameterized integer type.",
-  prose_application = "{t} is a \parameterizedintegertypesterm{}",
-  prose_transition = "testing whether {t} is a \parameterizedintegertypesterm{} yields",
-} =
+  @description "Tests whether {t} is a parameterized integer type."
+  @application "{t} is a \parameterizedintegertypesterm{}"
+  @transition "testing whether {t} is a \parameterizedintegertypesterm{} yields" =
   --
   t = T_Int(Parameterized(_));
 ;
 
 typing function is_well_constrained_integer(t: ty) -> Bool
-{
-  "Tests whether {t} is a well-constrained integer type.",
-  prose_application = "{t} is a \wellconstrainedintegertypeterm{}",
-  prose_transition = "testing whether {t} is a \wellconstrainedintegertypeterm{} yields",
-} =
+  @description "Tests whether {t} is a well-constrained integer type."
+  @application "{t} is a \wellconstrainedintegertypeterm{}"
+  @transition "testing whether {t} is a \wellconstrainedintegertypeterm{} yields" =
   --
   t = T_Int(WellConstrained(_));
 ;
 
 typing function is_builtin_singular(ty: ty) -> (b: Bool)
-{
-    "tests whether the type {ty} is a \emph{builtin singular type}, yielding the result in {b}.",
-    prose_application = "{ty} is a \emph{builtin singular type}",
-    prose_transition = "testing whether {ty} is a builtin singular type yields",
-} =
+  @description "tests whether the type {ty} is a \emph{builtin singular type}, yielding the result in {b}."
+  @application "{ty} is a \emph{builtin singular type}"
+  @transition "testing whether {ty} is a builtin singular type yields" =
   b := (ast_label(ty) in make_set(label_T_Bits, label_T_Bool, label_T_Enum, label_T_Int, label_T_Real, label_T_String));
   --
   b;
 ;
 
 typing function is_named(ty: ty) -> (b: Bool)
-{
-    "tests whether the type {ty} is a \emph{\namedtype{}}.",
-    prose_application = "{ty} is a \namedtype{}",
-    prose_transition = "testing whether {ty} is a \namedtype{} yields",
-} =
+  @description "tests whether the type {ty} is a \emph{\namedtype{}}."
+  @application "{ty} is a \namedtype{}"
+  @transition "testing whether {ty} is a \namedtype{} yields" =
   --
   ast_label(ty) = label_T_Named;
 ;
 
 typing function is_anonymous(ty: ty) -> (b: Bool)
-{
-    "tests whether the type {ty} is an \emph{\anonymoustype}.",
-    prose_application = "{ty} is an \anonymoustype{}",
-    prose_transition = "testing whether {ty} is an \anonymoustype{} yields",
-} =
+  @description "tests whether the type {ty} is an \emph{\anonymoustype}."
+  @application "{ty} is an \anonymoustype{}"
+  @transition "testing whether {ty} is an \anonymoustype{} yields" =
   --
   not_equal(ast_label(ty), label_T_Named);
 ;
 
 typing function is_singular(tenv: static_envs, ty: ty) -> (b: Bool) | type_error
-{
-    "tests whether the type {ty} is a \emph{\singulartypeterm} in the \staticenvironmentterm{} {tenv},
-    yielding the result in {b}. \ProseOtherwiseTypeError",
-    prose_transition = "testing whether {ty} is a \singulartypeterm{} in {tenv} yields",
-} =
+  @description "tests whether the type {ty} is a \emph{\singulartypeterm} in the \staticenvironmentterm{} {tenv},
+    yielding the result in {b}. \ProseOtherwiseTypeError"
+  @transition "testing whether {ty} is a \singulartypeterm{} in {tenv} yields" =
   make_anonymous(tenv, ty) -> t1;
   is_builtin_singular(t1) -> b;
   --
@@ -14357,25 +13360,21 @@ typing function is_singular(tenv: static_envs, ty: ty) -> (b: Bool) | type_error
 ;
 
 typing function is_structured(ty: ty) -> (b: Bool)
-{
-    "tests whether the type {ty} is a \structuredtypeterm{}.",
-    prose_application = "{ty} is a \structuredtypeterm{}",
-    prose_transition = "testing whether {ty} is a \structuredtypeterm{} yields",
-} =
+  @description "tests whether the type {ty} is a \structuredtypeterm{}."
+  @application "{ty} is a \structuredtypeterm{}"
+  @transition "testing whether {ty} is a \structuredtypeterm{} yields" =
   --
   ast_label(ty) in make_set(label_T_Collection, label_T_Exception, label_T_Record);
 ;
 
 typing function get_structure(tenv: static_envs, ty: ty) ->
          (t: ty) | type_error
-{
-  "returns the \structureterm{} of {ty}
+  @description "returns the \structureterm{} of {ty}
   by recursively replacing named types by their type definition in the
   \staticenvironmentterm{} {tenv}. If a \namedtype{} is
   not associated with a declared type in {tenv}, a
-  \typingerrorterm{} is returned.",
-  prose_transition = "obtaining the \structureterm{} for {ty} in {tenv} yields",
-} =
+  \typingerrorterm{} is returned."
+  @transition "obtaining the \structureterm{} for {ty} in {tenv} yields" =
   case named {
     ty =: T_Named(x);
     declared_type(tenv, x) -> t1;
@@ -14416,12 +13415,10 @@ typing function get_structure(tenv: static_envs, ty: ty) ->
 
 typing function make_anonymous(tenv: static_envs, ty: ty) ->
          (t: ty) | type_error
-{
-  "returns the \underlyingtypeterm{} {t} of
+  @description "returns the \underlyingtypeterm{} {t} of
   the type {ty} in the \staticenvironmentterm{} {tenv}
-  or a \typingerrorterm{}.",
-  prose_transition = "obtaining the \underlyingtypeterm{} of {ty} in {tenv} yields",
-} =
+  or a \typingerrorterm{}."
+  @transition "obtaining the \underlyingtypeterm{} of {ty} in {tenv} yields" =
   case named {
     ty =: T_Named(x);
     declared_type(tenv, x) -> t1;
@@ -14439,12 +13436,10 @@ typing function make_anonymous(tenv: static_envs, ty: ty) ->
 
 typing function check_constrained_integer(tenv: static_envs, t: ty) ->
          CheckResult | type_error
-{
-  "checks whether the type {t} is a
+  @description "checks whether the type {t} is a
   \constrainedintegerterm{} type. If so, the result is
-  $\True$, otherwise the result is a \typingerrorterm.",
-  prose_transition = "checking whether {t} is a \constrainedintegerterm{} type yields",
-} =
+  $\True$, otherwise the result is a \typingerrorterm."
+  @transition "checking whether {t} is a \constrainedintegerterm{} type yields" =
   case well_constrained {
     t = T_Int(WellConstrained(_));
     --
@@ -14480,15 +13475,13 @@ typing relation declare_type(
   ty: ty) ->
          (new_genv: global_static_envs,
          t2: ty) | type_error
-{
-  "declares a type named {name} with type {ty} in
+  @description "declares a type named {name} with type {ty} in
   the \globalstaticenvironmentterm{} {genv}, resulting
   in the modified \globalstaticenvironmentterm{}
   {new_genv} and annotated type {t2}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "declaring a type for {name} with {ty} in {genv} yields",
-  math_layout = [_,_],
-} =
+  \ProseOtherwiseTypeError"
+  @transition "declaring a type for {name} with {ty} in {genv} yields"
+  @math_layout [_,_] =
   check_var_not_in_genv(genv, name) -> True;
   with_empty_local(genv) -> tenv;
   annotate_type(True, tenv, ty) -> (t1, ses_t);
@@ -14511,13 +13504,11 @@ typing relation declare_type(
 
 typing relation declared_type(tenv: static_envs, id: Identifier) ->
          (t: ty) | type_error
-{
-  "retrieves the type associated with the identifier {id}
+  @description "retrieves the type associated with the identifier {id}
   in the \staticenvironmentterm{} {tenv}. If the
   identifier is not associated with a declared type, the
-  result is a \typingerrorterm.",
-  prose_transition = "retrieving the type associated with {id} in {tenv} yields",
-} =
+  result is a \typingerrorterm."
+  @transition "retrieving the type associated with {id} in {tenv} yields" =
   case exists {
     tenv.static_envs_G.declared_types(id) =: (t, _);
     --
@@ -14533,13 +13524,11 @@ typing relation declared_type(tenv: static_envs, id: Identifier) ->
 
 typing function declare_enum_labels(tenv: static_envs, name: Identifier, ids: list1(Identifier)) ->
          (new_tenv: static_envs) | type_error
-{
-  "updates the \staticenvironmentterm{} {tenv} with the
+  @description "updates the \staticenvironmentterm{} {tenv} with the
   identifiers {ids} listed by an \enumerationtypeterm{},
   yielding the modified environment {new_tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "updating {tenv} with {ids} listed by an \enumerationtypeterm{} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "updating {tenv} with {ids} listed by an \enumerationtypeterm{} yields" =
   case empty {
     ids = empty_list;
     --
@@ -14558,15 +13547,13 @@ typing function declare_enum_labels(tenv: static_envs, name: Identifier, ids: li
 
 typing function declare_const(genv: global_static_envs, name: Identifier, ty: ty, v: literal) ->
          (new_genv: global_static_envs) | type_error
-{
-  "adds a constant given by the identifier {name}, type
+  @description "adds a constant given by the identifier {name}, type
   {ty}, and literal {v} to the
   \globalstaticenvironmentterm{} {genv}, yielding the
   modified environment {new_genv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "adding a constant given by {name},
-    {ty}, and {v} to {genv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "adding a constant given by {name},
+    {ty}, and {v} to {genv} yields" =
   add_global_storage(genv, name, GDK_Constant, ty) -> genv1;
   add_global_constant(genv1, name, v) -> new_genv;
   --
@@ -14579,16 +13566,14 @@ typing function declare_const(genv: global_static_envs, name: Identifier, ty: ty
 
 typing relation annotate_type(decl: Bool, tenv: static_envs, ty: ty) ->
          (new_ty: ty, ses: powerset(TSideEffect)) | type_error
-{
-  "typechecks a type {ty} in a \staticenvironmentterm{}
+  @description "typechecks a type {ty} in a \staticenvironmentterm{}
   {tenv}, resulting in a \typedast{} {new_ty} and a
   \sideeffectsetterm{} {ses}. The flag {decl} indicates
   whether {ty} is a type currently being declared or
   not, and makes a difference only when {ty} is an
   \enumerationtypeterm{} or a \structuredtypeterm.
-  \ProseOtherwiseTypeError",
-  prose_transition = "typechecking {ty} in {tenv} yields",
-} =
+  \ProseOtherwiseTypeError"
+  @transition "typechecking {ty} in {tenv} yields" =
   case t_string {
     ty = T_String;
     --
@@ -14627,11 +13612,11 @@ typing relation annotate_type(decl: Bool, tenv: static_envs, ty: ty) ->
     case well_constrained {
       ty =: T_Int(WellConstrained(constraints));
       ( INDEX(i, constraints: annotate_constraint(tenv, constraints[i]) -> (new_constraints[i], sess[i])) )
-      { ([_]) };
+        @math_layout ([_]);
       ses := union_list(sess);
       --
       (T_Int(typed_WellConstrained(match_non_empty_list(new_constraints), Precision_Full)), ses)
-      { [_] };
+        @math_layout [_];
     }
 
     case parameterized {
@@ -14657,7 +13642,7 @@ typing relation annotate_type(decl: Bool, tenv: static_envs, ty: ty) ->
       bitfields != empty_list;
       te_check(ses_is_pure(ses_width), TE_SEV) -> True;
       annotate_bitfields(tenv, e_width', bitfields) -> (bitfields', ses_bitfields)
-      { [_] };
+        @math_layout [_];
       static_eval(tenv, e_width') -> L_Int(width);
       check_common_bitfields_align(tenv, bitfields', z_to_n(width)) -> True;
     }
@@ -14687,7 +13672,7 @@ typing relation annotate_type(decl: Bool, tenv: static_envs, ty: ty) ->
     ses := union(ses_t, ses_length);
     --
     (T_Array(annot_length, annot_t_elem), ses)
-    { [_] };
+      @math_layout [_];
   }
 
   case tstructureddecl {
@@ -14695,7 +13680,7 @@ typing relation annotate_type(decl: Bool, tenv: static_envs, ty: ty) ->
     fields =: list_combine(field_names, field_types);
     check_no_duplicates(field_names) -> True;
     ( INDEX(i, field_types: annotate_type(False, tenv, field_types[i]) -> (tys[i], sess[i])) )
-    { ([_]) };
+      @math_layout ([_]);
     ses := union_list(sess);
     case record_exception {
       L in make_set(label_T_Exception, label_T_Record);
@@ -14747,14 +13732,12 @@ render rule annotate_type_t_non_decl = annotate_type(t_non_decl);
 
 typing relation annotate_constraint(tenv: static_envs, c: int_constraint) ->
          (new_c: int_constraint, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates an integer constraint {c} in the
+  @description "annotates an integer constraint {c} in the
   \staticenvironmentterm{} {tenv}, yielding the annotated
   integer constraint {new_c} and \sideeffectsetterm\
-  {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {c} in {tenv} yields",
-  math_layout = [_,_],
-} =
+  {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {c} in {tenv} yields"
+  @math_layout [_,_] =
   case exact {
     c =: Constraint_Exact(e);
     annotate_symbolic_constrained_integer(tenv, e) -> (e', ses);
@@ -14774,15 +13757,13 @@ typing relation annotate_constraint(tenv: static_envs, c: int_constraint) ->
 
 typing relation annotate_symbolically_evaluable_expr(tenv: static_envs, e: expr) ->
          (t: ty, e': expr, ses: powerset(TSideEffect)) | type_error
-{
-  "annotates the expression {e} in the
+  @description "annotates the expression {e} in the
   \staticenvironmentterm{} {tenv} and checks that it is
   \symbolicallyevaluableterm, yielding the type in {t},
   the annotated expression {e'} and the
-  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError",
-  prose_transition = "annotating {e} in {tenv}, and checking that it is \symbolicallyevaluableterm{} yields",
-  math_layout = [_,_],
-} =
+  \sideeffectsetterm{} {ses}. \ProseOtherwiseTypeError"
+  @transition "annotating {e} in {tenv}, and checking that it is \symbolicallyevaluableterm{} yields"
+  @math_layout [_,_] =
   annotate_expr(tenv, e) -> (t, e', ses);
   check_symbolically_evaluable(ses) -> True;
   --
@@ -14790,11 +13771,9 @@ typing relation annotate_symbolically_evaluable_expr(tenv: static_envs, e: expr)
 ;
 
 typing function check_underlying_integer(tenv: static_envs, t: ty) -> CheckResult | type_error
-{
-  "returns $\True$ if {t} has the \underlyingtypeterm{} of an \integertypeterm{} in the \staticenvironmentterm{} {tenv}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "checking whether {t} has the \underlyingtypeterm{} of an \integertypeterm{} in {tenv} yields",
-} =
+  @description "returns $\True$ if {t} has the \underlyingtypeterm{} of an \integertypeterm{} in the \staticenvironmentterm{} {tenv}.
+  \ProseOtherwiseTypeError"
+  @transition "checking whether {t} has the \underlyingtypeterm{} of an \integertypeterm{} in {tenv} yields" =
   make_anonymous(tenv, t) -> t';
   te_check(ast_label(t') = label_T_Int, TE_UT) -> True;
   --
@@ -14806,13 +13785,11 @@ typing function check_underlying_integer(tenv: static_envs, t: ty) -> CheckResul
 
 typing function check_no_duplicates(ids: list0(Identifier)) ->
          CheckResult | type_error
-{
-  "checks whether the possibly-empty list of identifiers {ids}
+  @description "checks whether the possibly-empty list of identifiers {ids}
   contains a duplicate identifier. If it does not, the
   result is $\True$ and otherwise the result is a
-  \typingerrorterm{}.",
-  prose_transition = "checking that {ids} contains no duplicate identifiers yields",
-} =
+  \typingerrorterm{}."
+  @transition "checking that {ids} contains no duplicate identifiers yields" =
   case okay {
     unique_list(ids) -> ids1;
     same_length(ids1, ids);
@@ -14830,13 +13807,11 @@ typing function check_no_duplicates(ids: list0(Identifier)) ->
 
 typing function find_bitfield_opt(name: Identifier, bitfields: list0(bitfield)) ->
          (r: option(bitfield))
-{
-  "returns the bitfield associated with the name {name}
+  @description "returns the bitfield associated with the name {name}
   in the list of bitfields {bitfields}, if there is one.
-  Otherwise, the result is $\none$.",
-  prose_application = "the bitfield associated with {name} in {bitfields}",
-  prose_transition = "finding the bitfield associated with {name} in {bitfields} yields",
-} =
+  Otherwise, the result is $\none$."
+  @application "the bitfield associated with {name} in {bitfields}"
+  @transition "finding the bitfield associated with {name} in {bitfields} yields" =
   case match {
     bitfields =: match_cons(first_bf, _);
     bitfield_get_name(first_bf) -> first_name;
@@ -14863,25 +13838,21 @@ typing function find_bitfield_opt(name: Identifier, bitfields: list0(bitfield)) 
 
 typing function with_empty_local(genv: global_static_envs) ->
          (tenv: static_envs)
-{
-  "constructs a \staticenvironmentterm{} from the
+  @description "constructs a \staticenvironmentterm{} from the
   \globalstaticenvironmentterm{} {genv} and the empty
-  \localstaticenvironmentterm.",
-  prose_application = "the \staticenvironmentterm{} consisting of {genv} and the empty \localstaticenvironmentterm{}",
-  prose_transition = "constructing a \staticenvironmentterm{} from {genv} and the empty \localstaticenvironmentterm{} yields",
-} =
+  \localstaticenvironmentterm."
+  @application "the \staticenvironmentterm{} consisting of {genv} and the empty \localstaticenvironmentterm{}"
+  @transition "constructing a \staticenvironmentterm{} from {genv} and the empty \localstaticenvironmentterm{} yields" =
   --
   [static_envs_G: genv, static_envs_L: empty_tenv.static_envs_L];
 ;
 
 typing function check_var_not_in_env(tenv: static_envs, id: Strings) ->
          CheckResult | type_error
-{
-  "checks whether {id} is already declared in {tenv}. If
+  @description "checks whether {id} is already declared in {tenv}. If
   it is, the result is a \typingerrorterm{}, and
-  otherwise the result is $\True$.",
-  prose_transition = "checking whether {id} is already declared in {tenv} yields",
-} =
+  otherwise the result is $\True$."
+  @transition "checking whether {id} is already declared in {tenv} yields" =
   te_check(is_undefined(tenv, id), TE_IAD) -> True;
   --
   True;
@@ -14889,13 +13860,11 @@ typing function check_var_not_in_env(tenv: static_envs, id: Strings) ->
 
 typing function check_var_not_in_genv(genv: global_static_envs, id: Strings) ->
          CheckResult | type_error
-{
-  "checks whether {id} is already declared in the
+  @description "checks whether {id} is already declared in the
   \globalstaticenvironmentterm{} {genv}. If it is, the
   result is a \typingerrorterm{}, and otherwise the
-  result is $\True$.",
-  prose_transition = "checking whether {id} is already declared in {genv} yields",
-} =
+  result is $\True$."
+  @transition "checking whether {id} is already declared in {genv} yields" =
   te_check(is_global_undefined(genv, id), TE_IAD) -> True;
   --
   True;
@@ -14903,15 +13872,13 @@ typing function check_var_not_in_genv(genv: global_static_envs, id: Strings) ->
 
 typing function add_local(tenv: static_envs, id: Identifier, ty: ty, ldk: local_decl_keyword) ->
          (new_tenv: static_envs)
-{
-  "adds the identifier {id} as a local storage element
+  @description "adds the identifier {id} as a local storage element
   with type {ty} and local declaration keyword {ldk} to
   the local environment of {tenv}, resulting in the
-  \staticenvironmentterm{} {new_tenv}.",
-  prose_application = "{tenv} with {id} added as a local storage element with {ty} and {ldk}",
-  prose_transition = "adding {id} as a local storage element with {ty}
-    and {ldk} to the local environment of {tenv} yields",
-} =
+  \staticenvironmentterm{} {new_tenv}."
+  @application "{tenv} with {id} added as a local storage element with {ty} and {ldk}"
+  @transition "adding {id} as a local storage element with {ty}
+    and {ldk} to the local environment of {tenv} yields" =
   updated_map := map_update(tenv.static_envs_L.local_storage_types, id, (ty, ldk));
   new_lenv := tenv.static_envs_L(local_storage_types: updated_map);
   --
@@ -14920,30 +13887,26 @@ typing function add_local(tenv: static_envs, id: Identifier, ty: ty, ldk: local_
 
 typing function is_undefined(tenv: static_envs, x: Identifier) ->
          (b: Bool)
-{
-  "checks whether the identifier {x} is undefined as a
+  @description "checks whether the identifier {x} is undefined as a
   storage element in the \staticenvironmentterm{}
-  {tenv}.",
-  prose_application = "{x} is undefined as a storage element in {tenv}",
-  prose_transition = "checking whether {x} is undefined as a storage element in {tenv} yields",
-} =
+  {tenv}."
+  @application "{x} is undefined as a storage element in {tenv}"
+  @transition "checking whether {x} is undefined as a storage element in {tenv} yields" =
   --
   (is_global_undefined(tenv.static_envs_G, x) && is_local_undefined(tenv.static_envs_L, x))
-  { [_] };
+    @math_layout [_];
 ;
 
 typing function is_global_undefined(genv: global_static_envs, x: Identifier) ->
          (b: Bool)
-{
-  "checks whether the identifier {x} is undefined in the
+  @description "checks whether the identifier {x} is undefined in the
   \globalstaticenvironmentterm{} {genv} when subprogram
   definitions are ignored (see
   \RequirementRef{GlobalNamespace}), yielding the result
-  in {b}.",
-  prose_application = "{x} is undefined in {genv} when subprogram definitions are ignored (see \RequirementRef{GlobalNamespace})",
-  prose_transition = "checking whether {x} is undefined in {genv},
-    ignoring subprogram definitions (see \RequirementRef{GlobalNamespace}) yields",
-} =
+  in {b}."
+  @application "{x} is undefined in {genv} when subprogram definitions are ignored (see \RequirementRef{GlobalNamespace})"
+  @transition "checking whether {x} is undefined in {genv},
+    ignoring subprogram definitions (see \RequirementRef{GlobalNamespace}) yields" =
   b := (x not_in dom(genv.global_storage_types)) && (x not_in dom(genv.declared_types));
   --
   b;
@@ -14951,27 +13914,23 @@ typing function is_global_undefined(genv: global_static_envs, x: Identifier) ->
 
 typing function is_local_undefined(lenv: local_static_envs, x: Identifier) ->
          (b: Bool)
-{
-  "checks whether {x} is undefined as a local storage
+  @description "checks whether {x} is undefined as a local storage
   element in the static local environment {lenv},
-  yielding the result in {b}.",
-  prose_application = "{x} is undefined in {lenv}",
-  prose_transition = "checking whether {x} is undefined as a local storage element
-    in {lenv} yields",
-} =
+  yielding the result in {b}."
+  @application "{x} is undefined in {lenv}"
+  @transition "checking whether {x} is undefined as a local storage element
+    in {lenv} yields" =
   --
   x not_in dom(lenv.local_storage_types);
 ;
 
 typing function lookup_constant(tenv: static_envs, s: Identifier) ->
          (v_opt: option(literal))
-{
-  "looks up the \staticenvironmentterm{} {tenv} for a constant
+  @description "looks up the \staticenvironmentterm{} {tenv} for a constant
   associated with an identifier {s}. The result is
-  $\none$ if {s} is not associated with any constant.",
-  prose_application = "the \optionalterm{} constant associated with {s} in {tenv}",
-  prose_transition = "looking up {tenv} for a constant associated with {s} yields",
-} =
+  $\none$ if {s} is not associated with any constant."
+  @application "the \optionalterm{} constant associated with {s} in {tenv}"
+  @transition "looking up {tenv} for a constant associated with {s} yields" =
   case exists {
     s in dom(tenv.static_envs_G.constant_values);
     map_apply(tenv.static_envs_G.constant_values, s) =: c;
@@ -14988,13 +13947,11 @@ typing function lookup_constant(tenv: static_envs, s: Identifier) ->
 
 typing function add_global_constant(genv: global_static_envs, name: Identifier, v: literal) ->
          (new_genv: global_static_envs)
-{
-  "binds the identifier {name} to the literal {v} in the
+  @description "binds the identifier {name} to the literal {v} in the
   \globalstaticenvironmentterm{} {genv}, yielding the
-  updated \globalstaticenvironmentterm{} {new_genv}.",
-  prose_application = "{genv} with {name} bound to {v} in {genv}",
-  prose_transition = "binding {name} to {v} in {genv} yields",
-} =
+  updated \globalstaticenvironmentterm{} {new_genv}."
+  @application "{genv} with {name} bound to {v} in {genv}"
+  @transition "binding {name} to {v} in {genv} yields" =
   updated_map := map_update(genv.constant_values, name, v);
   --
   genv(constant_values: updated_map);
@@ -15002,14 +13959,12 @@ typing function add_global_constant(genv: global_static_envs, name: Identifier, 
 
 typing function lookup_immutable_expr(tenv: static_envs, x: Identifier) ->
          (e: option(expr))
-{
-  "looks up the \staticenvironmentterm{} {tenv} for an
+  @description "looks up the \staticenvironmentterm{} {tenv} for an
   immutable expression associated with the identifier
-  {x}. The result is \none if no such expression exists.",
-  prose_application = "the \optionalterm{} immutable expression associated with {x} in {tenv}",
-  prose_transition = "looking up {tenv} for an immutable expression
-    associated with {x} yields",
-} =
+  {x}. The result is \none if no such expression exists."
+  @application "the \optionalterm{} immutable expression associated with {x} in {tenv}"
+  @transition "looking up {tenv} for an immutable expression
+    associated with {x} yields" =
   case local {
     x in dom(tenv.static_envs_L.local_expr_equiv);
     tenv.static_envs_L.local_expr_equiv(x) =: e;
@@ -15035,16 +13990,14 @@ typing function lookup_immutable_expr(tenv: static_envs, x: Identifier) ->
 
 typing function add_global_immutable_expr(tenv: static_envs, x: Identifier, e: expr) ->
          (new_tenv: static_envs)
-{
-  "binds the identifier {x}, which is assumed to name a
+  @description "binds the identifier {x}, which is assumed to name a
   global storage element, to the expression {e}, which
   is assumed to be \symbolicallyevaluableterm, in the
   \staticenvironmentterm{} {tenv}, resulting in the
-  updated environment {new_tenv}.",
-  prose_application = "{tenv} with {x} bound to {e}",
-  prose_transition = "binding {x}, which is assumed to name a global storage element,
-    to {e}, which is assumed to be \symbolicallyevaluableterm, in {tenv} yields",
-} =
+  updated environment {new_tenv}."
+  @application "{tenv} with {x} bound to {e}"
+  @transition "binding {x}, which is assumed to name a global storage element,
+    to {e}, which is assumed to be \symbolicallyevaluableterm, in {tenv} yields" =
   updated_map := map_update(tenv.static_envs_G.global_expr_equiv, x, e);
   new_genv := tenv.static_envs_G(global_expr_equiv: updated_map);
   --
@@ -15053,16 +14006,14 @@ typing function add_global_immutable_expr(tenv: static_envs, x: Identifier, e: e
 
 typing function add_local_immutable_expr(tenv: static_envs, x: Identifier, e: expr) ->
          (new_tenv: static_envs)
-{
-  "binds the identifier {x}, which is assumed to name a
+  @description "binds the identifier {x}, which is assumed to name a
   local storage element, to the expression {e}, which is
   assumed to be \symbolicallyevaluableterm, in the
   \staticenvironmentterm{} {tenv}, resulting in the
-  updated environment {new_tenv}.",
-  prose_application = "{tenv} with {x} bound to {e}",
-  prose_transition = "binding {x}, which is assumed to name a local storage element,
-    to {e}, which is assumed to be \symbolicallyevaluableterm, in {tenv} yields",
-} =
+  updated environment {new_tenv}."
+  @application "{tenv} with {x} bound to {e}"
+  @transition "binding {x}, which is assumed to name a local storage element,
+    to {e}, which is assumed to be \symbolicallyevaluableterm, in {tenv} yields" =
   updated_map := map_update(tenv.static_envs_L.local_expr_equiv, x, e);
   new_lenv := tenv.static_envs_L(local_expr_equiv: updated_map);
   --
@@ -15071,19 +14022,17 @@ typing function add_local_immutable_expr(tenv: static_envs, x: Identifier, e: ex
 
 typing function should_remember_immutable_expression(ses: powerset(TSideEffect)) ->
          (b: Bool)
-{
-  "tests whether the \sideeffectsetterm{} {ses} allows an
+  @description "tests whether the \sideeffectsetterm{} {ses} allows an
   expression with those \sideeffectdescriptorsterm{} to
   be recorded as an immutable expression in the
   appropriate $\exprequiv$ map component of the
   \staticenvironmentterm{}, so that it can later be used
   to reason about type satisfaction, yielding the result
-  in {b}.",
-  prose_transition = "testing whether the \sideeffectsetterm{} {ses}
+  in {b}."
+  @transition "testing whether the \sideeffectsetterm{} {ses}
     allows an expression with those \sideeffectdescriptorsterm{} to be recorded as an immutable expression
     in the appropriate $\exprequiv$ map component of the \staticenvironmentterm{},
-    so that it can later be used to reason about type satisfaction yields",
-} =
+    so that it can later be used to reason about type satisfaction yields" =
   --
   is_symbolically_evaluable(ses);
 ;
@@ -15093,8 +14042,7 @@ typing function add_immutable_expression(
     ldk: local_decl_keyword,
     e_opt: option((e: expr, ses_e: powerset(TSideEffect))), x: Identifier) ->
          (new_tenv: static_envs) | type_error
-{
-  "conditionally updates the \staticenvironmentterm{}
+  @description "conditionally updates the \staticenvironmentterm{}
   {tenv} for a \localdeclarationkeyword{} {ldk}, an
   optional pair {e_opt} consisting of an expression and
   its associated \sideeffectdescriptorsetsterm{}, and an
@@ -15106,14 +14054,13 @@ typing function add_immutable_expression(
   {e_opt} and it is \symbolicallyevaluableterm{} with
   respect to the \sideeffectsetterm{} {ses_e}, along with
   the local declaration keyword {ldk}.
-  \ProseOtherwiseTypeError",
-  prose_transition = "updating (conditionally) {tenv}
+  \ProseOtherwiseTypeError"
+  @transition "updating (conditionally) {tenv}
     for {ldk},
     the initialization given by {e_opt},
-    and {x} for the local storage element yields",
-  math_macro = \addimmutableexpression,
-  math_layout = [ [_,_,_,_],_],
-} =
+    and {x} for the local storage element yields"
+  @math_macro \addimmutableexpression
+  @math_layout [ [_,_,_,_],_] =
   case remember {
     ldk = LDK_Let;
     e_opt =: some((e1, ses_e1));
@@ -15157,17 +14104,15 @@ typing function add_immutable_expression(
 
 typing function add_subprogram(tenv: static_envs, name: Strings, func_def: func, s: powerset(TSideEffect)) ->
          (new_tenv: static_envs)
-{
-  "updates the global environment of {tenv} by mapping
+  @description "updates the global environment of {tenv} by mapping
   the (unique) subprogram identifier {name} to the
   function definition {func_def} and
   \sideeffectsetterm{} {s} in {tenv}, resulting
-  in a new \staticenvironmentterm{} {new_tenv}.",
-  prose_application = "{tenv} with subprogram named by {name} bound to {func_def} and {s}",
-  prose_transition = "updating the global component of {tenv} by mapping the (unique) subprogram identifier
+  in a new \staticenvironmentterm{} {new_tenv}."
+  @application "{tenv} with subprogram named by {name} bound to {func_def} and {s}"
+  @transition "updating the global component of {tenv} by mapping the (unique) subprogram identifier
     given by {name} to the pair consisting of {func_def} and {s}
-    in {tenv} yields",
-} =
+    in {tenv} yields" =
   updated_map := map_update(tenv.static_envs_G.subprogram, name, (func_def, s));
   new_genv := tenv.static_envs_G(subprogram: updated_map);
   --
@@ -15176,14 +14121,12 @@ typing function add_subprogram(tenv: static_envs, name: Strings, func_def: func,
 
 typing function add_type(tenv: static_envs, name: Identifier, ty: ty, f: TPurity) ->
          (new_tenv: static_envs)
-{
-  "binds the type {ty} and \purity{} {f} to the
+  @description "binds the type {ty} and \purity{} {f} to the
   identifier {name} in the \staticenvironmentterm{}
   {tenv}, yielding the modified \staticenvironmentterm{}
-  {new_tenv}.",
-  prose_application = "{tenv} with {name} bound to {ty} and {f}",
-  prose_transition = "binding {ty} and {f} to {name} in {tenv} yields",
-} =
+  {new_tenv}."
+  @application "{tenv} with {name} bound to {ty} and {f}"
+  @transition "binding {ty} and {f} to {name} in {tenv} yields" =
   updated_map := map_update(tenv.static_envs_G.declared_types, name, (ty, f));
   new_genv := tenv.static_envs_G(declared_types: updated_map);
   --

@@ -798,7 +798,7 @@ module Make (S : SPEC_VALUE) = struct
       | Var { id } when String.equal id Spec.ignore_var ->
           "some arbitrary value"
       | Var { id } -> (
-          (* Constants/labels take their prose template from the prose_description attribute,
+          (* Constants/labels take their prose template from the prose description attribute,
               while plain variables are rendered as text. *)
           match Spec.defining_node_opt_for_id S.spec id with
           | Some (Node_Constant def) ->

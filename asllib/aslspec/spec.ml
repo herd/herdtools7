@@ -1166,10 +1166,10 @@ module Check = struct
     in
     List.iter check_alternative_outputs relations_defs
 
-  (** A module for checking that each prose template string ([prose_description]
-      and [prose_application] attributes) to ensure it does not contain a
-      [{var}] where [var] does not name any type term. If it does, LaTeX will
-      fail on [{var}], which would require debugging the generated code. *)
+  (** A module for checking that each prose template string ([@description] and
+      [@application] attributes) to ensure it does not contain a [{var}] where
+      [var] does not name any type term. If it does, LaTeX will fail on [{var}],
+      which would require debugging the generated code. *)
   module CheckProseTemplates : sig
     val check : t -> unit
     (** [check spec] checks all prose templates defined in [spec]. *)
@@ -1239,10 +1239,10 @@ module Check = struct
             with SpecError { loc; msg } ->
               let extra_msg =
                 Format.asprintf
-                  "While checking prose_transition for: %s. Recall that the \
-                   variables available for use in the prose_transition \
-                   template are only those of the input arguments. In this \
-                   case, those variables are: %s.\n\
+                  "While checking @transition for: %s. Recall that the \
+                   variables available for use in the @transition template are \
+                   only those of the input arguments. In this case, those \
+                   variables are: %s.\n\
                    Hint: to refer to the outcomes you may use `|`"
                   (definition_node_name defining_node)
                   (String.concat ", " input_arg_vars)
@@ -1254,7 +1254,7 @@ module Check = struct
             check_extra_vars_in_prose_template prose_application input_arg_vars
           with SpecError { loc; msg } ->
             let extra_msg =
-              Format.asprintf "While checking prose_application for: %s."
+              Format.asprintf "While checking @application for: %s."
                 (definition_node_name defining_node)
             in
             stack_spec_error loc msg extra_msg)
