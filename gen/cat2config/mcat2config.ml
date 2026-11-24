@@ -18,7 +18,23 @@
 
 module SourceCache = TxtLoc.Extract ()
 
-let pp_source_exp fmt exp =
+let rec pp_source_exp fmt exp =
+  let loc = ASTUtils.exp2loc exp in
+  if loc.TxtLoc.loc_ghost then
+    match exp with
+    | AST.Op (_, op, items) ->
+        let separator = match op with
+          | AST.Seq -> "; " | AST.Inter -> " & " | AST.Union -> " | "
+          | _ -> assert false in
+        let pp_item fmt item = match item with
+          | AST.Op _ -> Format.fprintf fmt "(%a)" pp_source_exp item
+          | _ -> pp_source_exp fmt item in
+        Format.pp_print_list
+          ~pp_sep:(fun fmt () -> Format.pp_print_string fmt separator)
+          pp_item fmt items
+    | AST.Op1 (_, AST.ToId, item) -> Format.fprintf fmt "[%a]" pp_source_exp item
+    | _ -> assert false
+  else
   let source = SourceCache.extract (ASTUtils.exp2loc exp) in
   source
   |> String.split_on_char '\n'

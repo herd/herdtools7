@@ -22,9 +22,9 @@
   -safe [Fre|Coe]
   
   ### DSB-ob
-  ## [M | DC.CVAU | IC]; po; [dsb.full]; po; [~(Imp & TTD & M | Imp & Instr & R)]
+  ## [M]; po; [dsb.full]; po; [~(Imp & TTD & M | Imp & Instr & R)]
   -safe [[LxSx|Amo.Safe]?,DSB.SY***,[LxSx|Amo.Safe]?]
-  ## [(Exp & R) \ NoRet | Imp & Tag & R]; po; [dsb.ld]; po; [~(Imp & TTD & M | Imp & Instr & R)]
+  ## [(Exp & R) \ NoRet]; po; [dsb.ld]; po; [~(Imp & TTD & M | Imp & Instr & R)]
   -safe [DSB.LD*R*,[LxSx|Amo.Safe]?]
   -safe [[LxSx|Amo.SafeNoReturn],DSB.LD*W*,[LxSx|Amo.Safe]?]
   ## [Exp & W]; po; [dsb.st]; po; [~(Imp & TTD & M | Imp & Instr & R)]
@@ -50,60 +50,65 @@
   -safe DpAddr
   ## data
   -safe DpData*W
-  ## ctrl; [Exp & W | HU | TLBI | DC.CVAU | IC]
+  ## ctrl; [Exp & W]
   -safe DpCtrl*W
   -safe [DpCtrl*R,[LxSx|Amo.Safe]]
-  ## addr; [Exp & M]; po; [Exp & W | HU]
+  ## addr; [Exp & M]; po; [Exp & W]
   -safe [DpAddr,[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe]]
   -safe [DpAddr,[LxSx|Amo.Safe]?,Po**W]
-  ## addr; [Exp & M]; lrs; [Exp & R | Imp & Tag & R]
+  ## addr; [Exp & M]; lrs; [Exp & R]
   -safe [DpAddr*R,[LxSx|Amo.Safe],PosWR,[LxSx|Amo.Safe]?]
   -safe [DpAddr*W,PosWR,[LxSx|Amo.Safe]?]
-  ## data; [Exp & M]; lrs; [Exp & R | Imp & Tag & R]
+  ## data; [Exp & M]; lrs; [Exp & R]
   -safe [DpData*W,PosWR,[LxSx|Amo.Safe]?]
   
   ### pob
-  ## pick-addr-dep; [Exp & W | HU | TLBI | DC.CVAU | IC]
+  ## pick-addr-dep; [Exp & W]
   -safe DpAddrCsel*W
   -safe [DpAddrCsel*R,[LxSx|Amo.Safe]]
   ## pick-data-dep
   -safe DpDataCsel
-  ## pick-ctrl-dep; [Exp & W | HU | TLBI | DC.CVAU | IC]
+  ## pick-ctrl-dep; [Exp & W]
   -safe DpCtrlCsel*W
   -safe [DpCtrlCsel*R,[LxSx|Amo.Safe]]
-  ## pick-addr-dep; [Exp & M]; po; [Exp & W | HU]
+  ## pick-addr-dep; [Exp & M]; po; [Exp & W]
   -safe [DpAddrCsel,[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe]]
   -safe [DpAddrCsel,[LxSx|Amo.Safe]?,Po**W]
   
   ### aob
   ## [Exp & M]; rmw; [Exp & M]
   -safe [LxSx|Amo.Safe]
-  ## [Exp & M]; rmw; lrs; [A | Q]
-  -safe [[LxSx|Amo.Safe],PosWR,[A|Q],[LxSx|Amo.Safe]?]
+  ## [Exp & M]; rmw; lrs; [A]
+  -safe [[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
+  ## [Exp & M]; rmw; lrs; [Q]
+  -safe [[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
   
   ### bob
-  ## [Exp & M | Imp & Tag & R]; po; [dmb.full]; po; [Exp & M | Imp & Tag & R | MMU & FAULT]
+  ## [Exp & M]; po; [dmb.full]; po; [Exp & M]
   -safe [[LxSx|Amo.Safe]?,DMB.SY***,[LxSx|Amo.Safe]?]
-  ## [Exp & (R \ NoRet) | Imp & Tag & R]; po; [dmb.ld]; po; [Exp & M | Imp & Tag & R | MMU & FAULT]
+  ## [Exp & (R \ NoRet)]; po; [dmb.ld]; po; [Exp & M]
   -safe [DMB.LD*R*,[LxSx|Amo.Safe]?]
   -safe [[LxSx|Amo.SafeNoReturn],DMB.LD*W*,[LxSx|Amo.Safe]?]
-  ## [Exp & W]; po; [dmb.st]; po; [Exp & W | MMU & FAULT]
+  ## [Exp & W]; po; [dmb.st]; po; [Exp & W]
   -safe [[LxSx|Amo.Safe]?,DMB.ST*WR,[LxSx|Amo.Safe]]
   -safe [[LxSx|Amo.Safe]?,DMB.ST*WW]
-  ## [range([A];amo;[L])]; po; [Exp & M | Imp & Tag & R | MMU & FAULT]
+  ## [range([A];amo;[L])]; po; [Exp & M]
   -safe [A,Amo.Safe,L,Po*W*,[LxSx|Amo.Safe]?]
   -safe [[LxSx|Amo.Safe]?,Po**R,A,Amo.Safe,L,Po*W*,[LxSx|Amo.Safe]?]
   ## [L]; po; [A]
   -safe [[LxSx|Amo.Safe]?,L,Po*WR,A,[LxSx|Amo.Safe]?]
-  ## [A | Q]; po; [Exp & M | Imp & Tag & R | MMU & FAULT]
-  -safe [[A|Q],Po*R*,[LxSx|Amo.Safe]?]
-  -safe [[A|Q],[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?]
-  ## [Exp & M | Imp & Tag & R]; po; [L]
+  ## [A]; po; [Exp & M]
+  -safe [A,Po*R*,[LxSx|Amo.Safe]?]
+  -safe [A,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?]
+  ## [Q]; po; [Exp & M]
+  -safe [Q,Po*R*,[LxSx|Amo.Safe]?]
+  -safe [Q,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?]
+  ## [Exp & M]; po; [L]
   -safe [[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe],L]
   -safe [[LxSx|Amo.Safe]?,Po**W,L]
   
   ### lwfs
-  ## [Exp & M | Imp & Tag & R]; (po & same-loc); [Exp & W]
+  ## [Exp & M]; (po & same-loc); [Exp & W]
   -safe [[LxSx|Amo.Safe]?,Pos*R,[LxSx|Amo.Safe]]
   -safe [[LxSx|Amo.Safe]?,Pos*W]
 
