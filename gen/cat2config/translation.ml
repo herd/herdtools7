@@ -1187,6 +1187,10 @@ let external_communication_boundaries l =
 let optional_hat = Predicate (Ast.Opt (Ast.One (Concrete E.(plain_edge Hat))))
 let hat = Plain E.(plain_edge Hat)
 
+(* Apply beginning/end operations with the relevant boundary at the head. *)
+let map_relaxation_boundaries ~prefix ~suffix relax =
+  List.rev (suffix (List.rev (prefix relax)))
+
 let add_external_communication_edges l relaxs =
   let prefix, suffix, rmw_prefix = external_communication_boundaries l in
   let ordinary =
@@ -1237,45 +1241,24 @@ let relax_starts_with_implicit_state = function
 
 let add_external_communication_states l relaxs =
   let prefix, suffix, rmw_prefix = external_communication_boundaries l in
+  let add_start relax =
+    if relax_starts_with_communication relax then optional_state "EndExpM" :: relax
+    else if prefix && not (relax_starts_with_implicit_state relax) then
+      state "StartExpM" :: relax
+    else relax in
+  let add_end relax =
+    if relax_starts_with_communication relax then optional_state "StartExpM" :: relax
+    else if suffix && not (relax_starts_with_implicit_state relax) then
+      state "EndExpM" :: relax
+    else relax in
   let ordinary =
-    List.map
-      (fun relax ->
-        (* A leading communication finishes at the relaxation's far end, while
-         a trailing communication starts at its near end. *)
-        let starts_with_communication = relax_starts_with_communication relax in
-        let ends_with_communication =
-          relax_starts_with_communication (List.rev relax) in
-        let starts_with_implicit_state =
-          relax_starts_with_implicit_state relax in
-        let ends_with_implicit_state =
-          relax_starts_with_implicit_state (List.rev relax) in
-        let relax =
-          if starts_with_communication then optional_state "EndExpM" :: relax
-          else if prefix && not starts_with_implicit_state then
-            state "StartExpM" :: relax
-          else relax
-        in
-        if ends_with_communication then
-          relax @ [ optional_state "StartExpM" ]
-        else if suffix && not ends_with_implicit_state then
-          relax @ [ state "EndExpM" ]
-        else relax)
-      relaxs
-  in
+    List.map (map_relaxation_boundaries ~prefix:add_start ~suffix:add_end) relaxs in
   if rmw_prefix then
     let hat = if prefix then hat else optional_hat in
     let rmw_relaxs =
-      List.map
-        (fun relax ->
-          let relax = optional_state "EndExpM" :: hat :: relax in
-          if relax_starts_with_communication (List.rev relax) then
-            relax @ [ optional_state "StartExpM" ]
-          else if suffix &&
-                  not (relax_starts_with_implicit_state (List.rev relax)) then
-            relax @ [ state "EndExpM" ]
-          else relax)
-        relaxs
-    in
+      List.map (map_relaxation_boundaries
+        ~prefix:(fun relax -> optional_state "EndExpM" :: hat :: relax)
+        ~suffix:add_end) relaxs in
     if prefix then ordinary @ rmw_relaxs else rmw_relaxs
   else ordinary
 
