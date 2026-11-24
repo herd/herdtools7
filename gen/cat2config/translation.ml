@@ -347,7 +347,7 @@ let rec compare_relax lhs rhs =
     | Ast.Choice _ -> 3
     | Ast.Predicate _ -> 4
   in
-  match Misc.int_compare (rank lhs) (rank rhs) with
+  match Base.Misc.int_compare (rank lhs) (rank rhs) with
   | 0 -> begin
       match (lhs, rhs) with
       | Ast.One lhs, Ast.One rhs -> compare_relax_item lhs rhs
@@ -355,7 +355,7 @@ let rec compare_relax lhs rhs =
       | Ast.Seq lhs, Ast.Seq rhs | Ast.Choice lhs, Ast.Choice rhs ->
           List.compare compare_relax lhs rhs
       | Ast.Predicate (lpred, lrelax), Ast.Predicate (rpred, rrelax) ->
-          Misc.pair_compare String.compare compare_relax (lpred, lrelax)
+          Base.Misc.pair_compare String.compare compare_relax (lpred, lrelax)
             (rpred, rrelax)
       | _, _ -> assert false
     end
@@ -484,7 +484,7 @@ let fold_macros =
             (name, R.Set.of_list relaxs) :: entries)
       []
     |> List.sort (fun lhs rhs ->
-        Misc.pair_compare Misc.int_compare String.compare (priority lhs)
+        Base.Misc.pair_compare Base.Misc.int_compare String.compare (priority lhs)
           (priority rhs))
   in
   let macro_entries =
@@ -886,8 +886,15 @@ let make_concrete_relax ~terminal ~communication_state left_atom left_event
           | E.Rmw _ -> true
           | _ -> false) edges
     | None | Some Exp | Some Imp -> false in
-  if terminal && implicit_rmw then [ relax @ left_state @ right_state ]
-  else [ left_state @ relax @ right_state ]
+  let items =
+    if terminal && implicit_rmw then relax @ left_state @ right_state
+    else left_state @ relax @ right_state in
+  let events =
+    (if left_event.Ir.is_synthetic then []
+     else [((if terminal && implicit_rmw then List.length relax else 0),left_event)])
+    @ (if right_event.Ir.is_synthetic then []
+       else [(List.length items,right_event)]) in
+  [items,events]
 
 let append_relax left right =
   match (List.rev left, List.rev right) with
@@ -901,7 +908,7 @@ let append_relax left right =
 let try_match_edge ~terminal ~modes ~communication_state
     ~left_event:selected_left_event (left : prim_set list)
     (core : seq_item list) (right : prim_set list) :
-    (concrete_relax * Ir.event * bool) list option =
+    (concrete_relax * (int * Ir.event) list * Ir.event * bool) list option =
   let open Util.Option.Infix in
   let* implied_left, pedge, implied_right =
     match core with
@@ -996,7 +1003,7 @@ let try_match_edge ~terminal ~modes ~communication_state
                       | Ir.Any _ | Ir.Plain _ -> false)
                     [left_event;right_event] in
                 List.map
-                  (fun relax -> (relax,right_event,mode_specific))
+                  (fun (relax,events) -> (relax,events,right_event,mode_specific))
                   (make_concrete_relax ~terminal ~communication_state left.atom
                      left_event right.atom right_event tedge.insert edges))
               events)
@@ -1006,6 +1013,8 @@ let try_match_edge ~terminal ~modes ~communication_state
 
 type translation_path = {
   relax : concrete_relax;
+  (* Positions count relaxation items before each event constraint. *)
+  events : (int * Ir.event) list;
   left_event : Ir.event option;
   mode_specific : bool;
 }
@@ -1223,7 +1232,7 @@ let rec relax_starts_with_communication = function
 
 let relax_starts_with_implicit_state = function
   | Predicate (Ast.Predicate ("state", Ast.One (Macro name))) :: _ ->
-      Misc.is_prefix "Imp" name
+      Base.Misc.is_prefix "Imp" name
   | Plain _ :: _ | Predicate _ :: _ | [] -> false
 
 let add_external_communication_states l relaxs =
@@ -1271,7 +1280,7 @@ let add_external_communication_states l relaxs =
   else ordinary
 
 let translate_seq ~modes ~communication_state (Seq l : seq_item Ir.seq) :
-    (bool * concrete_relax) list =
+    (bool * concrete_relax * (int * Ir.event) list) list =
   let explicit_memory = Ir.Inter [ Ir.Event Ir.default_event ] in
   let st =
     fold_with_rest
@@ -1299,10 +1308,14 @@ let translate_seq ~modes ~communication_state (Seq l : seq_item Ir.seq) :
                     | Some edge_alts ->
                         let paths = List.rev_append
                           (List.map
-                             (fun (edge, left_event,edge_mode_specific) ->
+                             (fun (edge,events,left_event,edge_mode_specific) ->
                                let mode_specific =
                                  path.mode_specific || edge_mode_specific in
-                               { relax = append_relax path.relax edge;
+                               let relax = append_relax path.relax edge in
+                               let offset = List.length relax - List.length edge in
+                               let events = path.events @ List.map (fun (position,event) ->
+                                 (offset + position,event)) events in
+                               { relax; events;
                                  left_event = Some left_event; mode_specific })
                              edge_alts)
                           paths in
@@ -1321,12 +1334,12 @@ let translate_seq ~modes ~communication_state (Seq l : seq_item Ir.seq) :
               else core @ [ Set st.right; Rel r ]
             in
             { st with core; right = Inter [] })
-      { paths = [ { relax = []; left_event = None; mode_specific = false } ];
+      { paths = [ { relax = []; events = []; left_event = None; mode_specific = false } ];
         left = explicit_memory; core = []; right = Inter [] }
       (l @ [ Ir.Set explicit_memory ])
   in
   if st.core = [] then
-    List.map (fun path -> (path.mode_specific,path.relax)) st.paths
+    List.map (fun path -> (path.mode_specific,path.relax,path.events)) st.paths
   else []
 
 let resolve_rmw ~partial ~all (Ir.Seq items) =
@@ -1461,7 +1474,7 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
                 seqs in
             let seq_safe,seq_mode =
               List.partition_map
-                (fun (mode_specific,relax) ->
+                (fun (mode_specific,relax,_events) ->
                   if mode_specific then Right relax else Left relax)
                 classified_relaxs in
             (List.rev_append (prepare l seq_safe) safe,
@@ -1483,4 +1496,4 @@ let pp_relax_item = function
 
 let output_kind (output : output) = output.kind
 let pp_output (output : output) =
-  Ast.pp Misc.identity pp_relax_item output.relax
+  Ast.pp Base.Misc.identity pp_relax_item output.relax
