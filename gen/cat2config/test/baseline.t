@@ -41,7 +41,7 @@ aarch64hwreqs.cat
   $ mcat2config7 --set-libdir ./libdir --let pob libdir/aarch64.cat
   DpAddrCsel*W
   [DpAddrCsel*R,[LxSx|Amo.Safe]]
-  DpDataCsel
+  DpDataCsel*W
   DpCtrlCsel*W
   [DpCtrlCsel*R,[LxSx|Amo.Safe]]
   [DpAddrCsel,[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe]]
@@ -180,7 +180,7 @@ Pos*W pruning
   $ mcat2config7 -prune pos_w --set-libdir ./libdir --let pob libdir/aarch64.cat
   DpAddrCseldW
   [DpAddrCsel*R,[LxSx|Amo.Safe]]
-  [DpDataCseldW|DpDataCsel*R]
+  DpDataCseldW
   DpCtrlCseldW
   [DpCtrlCsel*R,[LxSx|Amo.Safe]]
   [DpAddrCsel,[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe]]

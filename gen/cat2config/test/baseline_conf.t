@@ -67,7 +67,7 @@
   -safe DpAddrCsel*W
   -safe [DpAddrCsel*R,[LxSx|Amo.Safe]]
   ## pick-data-dep
-  -safe DpDataCsel
+  -safe DpDataCsel*W
   ## pick-ctrl-dep; [Exp & W]
   -safe DpCtrlCsel*W
   -safe [DpCtrlCsel*R,[LxSx|Amo.Safe]]

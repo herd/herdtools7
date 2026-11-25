@@ -298,12 +298,14 @@ let implied_constraints (l : prim_rel list) :
             [ Event { Ir.default_event with access = Any W } ] )
       | Prim ("rmw" | "rmw-noret") ->
           ([], [ loc ], [])
-      | Prim "data" ->
-          ( [ Event { Ir.default_event with access = Any R } ],
+      (* These primitives stand for the standard aarch64deps.cat definitions:
+         data has explicit endpoints; addr and ctrl have an explicit source. *)
+      | Prim ("data" | "pick-data-dep") ->
+          ( [ Event { Ir.default_event with kind = Some Ir.Exp; access = Any R } ],
             [],
-            [ Event { Ir.default_event with access = Any W } ] )
-      | Prim ("ctrl" | "addr") ->
-          ([ Event { Ir.default_event with access = Any R } ], [], [])
+            [ Event { Ir.default_event with kind = Some Ir.Exp; access = Any W } ] )
+      | Prim ("ctrl" | "addr" | "pick-ctrl-dep" | "pick-addr-dep") ->
+          ([ Event { Ir.default_event with kind = Some Ir.Exp; access = Any R } ], [], [])
       | _ -> ([], [], []))
   |> List.fold_left
        (fun (x, y, z) (x', y', z') -> (x @ x', y @ y', z @ z'))
@@ -513,6 +515,48 @@ let unfold_macro =
         | Some relaxs -> R.Set.elements relaxs
         | None -> Warn.fatal "Unknown macro %s" name)
 
+(* Contexts required at the beginning and end of a MemTag relaxation. *)
+module MemtagContext = struct
+  let one name = Ast.One (Macro name)
+  let seq names = Ast.Seq (List.map one names)
+  let with_context items =
+    let context = match items with [item] -> item | _ -> Ast.Choice items in
+    Ast.Predicate ("with", context)
+  let implicit_start_edges = [ seq ["T";"Rfe"]; seq ["T";"Coe"] ]
+  let implicit_end_edges = [ seq ["Fre";"T"]; seq ["Coe";"T"] ]
+  let implicit_start = with_context implicit_start_edges
+  let implicit_end = with_context implicit_end_edges
+  let implicit_internal = with_context (implicit_start_edges @ implicit_end_edges)
+  let explicit_start = with_context
+      ([ one "T"; seq ["T";"ExpObs";"T"] ] @ implicit_end_edges)
+  let explicit_end = with_context
+      ([ one "T"; seq ["T";"ExpObs";"T"] ] @ implicit_start_edges)
+  let communication_start = with_context (seq ["T";"ExpObs"] :: implicit_end_edges)
+  let communication_end = with_context (implicit_start_edges @ [seq ["ExpObs";"T"]])
+  let tag = with_context [one "T"]
+
+  let merge lhs rhs =
+    let unwrap = function Ast.Opt context -> true,context | context -> false,context in
+    let lhs_optional,lhs = unwrap lhs and rhs_optional,rhs = unwrap rhs in
+    let choices = function Ast.Choice items -> items | item -> [item] in
+    match lhs,rhs with
+    | Ast.Predicate ("with", lhs), Ast.Predicate ("with", rhs) ->
+        let context = with_context (UList.uniq ~eq:( = ) (choices lhs @ choices rhs)) in
+        Some (if lhs_optional || rhs_optional then Ast.Opt context else context)
+    | _ -> None
+
+  let rec fold = function
+    | Ast.Choice [lhs;rhs] ->
+        let lhs = fold lhs and rhs = fold rhs in
+        Option.value (merge lhs rhs) ~default:(Ast.Choice [lhs;rhs])
+    | Ast.Seq items -> Ast.Seq (List.map fold items)
+    | Ast.Opt item -> begin match fold item with
+        | Ast.Opt _ as item -> item
+        | item -> Ast.Opt item
+        end
+    | item -> item
+end
+
 (* Reconstruct choices and optional items from flat alternatives so that
    [pp_relax] prints, for example, `[A|Q]` instead of separate `A` and `Q`
    relaxations. *)
@@ -626,6 +670,7 @@ let fold_relaxes relaxs =
   |> List.concat_map (fun (_,relaxs) -> fold_macros relaxs)
   |> List.sort compare_folded_relax
   |> List.map macro_relax_to_ast |> factor_relaxes
+  |> List.map MemtagContext.fold
 
 let covered_by_pos_star_w = function
   | Plain edge -> begin
@@ -783,6 +828,12 @@ let resolve_imp ~communication_state event atom =
       | Any _ | Plain _ | TTD M | Tag M | Instr M -> assert false in
     Some (atom, [ state name ])
 
+let memtag_event event =
+  not event.Ir.is_synthetic && match event.Ir.kind,event.Ir.access with
+  | Some Imp,Ir.Tag Ir.R
+  | Some Exp,(Ir.Tag _ | Ir.Plain _ | Ir.Any _) -> true
+  | _ -> false
+
 let resolve_event ~communication_state event atom =
   if event.Ir.is_synthetic then Some (atom, [])
   else match event.Ir.kind with
@@ -865,7 +916,7 @@ let resolve_events modes sd left right =
     end
   | Some Code.Diff | None -> [ (left, right) ]
 
-let make_concrete_relax ~terminal ~communication_state left_atom left_event
+let make_concrete_relax ~memtag ~terminal ~communication_state left_atom left_event
     right_atom right_event insert edges =
   let open Util.List.Infix in
   let* edges = match (left_event.Ir.kind, right_event.Ir.kind) with
@@ -873,12 +924,11 @@ let make_concrete_relax ~terminal ~communication_state left_atom left_event
     | Some (Exp | Imp), Some (Exp | Imp) ->
         resolve_imp_communication left_event right_event edges
     | None, _ | _, None -> assert false in
-  let* left_atom,left_state =
-    Option.to_list
-      (resolve_event ~communication_state left_event left_atom) in
-  let* right_atom,right_state =
-    Option.to_list
-      (resolve_event ~communication_state right_event right_atom) in
+  let resolve event atom =
+    if memtag && memtag_event event then Some (atom, [])
+    else resolve_event ~communication_state event atom in
+  let* left_atom,left_state = Option.to_list (resolve left_event left_atom) in
+  let* right_atom,right_state = Option.to_list (resolve right_event right_atom) in
   let relax = make_explicit_relax left_atom right_atom insert edges in
   let implicit_rmw = match left_event.Ir.kind with
     | Some Imp when right_event.Ir.is_synthetic ->
@@ -890,10 +940,12 @@ let make_concrete_relax ~terminal ~communication_state left_atom left_event
     if terminal && implicit_rmw then relax @ left_state @ right_state
     else left_state @ relax @ right_state in
   let events =
-    (if left_event.Ir.is_synthetic then []
-     else [((if terminal && implicit_rmw then List.length relax else 0),left_event)])
-    @ (if right_event.Ir.is_synthetic then []
-       else [(List.length items,right_event)]) in
+    if not memtag then []
+    else
+      (if memtag_event left_event then
+         [(0,left_event)]
+       else [])
+      @ (if memtag_event right_event then [(List.length items,right_event)] else []) in
   [items,events]
 
 let append_relax left right =
@@ -999,12 +1051,17 @@ let try_match_edge ~terminal ~modes ~communication_state
                 let mode_specific =
                   List.exists
                     (fun event -> match event.Ir.access with
+                      (* Only emitted tag requirements make a route mode-specific. *)
+                      | Ir.Tag _ when event.Ir.is_synthetic -> false
+                      | Ir.Tag Ir.W when event.Ir.kind = Some Ir.Imp -> communication_state
                       | Ir.TTD _ | Ir.Tag _ | Ir.Instr _ -> true
                       | Ir.Any _ | Ir.Plain _ -> false)
                     [left_event;right_event] in
                 List.map
                   (fun (relax,events) -> (relax,events,right_event,mode_specific))
-                  (make_concrete_relax ~terminal ~communication_state left.atom
+                  (make_concrete_relax ~memtag:(match modes with
+                     | Some modes -> List.mem Memtag modes | None -> false)
+                     ~terminal ~communication_state left.atom
                      left_event right.atom right_event tedge.insert edges))
               events)
           head_relaxs)
@@ -1228,6 +1285,64 @@ let is_annotation_edge (edge : E.edge) =
   | { edge = E.Id; a1 = Some _; _ } | { edge = E.Id; a2 = Some _; _ } -> true
   | _ -> false
 
+
+(* Keep event requirements until composition has exposed their neighbours.
+   In particular, a boundary tag must constrain composition rather than become
+   an unconditional annotation on a communication edge. *)
+let lower_memtag_events l events relax =
+  let prefix, suffix, _ = external_communication_boundaries l in
+  let has_tag = List.exists (fun (_,event) -> match event.Ir.access with
+    | Ir.Tag _ -> true | _ -> false) events in
+  let rec neighbour = function
+    | Plain edge :: rest when is_annotation_edge edge -> neighbour rest
+    | Plain edge :: _ -> Some edge
+    | Predicate _ :: rest -> neighbour rest
+    | [] -> None in
+  let communication relax = match neighbour relax with
+    | Some edge -> is_communication_edge edge
+    | None -> false in
+  let split position =
+    let rec take n before rest = match n,rest with
+      | 0,_ | _,[] -> List.rev before,rest
+      | _,item :: rest -> take (n - 1) (item :: before) rest in
+    take position [] relax in
+  let boundary start event rest =
+    let context = match event.Ir.kind,event.Ir.access with
+      | Some Imp,Ir.Tag Ir.R ->
+          if start then MemtagContext.implicit_start else MemtagContext.implicit_end
+      | _ ->
+          let context = match start,communication rest with
+            | true,true when not prefix -> MemtagContext.tag
+            | false,true when not suffix -> MemtagContext.tag
+            | true,true -> MemtagContext.communication_start
+            | true,false -> MemtagContext.explicit_start
+            | false,true -> MemtagContext.communication_end
+            | false,false -> MemtagContext.explicit_end in
+          match event.Ir.access with
+          | Ir.Tag _ -> context | _ -> Ast.Opt context in
+    [Predicate context] in
+  let only_annotations = List.for_all (function
+    | Plain edge -> is_annotation_edge edge | Predicate _ -> true) in
+  let requirement (position,event) =
+    let before,after = split position in
+    let reversed = List.rev before in
+    if only_annotations before then boundary true event after
+    else if only_annotations after then boundary false event reversed
+    else match event.Ir.kind,event.Ir.access with
+      | Some Imp,Ir.Tag Ir.R -> [Predicate MemtagContext.implicit_internal]
+      | Some Exp,Ir.Tag _ ->
+          if communication reversed || communication after then
+            [Predicate MemtagContext.tag]
+          else [Plain (annotation A.StructuredAtom.MemoryTagAccess)]
+      | _ -> [] in
+  let rec insert position events items =
+    let here,events = List.partition (fun (index,_) -> index = position) events in
+    let requirements = List.concat_map requirement here in
+    match items with
+    | item :: rest -> requirements @ (item :: insert (position + 1) events rest)
+    | [] -> requirements in
+  (has_tag,if has_tag then insert 0 (UList.uniq ~eq:( = ) events) relax else relax)
+
 let rec relax_starts_with_communication = function
   | Plain edge :: relax when is_annotation_edge edge ->
       relax_starts_with_communication relax
@@ -1424,13 +1539,18 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
   Log.debug (fun m ->
       m "`%s` after expanding RMW endpoints:@.%a" binding Ir.pp_rel_nf nf);
   let prepare l relaxs =
-    let relaxs =
+    let contexts,relaxs =
+      List.partition_map
+        (fun (relax,events) -> let contextual,relax = lower_memtag_events l events relax in
+          if contextual then Left relax else Right relax) relaxs in
+    let contexts,relaxs =
       if List.mem Communication prune then
+        add_external_communication_edges l contexts,
         add_external_communication_edges l relaxs
-      else relaxs in
+      else contexts,relaxs in
     if List.mem Communication_state prune then
-      add_external_communication_states l relaxs
-    else relaxs in
+      contexts @ add_external_communication_states l relaxs
+    else contexts @ relaxs in
   let finish kind relaxs =
     let relaxs = List.sort_uniq compare relaxs in
     let relaxs =
@@ -1457,8 +1577,8 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
                 seqs in
             let seq_safe,seq_mode =
               List.partition_map
-                (fun (mode_specific,relax,_events) ->
-                  if mode_specific then Right relax else Left relax)
+                (fun (mode_specific,relax,events) ->
+                  if mode_specific then Right (relax,events) else Left (relax,events))
                 classified_relaxs in
             (List.rev_append (prepare l seq_safe) safe,
              List.rev_append (finish Relax (prepare l seq_mode)) mode))

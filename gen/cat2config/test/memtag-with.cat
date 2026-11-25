@@ -1,0 +1,13 @@
+"MemTag endpoint contexts"
+
+let explicit = [Exp & R]; data; [Exp & W]
+let implicit_start = [Imp & Tag & R]; (po & same-loc); [Exp & W]
+let implicit_end = [Exp & R]; addr; [Imp & Tag & R]
+let internal_tag = [Exp & R]; data; [Exp & Tag & W]; po; [Exp & W]
+let tag_obs = [Exp & W]; (rf & ext); [Imp & Tag & R]
+let tag_obs_end = [Imp & Tag & R]; (fr & ext); [Exp & W]
+let vmsa_only = [Exp & TTD & R]; po; [Exp & TTD & W]
+let internal_communication = [Exp & R]; data; [Exp & Tag & W]; (rf & ext); [Exp & R]
+let explicit_observation = [Exp & M]; (rf & ext); [Exp & M]
+let open_target = addr
+let ifb = [Exp & R]; ctrl; [ISB]; po
