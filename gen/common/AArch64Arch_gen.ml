@@ -254,7 +254,7 @@ let pp_w_pte ws = WPTESet.pp_str "." WPTE.pp ws
 
 type neon_opt = SIMD.atom
 
-type rmw = LrSc | LdOp of atomic_op | StOp of atomic_op | Swp | Cas
+type rmw = LrSc | LdOp of atomic_op | StOp of atomic_op | Swp | Cas | CasFail
 
 module StructuredAtom : sig
   type nonrec access_read = access_read
@@ -586,7 +586,7 @@ end = struct
         (get_access_atom ar) (get_access_atom aw) in
     match rmw with
     | LrSc -> ok_rw ar aw && (do_cu || same_mixed)
-    | Swp|Cas|LdOp _ -> ok_rw ar aw && same_mixed
+    | Swp|Cas|CasFail|LdOp _ -> ok_rw ar aw && same_mixed
     | StOp _ -> ok_w ar aw && same_mixed
 
   let is_tthm fields =
@@ -1128,6 +1128,7 @@ type nonrec rmw = rmw =
   | StOp of atomic_op
   | Swp
   | Cas
+  | CasFail
 
 type nonrec atom = atom
 
@@ -1137,20 +1138,24 @@ let pp_rmw compat = function
   | LrSc -> if compat then "Rmw" else "LxSx"
   | Swp -> "Amo.Swp"
   | Cas -> "Amo.Cas"
+  | CasFail -> "Amo.CasFail"
   | LdOp op -> sprintf "Amo.Ld%s" (pp_aop op)
   | StOp op -> sprintf "Amo.St%s" (pp_aop op)
 
 let equal_rmw rmw1 rmw2 = match rmw1,rmw2 with
   | LrSc,LrSc
   | Swp,Swp
-  | Cas,Cas -> true
+  | Cas,Cas
+  | CasFail,CasFail -> true
   | LdOp op1,LdOp op2
   | StOp op1,StOp op2 -> atomic_op_equal op1 op2
-  | (LrSc|LdOp _|StOp _|Swp|Cas),_ -> false
+  | (LrSc|LdOp _|StOp _|Swp|Cas|CasFail),_ -> false
+
+let rmw_state = function CasFail -> false | _ -> true
 
 let is_one_instruction = function
   | LrSc -> false
-  | LdOp _ | StOp _ | Swp | Cas -> true
+  | LdOp _ | StOp _ | Swp | Cas | CasFail -> true
 
 let fold_aop f r =
   let r = f A_ADD r in
@@ -1163,6 +1168,7 @@ let fold_rmw f r =
   let r = f LrSc r in
   let r = f Swp r in
   let r = f Cas r in
+  let r = f CasFail r in
   let r = fold_aop (fun op r -> f (LdOp op) r) r in
   fold_aop (fun op r -> f (StOp op) r) r
 
@@ -1210,7 +1216,7 @@ let applies_atom_rmw rmw ar aw =
 
 let show_rmw_reg = function
 | StOp _ -> false
-| LdOp _|Cas|Swp|LrSc -> true
+| LdOp _|Cas|CasFail|Swp|LrSc -> true
 
 let compute_rmw r ~old ~operand =
     match r with
@@ -1230,6 +1236,8 @@ let compute_rmw r ~old ~operand =
         | A_CLR -> old land (lnot operand)
     end
     | LrSc | Swp | Cas  -> operand
+    (* A failed CAS preserves the old value. *)
+    | CasFail -> old
 
 (* Rule out `rmw_list` that contains the same type of atomic operation for a location. *)
 let is_valid_rmw rmw_list =
