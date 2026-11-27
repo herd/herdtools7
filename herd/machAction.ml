@@ -639,7 +639,7 @@ end = struct
               (A.V.Val
                  (ConcreteVector _|Concrete _|Symbolic _|ConcreteRecord _
                   |Tag _|Instruction _|AddrReg _
-                  |Frozen _))
+                  |Frozen _|SSCap _))
           | None
             -> None
           | Some (A.V.Var _) ->

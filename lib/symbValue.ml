@@ -157,7 +157,7 @@ module
     | Val (Concrete v) -> Val (Concrete (Cst.Scalar.bit_at k v))
     | Val
         (ConcreteVector _|ConcreteRecord _|Symbolic _|
-         Tag _|PteVal _|AddrReg _|Instruction _|Frozen _ as x)
+         Tag _|PteVal _|AddrReg _|Instruction _|Frozen _|SSCap _ as x)
       ->
         Warn.user_error "Illegal operation on %s" (Cst.pp_v x)
     | Var _ -> raise Undetermined
@@ -168,7 +168,7 @@ module
   match v1 with
     | Val (Concrete i1) ->
         Val (Concrete (op i1))
-    | Val (ConcreteVector _|ConcreteRecord _|Symbolic _|Tag _|PteVal _|AddrReg _|Frozen _ as x) ->
+    | Val (ConcreteVector _|ConcreteRecord _|Symbolic _|Tag _|PteVal _|AddrReg _|Frozen _|SSCap _ as x) ->
         Warn.user_error "Illegal operation %s on %s"
           (pp_unop op_op) (Cst.pp_v x)
     | Val (Instruction _ as x) ->
@@ -333,7 +333,7 @@ module
   | Val (Symbolic (Physical (s,i))) -> Val (Symbolic (Physical (s,i+k)))
   | Val (ConcreteVector _|ConcreteRecord _
        | Symbolic ((TagAddr _|System _))
-       |Tag _|PteVal _|AddrReg _|Instruction _|Frozen _ as c) ->
+       |Tag _|PteVal _|AddrReg _|Instruction _|Frozen _|SSCap _ as c) ->
       Warn.user_error "Illegal addition on constants %s +%d" (Cst.pp_v c) k
   | Var _ -> raise Undetermined
 
@@ -375,6 +375,7 @@ module
     | _ -> binop Op.Xor Cst.Scalar.logxor v1 v2
 
   and maskop op sz v = match v,sz with
+  | Val (SSCap _),(MachSize.Quad|MachSize.S128) -> v
   | Val (Tag _),_ -> v (* tags are small enough for any mask be idempotent *)
   | Val (PteVal _|AddrReg _|Instruction _|Symbolic _ as c),_ ->
      begin
@@ -447,11 +448,12 @@ module
 
   let eq v1 v2 = match v1,v2 with
   | Var i1,Var i2 when Base.Misc.int_eq i1 i2 -> v_true
-  | Val (Symbolic _|Tag _|PteVal _|ConcreteVector _|Instruction _ as s1),Val (Symbolic _|Tag _|PteVal _|ConcreteVector _|Instruction _ as s2) ->
+  | Val (Symbolic _|SSCap _|Tag _|PteVal _|ConcreteVector _|Instruction _ as s1),
+    Val (Symbolic _|SSCap _|Tag _|PteVal _|ConcreteVector _|Instruction _ as s2) ->
       Cst.eq s1 s2 |> bool_to_v
 (* Assume concrete and others always to differ *)
-  | (Val (Symbolic _|Tag _|ConcreteVector _|PteVal _|Instruction _), Val (Concrete _))
-  | (Val (Concrete _), Val (Symbolic _|Tag _|ConcreteVector _|PteVal _|Instruction _)) -> v_false
+  | (Val (Symbolic _|SSCap _|Tag _|ConcreteVector _|PteVal _|Instruction _), Val (Concrete _))
+  | (Val (Concrete _), Val (Symbolic _|SSCap _|Tag _|ConcreteVector _|PteVal _|Instruction _)) -> v_false
   | _,_ ->
       binop
         Op.Eq
@@ -506,7 +508,7 @@ module
           |Concrete _
           |Tag _|ConcreteRecord _|ConcreteVector _
           |PteVal _|AddrReg _|Instruction _
-          |Frozen _)
+          |Frozen _|SSCap _)
      -> Warn.user_error "Illegal tagged operation %s on %s" op_op (pp_v v)
   | Var _ -> raise Undetermined
 
@@ -527,7 +529,7 @@ module
         (Concrete _|ConcreteRecord _|ConcreteVector _
          |Symbolic ((TagAddr _|System _))
          |Tag _|PteVal _|AddrReg _
-         |Instruction _|Frozen _)
+         |Instruction _|Frozen _|SSCap _)
       ->
        Warn.user_error "Illegal tagloc on %s" (pp_v v)
   | Var _ -> raise Undetermined
@@ -540,7 +542,7 @@ module
         (Concrete _|ConcreteRecord _|ConcreteVector _
         |Tag _
         |PteVal _|AddrReg _|Instruction _
-        |Frozen _)
+        |Frozen _|SSCap _)
       ->
        Warn.fatal "Illegal check_ctag" (* NB: not an user error *)
 
@@ -561,7 +563,7 @@ module
        (Concrete _|ConcreteRecord _|ConcreteVector _
        |Tag _
        |Symbolic _|PteVal _|AddrReg _
-       |Instruction _|Frozen _)
+       |Instruction _|Frozen _|SSCap _)
      ->
       Warn.user_error "Illegal %s on %s" op_op (pp_v v)
   | Var _ -> raise Undetermined
@@ -573,7 +575,7 @@ module
       (Concrete _|ConcreteRecord _|ConcreteVector _
       |Tag _
       |Symbolic _|PteVal _|AddrReg _
-      |Instruction _|Frozen _)
+      |Instruction _|Frozen _|SSCap _)
     ->
      Warn.user_error "Illegal pteloc on %s" (pp_v v)
   | Var _ -> raise Undetermined
@@ -593,7 +595,7 @@ module
       (ConcreteRecord _|ConcreteVector _
       |Tag _
       |PteVal _|AddrReg _|Instruction _
-      |Frozen _) ->
+      |Frozen _|SSCap _) ->
       illegal_offset v
   | Var _ -> raise Undetermined
 
@@ -1000,7 +1002,7 @@ module
       (ConcreteVector _|ConcreteRecord _|Symbolic _
       |Tag _
       |PteVal _|AddrReg _|Instruction _
-      | Frozen _ as s) ->
+      | Frozen _|SSCap _ as s) ->
       Warn.user_error "illegal if on symbolic constant %s" (Cst.pp_v s)
   | Var _ -> raise Undetermined
 

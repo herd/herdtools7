@@ -852,7 +852,7 @@ module Make(C:Config) (I:I) : S with module I = I
           | Location_global
               (I.V.Val
                  (Concrete _|ConcreteVector _|ConcreteRecord _
-                 |Instruction _|Frozen _
+                 |Instruction _|Frozen _|SSCap _
                  |Tag _|PteVal _|AddrReg _))
             ->
               Warn.user_error

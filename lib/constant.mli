@@ -92,6 +92,27 @@ val virt_match_phy : symbol (* virt *) -> symbol (* phy *)-> bool
 module SymbolSet : MySet.S with type elt = symbol
 module SymbolMap : MyMap.S with type key = symbol
 
+module SSCap : sig
+  type token = Valid | In_progress
+  type t
+
+  val make : token -> symbol -> t
+  (** [make tk sym] creates a GCS cap record from a symbolic address.
+      The address [sym] is assumed to be 4kb-aligned. *)
+
+  val token : t -> token
+
+  val map_symbol : (symbol -> symbol) -> t -> t
+  (** [map_symbol f (make tk sym)] returns [make tk (f sym)]. *)
+
+  val uncap : t -> symbol
+  (** The symbolic value obtained by clearing the lower bits corresponding to
+      the cap token. *)
+
+  val pp_token : token -> string
+  val pp : t -> string
+end
+
 (** [(s, p, i) t] is the type of constants with [s] the type of scalars, [p]
     the type of page table entries, and [i] the type of instructions. *)
 type ('scalar, 'pte, 'addrreg, 'instr) t =
@@ -106,6 +127,7 @@ type ('scalar, 'pte, 'addrreg, 'instr) t =
   | AddrReg of 'addrreg (** A register with fields *)
   | Instruction of 'instr  (** An instruction. *)
   | Frozen of int (** Frozen symbolic value. *)
+  | SSCap of SSCap.t (** A GCS cap record. *)
 
 val as_scalar : ('scalar, 'pte, 'addrreg, 'instr) t -> 'scalar option
 

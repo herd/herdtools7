@@ -3821,26 +3821,8 @@ Arguments:
           and* () = base_mk_fault None dir Annot.N ii ft None in
           M.ignore () >>! B.fault [AArch64Base.elr_el1, lbl_v]
 
-        let get_cap mask v =
-          M.op1 Op.Offset v >>= M.op Op.And mask
-
-        let set_cap cap mask v =
-          let invert = V.op1 Op.Inv mask in
-          M.op1 Op.Offset v >>= fun offset ->
-            (* Strip offset *)
-            M.op Op.Sub v offset >>|
-            (* Extract index *)
-            (M.op Op.And offset invert >>|
-              (* Make sure cap fits into mask *)
-              M.op Op.And cap mask >>= fun (index, cap) ->
-                (* Make new offset *)
-                M.op Op.Or index cap) >>= fun (v, offset) ->
-                (* Write it back *)
-                M.op Op.Add v offset
-
-        let reset_cap = set_cap V.zero
-        let make_valid = set_cap V.one (V.intToV 0xfff)
-        let make_inprogress = set_cap (V.intToV 0x5) (V.intToV 0x7)
+        let make_valid = arch_op1 AArch64Op.(SS_unop (MakeSSCap Constant.SSCap.Valid))
+        let make_inprogress = arch_op1 AArch64Op.(SS_unop (MakeSSCap Constant.SSCap.In_progress))
 
         let read ac an a ii = do_read_mem_ret quad an AArch64Explicit.(NExp GCS) ac a ii
         and write ac an a v ii = do_write_mem quad an AArch64Explicit.(NExp GCS) ac a v ii
@@ -3928,11 +3910,7 @@ Arguments:
               let open FaultType.AArch64 in
               let ft = Some (GCSCheck POPM) in
               GCSSem.lift_fault Dir.R (Some "PCAligned") ft ii in
-            let* is_aligned =
-              let* cap =
-                let mask = V.intToV 0x3 in
-                GCSSem.get_cap mask v in
-              M.op Op.Eq cap V.zero in
+            let* is_aligned = arch_op1 AArch64Op.(SS_unop PCAlignedDataCheck) v in
             M.choiceT is_aligned mok mno
           in
           M.short E.is_mem_load (is_reg_write rd) m in
@@ -4140,17 +4118,15 @@ Arguments:
           GCSSem.read ac Annot.A addr ii
         in
         let* outgoing, mread_outgoing = M.delay read_outgoing in
-        let mask = V.intToV 0x7 in
-        let* cap = GCSSem.get_cap mask outgoing in
+        let* inprogress = arch_op1 AArch64Op.(SS_unop InProgressDataCheck) outgoing in
         let commit =
           let cond = Printf.sprintf "InProgress([%s])" (V.pp_v incoming) in
           with_data_from mread_outgoing (commit_pred_txt (Some cond) ii)
         in
         let mok =
           let@ () = M.bind_ctrl commit in
-          let* out_addr =
-            GCSSem.reset_cap mask outgoing >>= M.add (V.intToV (-off))
-          in
+          let* outgoing_ptr = arch_op1 AArch64Op.(SS_unop Uncap) outgoing in
+          let* out_addr = M.add (V.intToV (-off)) outgoing_ptr in
           let@ _, ac, mwrite_addr = lift_gcs_access ii Dir.W (M.unitT out_addr) in
           let@ _ = M.bind_control_set_input_first mwrite_addr in
           let write_target_reg =
@@ -4161,7 +4137,7 @@ Arguments:
             M.add a_virt (V.intToV off) >>= write_reg ii rA
           in
           let write_outgoing_cap =
-            let* outgoing_value = GCSSem.make_valid outgoing in
+            let* outgoing_value = GCSSem.make_valid out_addr in
             let@ addr = M.data_input_next mwrite_addr in
             let@ _ = M.data_input_next mread_outgoing in
             let@ () =
@@ -4173,14 +4149,12 @@ Arguments:
           let* _ = write_target_reg >>| update_gcspr >>| write_outgoing_cap in
           B.nextT
         in
-        let inprogress = V.intToV 0x5 in
-        let* notvalid = M.op Op.Ne cap inprogress in
         let mno =
           with_data_from mread_outgoing
             (GCSSem.lift_fault Dir.R (Some "GCS Data Check")
               (Some FaultType.AArch64.(GCSCheck SS2)) ii)
         in
-        M.choiceT notvalid mno mok
+        M.choiceT inprogress mok mno
 
 (********************)
 (* Main entry point *)

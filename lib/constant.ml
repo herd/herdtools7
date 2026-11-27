@@ -278,6 +278,60 @@ end
 module SymbolSet = MySet.Make(SC)
 module SymbolMap = MyMap.Make(SC)
 
+let symbol_collision s1 s2 = match s1,s2 with
+  | Virtual v1,Virtual v2 -> symbolic_data_collision v1 v2
+  | _,_ -> None
+
+let normalize_symbol sym solver = match sym with
+  | Virtual v -> Virtual (symbolic_data_normalize v solver)
+  | _ -> sym
+
+let pp_symbolic pp_symbol pp_label = function
+  | Virtual {name=Symbol.Label(p,lbl);_} -> pp_label p lbl
+  | sym -> pp_symbol sym
+
+module SSCap = struct
+  type token = Valid | In_progress
+  type t = { token : token; symbol : symbol }
+
+  let make token symbol = { token; symbol }
+  let token cap = cap.token
+  let map_symbol f cap = { cap with symbol=f cap.symbol }
+
+  let compare_token t1 t2 = match t1,t2 with
+    | Valid,Valid | In_progress,In_progress -> 0
+    | Valid,In_progress -> 1
+    | In_progress,Valid -> -1
+
+  let token_eq t1 t2 = compare_token t1 t2 = 0
+
+  let pp_token = function
+    | Valid -> "valid"
+    | In_progress -> "in-progress"
+
+  let uncap cap =
+    let mask = match cap.token with Valid -> 0xfff | In_progress -> 0x7 in
+    let align offset = offset land lnot mask in
+    match cap.symbol with
+    | Virtual a -> Virtual {a with offset=align a.offset}
+    | Physical (base,offset) -> Physical (base,align offset)
+    | (TagAddr _ | System _) as address -> address
+
+  let compare a b = match compare_token a.token b.token with
+    | 0 -> compare_symbol (uncap a) (uncap b)
+    | r -> r
+
+  let equal a b = token_eq a.token b.token && symbol_eq (uncap a) (uncap b)
+
+  let collision a b =
+    if a.token = b.token then symbol_collision (uncap a) (uncap b) else None
+
+  let pp_with pp_symbol cap =
+    sprintf "SSCap(%s,%s)" (pp_symbol cap.symbol) (pp_token cap.token)
+
+  let pp = pp_with (pp_symbolic pp_symbol (fun p lbl -> sprintf "label:\"P%i:%s\"" p lbl))
+end
+
 type ('scalar, 'pte, 'addrreg, 'instr) t =
   | Concrete of 'scalar
   | ConcreteVector of ('scalar, 'pte, 'addrreg, 'instr) t list
@@ -288,10 +342,11 @@ type ('scalar, 'pte, 'addrreg, 'instr) t =
   | AddrReg of 'addrreg
   | Instruction of 'instr
   | Frozen of int
+  | SSCap of SSCap.t
 
 let as_scalar = function
   | Concrete c -> Some c
-  | ConcreteVector _|ConcreteRecord _|Symbolic _
+  | ConcreteVector _|ConcreteRecord _|Symbolic _|SSCap _
   | Tag _|PteVal _ |AddrReg _|Instruction _|Frozen _
       -> None
 
@@ -305,6 +360,9 @@ let rec compare scalar_compare pteval_compare addrreg_compare instr_compare c1 c
      StringMap.compare
        (compare scalar_compare pteval_compare addrreg_compare instr_compare) li1 li2
   | Symbolic sym1,Symbolic sym2 -> compare_symbol sym1 sym2
+  | SSCap a, SSCap b -> SSCap.compare a b
+  | SSCap _,_ -> 1
+  | _,SSCap _ -> -1
   | Tag t1,Tag t2 -> String.compare t1 t2
   | PteVal p1,PteVal p2 -> pteval_compare p1 p2
   | AddrReg p1, AddrReg p2 -> addrreg_compare p1 p2
@@ -336,6 +394,8 @@ let rec eq scalar_eq pteval_eq addrreg_eq instr_eq c1 c2 = match c1,c2 with
   | ConcreteRecord li1, ConcreteRecord li2 ->
     StringMap.equal (eq scalar_eq pteval_eq addrreg_eq instr_eq) li1 li2
   | Symbolic s1, Symbolic s2 -> symbol_eq s1 s2
+  | SSCap a, SSCap b -> SSCap.equal a b
+  | SSCap _,_ | _,SSCap _ -> false
   | Tag t1,Tag t2 -> Misc.string_eq t1 t2
   | PteVal p1,PteVal p2 -> pteval_eq p1 p2
   | AddrReg p1,AddrReg p2 -> addrreg_eq p1 p2
@@ -355,18 +415,17 @@ let rec eq scalar_eq pteval_eq addrreg_eq instr_eq c1 c2 = match c1,c2 with
 (* Return if two constants are syntactically different and can be semantically
  equal if there is a hash collision between two pac fields *)
 let collision s1 s2 = match s1,s2 with
-  | Symbolic (Virtual v1), Symbolic (Virtual v2) ->
-      symbolic_data_collision v1 v2
-  | _, _ ->
-      None
+  | Symbolic a1, Symbolic a2 -> symbol_collision a1 a2
+  | SSCap a, SSCap b -> SSCap.collision a b
+  | _,_ -> None
 
 let normalize s solver =
   match s with
-  | Symbolic (Virtual v) ->
-      Symbolic (Virtual (symbolic_data_normalize v solver))
+  | SSCap cap -> SSCap (SSCap.map_symbol (fun sym -> normalize_symbol sym solver) cap)
+  | Symbolic (Virtual _ as sym) -> Symbolic (normalize_symbol sym solver)
   | _ -> s
 
-  let rec mk_pp pp_symbol pp_scalar pp_label pp_pteval pp_addrreg pp_instr = function
+let rec mk_pp pp_symbol pp_scalar pp_label pp_pteval pp_addrreg pp_instr = function
   | Concrete i -> pp_scalar i
   | ConcreteVector vs ->
       let s =
@@ -384,8 +443,8 @@ let normalize s solver =
         vs;
       Buffer.add_char b '}';
       Buffer.contents b
-  | Symbolic (Virtual {name=Symbol.Label(p,lbl);_}) -> pp_label p lbl
-  | Symbolic sym -> pp_symbol sym
+  | Symbolic sym -> pp_symbolic pp_symbol pp_label sym
+  | SSCap cap -> SSCap.pp_with (pp_symbolic pp_symbol pp_label) cap
   | Tag s -> sprintf ":%s" s
   | PteVal p -> pp_pteval p
   | AddrReg sr -> pp_addrreg sr
@@ -411,6 +470,7 @@ let _debug = function
   | ConcreteRecord vs ->
       "ConcreteRecord (" ^ (StringMap.pp_str (fun key _v -> key) vs) ^ ")"
   | Symbolic sym -> sprintf "Symbol %s" (pp_symbol sym)
+  | SSCap cap -> sprintf "SSCap %s" (SSCap.pp_token (SSCap.token cap))
   | Tag s -> sprintf "Tag %s" s
   | PteVal _ -> "PteVal"
   | AddrReg _ -> "AddrReg"
@@ -421,12 +481,18 @@ let rec map_scalar f = function
   | Concrete s -> Concrete (f s)
   | ConcreteVector cs -> ConcreteVector (List.map (map_scalar f) cs)
   | ConcreteRecord cs -> ConcreteRecord (StringMap.map (map_scalar f) cs)
-  | (Symbolic _ | Tag _ | PteVal _ | AddrReg _ | Instruction _ | Frozen _) as c ->
+  | (Symbolic _ | SSCap _ | Tag _ | PteVal _ | AddrReg _ | Instruction _ | Frozen _) as c ->
       c
 
+let map_symbol_label f = function
+  | Virtual ({name=Symbol.Label (p,lbl); _} as symb) ->
+      Virtual {symb with name=Symbol.Label (p,f lbl)}
+  | sym -> sym
+
 let rec map_label f = function
-  | Symbolic (Virtual ({name=Symbol.Label (p,lbl); _} as symb)) ->
-    Symbolic (Virtual ({symb with name=Symbol.Label (p,f lbl);}))
+  | SSCap cap -> SSCap (SSCap.map_symbol (map_symbol_label f) cap)
+  | Symbolic (Virtual {name=Symbol.Label _;_} as sym) ->
+      Symbolic (map_symbol_label f sym)
   | ConcreteVector cs -> ConcreteVector (List.map (map_label f) cs)
   | ConcreteRecord cs -> ConcreteRecord (StringMap.map (map_label f) cs)
   | (Symbolic _ | Concrete _ | Tag _ | PteVal _ | AddrReg _ | Instruction _ | Frozen _) as m
@@ -434,7 +500,7 @@ let rec map_label f = function
       m
 
 let rec map f_scalar f_pteval f_addrreg f_instr = function
-  | (Symbolic _ | Tag _ | Frozen _) as m -> m
+  | (Symbolic _ | SSCap _ | Tag _ | Frozen _) as m -> m
   | PteVal p -> PteVal (f_pteval p)
   | AddrReg sr -> AddrReg (f_addrreg sr)
   | Instruction i -> Instruction (f_instr i)
@@ -516,19 +582,19 @@ let is_data = function
   | Symbolic (Virtual ({name=n; _})) ->
     Symbol.is_data n
   | Concrete _| ConcreteVector _| ConcreteRecord _| Symbolic _| Tag _|
-    PteVal _| AddrReg _| Instruction _| Frozen _ ->
+    PteVal _| AddrReg _| Instruction _| Frozen _| SSCap _ ->
     false
 
 let is_label = function
   | Symbolic (Virtual ({name=n; _})) -> Symbol.is_label n
   | Concrete _ | ConcreteVector _ | ConcreteRecord _ | Symbolic _ | Tag _
-  | PteVal _ | AddrReg _ | Instruction _ | Frozen _ ->
+  | PteVal _ | AddrReg _ | Instruction _ | Frozen _ | SSCap _ ->
       false
 
 let as_label = function
   | Symbolic (Virtual ({name=Symbol.Label (p,lbl); offset=idx; _})) -> assert (idx==0); Some (p,lbl)
   | Concrete _ | ConcreteVector _ | ConcreteRecord _ | Symbolic _ | Tag _
-  | PteVal _ | AddrReg _ | Instruction _ | Frozen _ ->
+  | PteVal _ | AddrReg _ | Instruction _ | Frozen _ | SSCap _ ->
       None
 
 let is_non_mixed_symbol = function
@@ -549,7 +615,7 @@ let check_sym v =
   match v with
   | (Symbolic _ | Tag _) as sym -> sym
   | Concrete _ | ConcreteVector _ | ConcreteRecord _ | PteVal _ | AddrReg _ | Instruction _
-  | Frozen _ ->
+  | Frozen _ | SSCap _ ->
       assert false
 
 let is_virtual v = match v with
