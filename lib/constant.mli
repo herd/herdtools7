@@ -167,7 +167,6 @@ val old2new : string -> string
 val mk_vec : int -> ('scalar,'pte, 'addrreg,'instr) t list -> ('scalar,'pte,'addrreg,'instr) t
 val mk_replicate : int -> ('scalar,'pte, 'addrreg,'instr) t -> ('scalar,'pte,'addrreg,'instr) t
 
-val is_symbol : ('scalar,'pte,'addrreg,'instr) t -> bool
 val is_data : ('scalar,'pte,'addrreg,'instr) t -> bool
 val is_label : ('scalar,'pte,'addrreg,'instr) t -> bool
 (* Extract label, if any *)

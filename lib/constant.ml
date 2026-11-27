@@ -512,12 +512,6 @@ let mk_vec sz vs =
 
 let mk_replicate sz v = ConcreteVector (Misc.replicate sz v)
 
-let is_symbol = function
-  | Symbolic _ -> true
-  | Concrete _ | ConcreteVector _ | ConcreteRecord _ | Tag _
-  | PteVal _ | AddrReg _ | Instruction _ | Frozen _ ->
-      false
-
 let is_data = function
   | Symbolic (Virtual ({name=n; _})) ->
     Symbol.is_data n
