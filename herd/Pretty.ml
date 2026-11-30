@@ -1657,19 +1657,6 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
          "source", source;
          "target", target]
 
-    (* labels to be used with -showevents,
-       We might consider exposing more event predicates, e.g. is_barrier *)
-    let event_labels e =
-      let tags =
-        ["mem", E.is_mem e;
-         "noregs", not (E.is_reg_any e);
-         "memf", E.is_mem e || E.is_barrier e || E.is_fault e;
-         "nobranches", not (E.is_commit e);
-         "initwrites", E.is_mem_store_init e] in
-      tags
-      |> List.filter_map (fun (tag, present) ->
-           if present then Some (Json.string tag) else None)
-
     let add_instruction iiid value by_proc =
       let by_poi = IntMap.safe_find IntMap.empty iiid.A.proc by_proc in
       IntMap.add iiid.A.proc
@@ -1746,8 +1733,7 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
         (["id", Json.int e.E.eiid;
           "action", Json.string (E.pp_action e)] @
          action_details @
-         instruction_ref @
-         ["event_labels", Json.list (event_labels e)])
+         instruction_ref)
 
     let pc_showevents = match PC.showevents with
     | AllEvents -> "all"

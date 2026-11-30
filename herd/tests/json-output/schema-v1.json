@@ -442,8 +442,7 @@
       "type": "object",
       "required": [
         "id",
-        "action",
-        "event_labels"
+        "action"
       ],
       "properties": {
         "id": {
@@ -473,19 +472,6 @@
             }
           ],
           "description": "Dynamic program order index."
-        },
-        "event_labels": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "mem",
-              "noregs",
-              "memf",
-              "nobranches",
-              "initwrites"
-            ]
-          },
-          "description": "Labels for -showevents options."
         },
         "action_details": {
           "oneOf": [

@@ -26,45 +26,37 @@ from events.
   $ sed -n '/"events": \[/,/"edges": \[/p' self.json | grep -E '"(action|proc|poi|instruction|instruction_origin|static_poi|instruction_labels|function)":'
             "action": "R[label:\"P0:L1\"]IFetch=instr:\"B .+8\"",
             "proc": 0,
-            "poi": 0,
+            "poi": 0
             "action": "W[label:\"P0:L1\"]=NOP",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
             "action": "W[label:\"P0:L1\"]=instr:\"B .+8\"",
-            "action": "Branching(pred)(decode)",
-            "proc": 0,
-            "poi": 0,
-            "action": "Empty",
-            "proc": 0,
-            "poi": 0,
+          { "id": 3, "action": "Branching(pred)(decode)", "proc": 0, "poi": 0 },
+          { "id": 4, "action": "Empty", "proc": 0, "poi": 0 },
             "action": "R1:X1q=label:\"P0:L1\"",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
             "action": "R1:X0q=NOP",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
             "action": "R[label:\"P0:L1\"]IFetch=NOP",
             "proc": 0,
-            "poi": 0,
+            "poi": 0
             "action": "W[label:\"P0:L1\"]=NOP",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
             "action": "W[label:\"P0:L1\"]=instr:\"B .+8\"",
-            "action": "Branching(pred)(decode)",
-            "proc": 0,
-            "poi": 0,
-            "action": "Empty",
-            "proc": 0,
-            "poi": 0,
+          { "id": 3, "action": "Branching(pred)(decode)", "proc": 0, "poi": 0 },
+          { "id": 4, "action": "Empty", "proc": 0, "poi": 0 },
             "action": "W0:X2q=1",
             "proc": 0,
-            "poi": 1,
+            "poi": 1
             "action": "R1:X1q=label:\"P0:L1\"",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
             "action": "R1:X0q=NOP",
             "proc": 1,
-            "poi": 0,
+            "poi": 0
 
 The map still reports the fetched NOP when only memory events are displayed.
 

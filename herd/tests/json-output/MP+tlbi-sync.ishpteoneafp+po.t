@@ -115,8 +115,7 @@
               "value": "(oa:PA(x))"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 1,
@@ -128,8 +127,7 @@
               "value": "(oa:PA(y))"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 6
           },
           {
             "id": 2,
@@ -141,8 +139,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 6
           },
           {
             "id": 3,
@@ -154,8 +151,7 @@
               "value": "(oa:PA(y))"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 4,
@@ -167,8 +163,7 @@
               "value": "6"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 5,
@@ -180,8 +175,7 @@
               "value": "(oa:PA(x), af:0)"
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 1
           },
           {
             "id": 6,
@@ -191,10 +185,7 @@
               "location": "[PTE(y)]",
               "size": "quad",
               "value": "(oa:PA(y))"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 7,
@@ -204,10 +195,7 @@
               "location": "[PTE(x)]",
               "size": "quad",
               "value": "(oa:PA(x), af:0)"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 8,
@@ -217,10 +205,7 @@
               "location": "[PA(y)]",
               "size": "word",
               "value": "5"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 9,
@@ -230,10 +215,7 @@
               "location": "[PA(x)]",
               "size": "word",
               "value": "1"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 10,
@@ -245,8 +227,7 @@
               "value": "PTE(x)"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 11,
@@ -258,8 +239,7 @@
               "value": "(oa:PA(x))"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 12,
@@ -271,8 +251,7 @@
               "value": "x"
             },
             "proc": 0,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
           {
             "id": 13,
@@ -284,16 +263,9 @@
               "value": "TLB(x)"
             },
             "proc": 0,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
-          {
-            "id": 14,
-            "action": "DSB ISH",
-            "proc": 0,
-            "poi": 2,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
-          },
+          { "id": 14, "action": "DSB ISH", "proc": 0, "poi": 2 },
           {
             "id": 15,
             "action": "R0:X5q=TLB(x)",
@@ -304,23 +276,10 @@
               "value": "TLB(x)"
             },
             "proc": 0,
-            "poi": 3,
-            "event_labels": [ "nobranches" ]
+            "poi": 3
           },
-          {
-            "id": 16,
-            "action": "TLBI(VAAE1IS,[TLB(x)])",
-            "proc": 0,
-            "poi": 3,
-            "event_labels": [ "noregs", "nobranches" ]
-          },
-          {
-            "id": 17,
-            "action": "DSB ISH",
-            "proc": 0,
-            "poi": 4,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
-          },
+          { "id": 16, "action": "TLBI(VAAE1IS,[TLB(x)])", "proc": 0, "poi": 3 },
+          { "id": 17, "action": "DSB ISH", "proc": 0, "poi": 4 },
           {
             "id": 18,
             "action": "W0:X2q=6",
@@ -331,8 +290,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 5,
-            "event_labels": [ "nobranches" ]
+            "poi": 5
           },
           {
             "id": 19,
@@ -344,15 +302,13 @@
               "value": "y"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "nobranches" ]
+            "poi": 6
           },
           {
             "id": 20,
             "action": "Branching(pred)(valid:1 && af:1 && db:1)",
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "noregs" ]
+            "poi": 6
           },
           {
             "id": 21,
@@ -364,8 +320,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "nobranches" ]
+            "poi": 6
           },
           {
             "id": 22,
@@ -377,15 +332,13 @@
               "value": "y"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 23,
             "action": "Branching(pred)(valid:1 && af:1)",
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "noregs" ]
+            "poi": 0
           },
           {
             "id": 24,
@@ -397,8 +350,7 @@
               "value": "6"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 25,
@@ -410,16 +362,9 @@
               "value": "x"
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
-          {
-            "id": 26,
-            "action": "Branching(pred)",
-            "proc": 1,
-            "poi": 1,
-            "event_labels": [ "noregs" ]
-          },
+          { "id": 26, "action": "Branching(pred)", "proc": 1, "poi": 1 },
           {
             "id": 27,
             "action": "W1:ELR_EL1q=label:\"P1:L00\"",
@@ -430,15 +375,13 @@
               "value": "label:\"P1:L00\""
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
           {
             "id": 28,
             "action": "ExcEntry(R,loc:x,D-MMU:AccessFlag)",
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
+            "poi": 1
           }
         ],
         "edges": [
@@ -509,8 +452,7 @@
               "value": "(oa:PA(x))"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 1,
@@ -522,8 +464,7 @@
               "value": "(oa:PA(y))"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 6
           },
           {
             "id": 2,
@@ -535,8 +476,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 6
           },
           {
             "id": 3,
@@ -548,8 +488,7 @@
               "value": "(oa:PA(y))"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 4,
@@ -561,8 +500,7 @@
               "value": "6"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 0
           },
           {
             "id": 5,
@@ -574,8 +512,7 @@
               "value": "(oa:PA(x), af:0)"
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
+            "poi": 1
           },
           {
             "id": 6,
@@ -585,10 +522,7 @@
               "location": "[PTE(y)]",
               "size": "quad",
               "value": "(oa:PA(y))"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 7,
@@ -598,10 +532,7 @@
               "location": "[PTE(x)]",
               "size": "quad",
               "value": "(oa:PA(x), af:0)"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 8,
@@ -611,10 +542,7 @@
               "location": "[PA(y)]",
               "size": "word",
               "value": "5"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 9,
@@ -624,10 +552,7 @@
               "location": "[PA(x)]",
               "size": "word",
               "value": "1"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           },
           {
             "id": 10,
@@ -639,8 +564,7 @@
               "value": "PTE(x)"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 11,
@@ -652,8 +576,7 @@
               "value": "(oa:PA(x))"
             },
             "proc": 0,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 12,
@@ -665,8 +588,7 @@
               "value": "x"
             },
             "proc": 0,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
           {
             "id": 13,
@@ -678,16 +600,9 @@
               "value": "TLB(x)"
             },
             "proc": 0,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
-          {
-            "id": 14,
-            "action": "DSB ISH",
-            "proc": 0,
-            "poi": 2,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
-          },
+          { "id": 14, "action": "DSB ISH", "proc": 0, "poi": 2 },
           {
             "id": 15,
             "action": "R0:X5q=TLB(x)",
@@ -698,23 +613,10 @@
               "value": "TLB(x)"
             },
             "proc": 0,
-            "poi": 3,
-            "event_labels": [ "nobranches" ]
+            "poi": 3
           },
-          {
-            "id": 16,
-            "action": "TLBI(VAAE1IS,[TLB(x)])",
-            "proc": 0,
-            "poi": 3,
-            "event_labels": [ "noregs", "nobranches" ]
-          },
-          {
-            "id": 17,
-            "action": "DSB ISH",
-            "proc": 0,
-            "poi": 4,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
-          },
+          { "id": 16, "action": "TLBI(VAAE1IS,[TLB(x)])", "proc": 0, "poi": 3 },
+          { "id": 17, "action": "DSB ISH", "proc": 0, "poi": 4 },
           {
             "id": 18,
             "action": "W0:X2q=6",
@@ -725,8 +627,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 5,
-            "event_labels": [ "nobranches" ]
+            "poi": 5
           },
           {
             "id": 19,
@@ -738,15 +639,13 @@
               "value": "y"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "nobranches" ]
+            "poi": 6
           },
           {
             "id": 20,
             "action": "Branching(pred)(valid:1 && af:1 && db:1)",
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "noregs" ]
+            "poi": 6
           },
           {
             "id": 21,
@@ -758,8 +657,7 @@
               "value": "6"
             },
             "proc": 0,
-            "poi": 6,
-            "event_labels": [ "nobranches" ]
+            "poi": 6
           },
           {
             "id": 22,
@@ -771,15 +669,13 @@
               "value": "y"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 23,
             "action": "Branching(pred)(valid:1 && af:1)",
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "noregs" ]
+            "poi": 0
           },
           {
             "id": 24,
@@ -791,8 +687,7 @@
               "value": "6"
             },
             "proc": 1,
-            "poi": 0,
-            "event_labels": [ "nobranches" ]
+            "poi": 0
           },
           {
             "id": 25,
@@ -804,16 +699,9 @@
               "value": "x"
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
-          {
-            "id": 26,
-            "action": "Branching(pred)",
-            "proc": 1,
-            "poi": 1,
-            "event_labels": [ "noregs" ]
-          },
+          { "id": 26, "action": "Branching(pred)", "proc": 1, "poi": 1 },
           {
             "id": 27,
             "action": "W1:ELR_EL1q=label:\"P1:L00\"",
@@ -824,15 +712,13 @@
               "value": "label:\"P1:L00\""
             },
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "nobranches" ]
+            "poi": 1
           },
           {
             "id": 28,
             "action": "ExcEntry(R,loc:x,D-MMU:AccessFlag)",
             "proc": 1,
-            "poi": 1,
-            "event_labels": [ "noregs", "memf", "nobranches" ]
+            "poi": 1
           }
         ],
         "edges": [
