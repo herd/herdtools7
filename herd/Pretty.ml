@@ -1810,7 +1810,12 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
          "unshow", Json.list
            (List.map Json.string (StringSet.elements PC.unshow));
          "showraw", Json.list
-           (List.map Json.string (StringSet.elements PC.showraw))]]
+           (List.map Json.string (StringSet.elements PC.showraw));
+         "noid", Json.list
+           (List.map Json.string (StringSet.elements PC.noid));
+         "symetric", Json.list
+           (List.map Json.string (StringSet.elements PC.symetric));
+         "graph", Json.string (Graph.pp PC.graph)]]
 
     let graph ~id ~check_result ~satisfies_post_condition ~final_state_id
         conc rels =

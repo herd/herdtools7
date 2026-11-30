@@ -16,7 +16,10 @@ currently only describes plain memory and register accesses.
           "showpo": true,
           "doshow": [],
           "unshow": [],
-          "showraw": []
+          "showraw": [],
+          "noid": [],
+          "symetric": [],
+          "graph": "cluster"
         }
       },
       "info": [
