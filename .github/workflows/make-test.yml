@@ -24,7 +24,7 @@ jobs:
           - ubuntu-24.04
         cfg:
           # Minimal versions: we want to test both ends of the supported space
-          - ocaml-compiler: "ocaml-base-compiler.4.14.0,dune.3.15.3,zarith.1.13,menhir.20231231,logs.0.7.0,yaml.3.2.0"
+          - ocaml-compiler: "ocaml-base-compiler.4.14.0,dune.3.19.0,zarith.1.13,menhir.20231231,logs.0.7.0,yaml.3.2.0"
             with-type-check-asl: false
             job-name: "OCaml v4.14.0"
             dune-cache: "enabled"
