@@ -83,20 +83,8 @@ currently only describes plain memory and register accesses.
           }
         },
         "events": [
-          {
-            "id": 0,
-            "action": "RMW(Rlx)[y](0>1)",
-            "proc": 0,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
-          },
-          {
-            "id": 1,
-            "action": "RMW(Rlx)[y](1>2)",
-            "proc": 1,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
-          },
+          { "id": 0, "action": "RMW(Rlx)[y](0>1)", "proc": 0, "poi": 1 },
+          { "id": 1, "action": "RMW(Rlx)[y](1>2)", "proc": 1, "poi": 1 },
           {
             "id": 2,
             "action": "W[y]=0",
@@ -105,10 +93,7 @@ currently only describes plain memory and register accesses.
               "location": "[y]",
               "size": "word",
               "value": "0"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           }
         ],
         "edges": [
@@ -142,20 +127,8 @@ currently only describes plain memory and register accesses.
           }
         },
         "events": [
-          {
-            "id": 0,
-            "action": "RMW(Rlx)[y](1>2)",
-            "proc": 0,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
-          },
-          {
-            "id": 1,
-            "action": "RMW(Rlx)[y](0>1)",
-            "proc": 1,
-            "poi": 1,
-            "event_labels": [ "mem", "noregs", "memf", "nobranches" ]
-          },
+          { "id": 0, "action": "RMW(Rlx)[y](1>2)", "proc": 0, "poi": 1 },
+          { "id": 1, "action": "RMW(Rlx)[y](0>1)", "proc": 1, "poi": 1 },
           {
             "id": 2,
             "action": "W[y]=0",
@@ -164,10 +137,7 @@ currently only describes plain memory and register accesses.
               "location": "[y]",
               "size": "word",
               "value": "0"
-            },
-            "event_labels": [
-              "mem", "noregs", "memf", "nobranches", "initwrites"
-            ]
+            }
           }
         ],
         "edges": [
