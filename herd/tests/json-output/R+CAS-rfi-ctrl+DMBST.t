@@ -13,7 +13,10 @@
           "showpo": true,
           "doshow": [],
           "unshow": [],
-          "showraw": []
+          "showraw": [],
+          "noid": [],
+          "symetric": [],
+          "graph": "cluster"
         }
       },
       "info": [

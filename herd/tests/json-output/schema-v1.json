@@ -325,7 +325,10 @@
             "showpo",
             "doshow",
             "unshow",
-            "showraw"
+            "showraw",
+            "noid",
+            "symetric",
+            "graph"
           ],
           "properties": {
             "showinitrf": {
@@ -342,6 +345,15 @@
             },
             "unshow": {
               "$ref": "#/$defs/stringList"
+            },
+            "noid": {
+              "$ref": "#/$defs/stringList"
+            },
+            "symetric": {
+              "$ref": "#/$defs/stringList"
+            },
+            "graph": {
+              "enum": ["free", "cluster", "columns"]
             },
             "showraw": {
               "$ref": "#/$defs/stringList"
