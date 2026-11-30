@@ -8,6 +8,17 @@ currently only describes plain memory and register accesses.
       "name": "C14",
       "kind": "Required",
       "architecture": "C",
+      "pretty_conf": {
+        "events": { "showevents": "noregs", "showinitwrites": true },
+        "edges": {
+          "showinitrf": false,
+          "showfinalrf": false,
+          "showpo": true,
+          "doshow": [],
+          "unshow": [],
+          "showraw": []
+        }
+      },
       "info": [
         { "key": "Hash", "value": "4ba3dd96c70ac3dd5dac4c7337261858" }
       ],
@@ -57,17 +68,6 @@ currently only describes plain memory and register accesses.
         "is_valid": true,
         "satisfies_post_condition": true,
         "final_state_id": "state-0",
-        "pretty_conf": {
-          "events": { "showevents": "noregs", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "1": {
@@ -127,17 +127,6 @@ currently only describes plain memory and register accesses.
         "is_valid": true,
         "satisfies_post_condition": true,
         "final_state_id": "state-0",
-        "pretty_conf": {
-          "events": { "showevents": "noregs", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "1": {

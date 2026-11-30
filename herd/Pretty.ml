@@ -53,6 +53,7 @@ module type S = sig
 (********************************************************)
 
   module Json : sig
+    val pretty_conf : Json.t
     val graph :
       id:string -> is_valid:bool -> satisfies_post_condition:bool ->
         final_state_id:string -> S.concrete -> S.rel_pp -> Json.t
@@ -1755,6 +1756,21 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
     | MemFenceEvents -> "memf"
     | NonBranchEvents -> "nobranches"
 
+    let pretty_conf = Json.assoc
+     ["events", Json.assoc
+        ["showevents", Json.string pc_showevents;
+         "showinitwrites", Json.bool PC.showinitwrites];
+      "edges", Json.assoc
+        ["showinitrf", Json.bool PC.showinitrf;
+         "showfinalrf", Json.bool PC.showfinalrf;
+         "showpo", Json.bool PC.showpo;
+         "doshow", Json.list
+           (List.map Json.string (StringSet.elements PC.doshow));
+         "unshow", Json.list
+           (List.map Json.string (StringSet.elements PC.unshow));
+         "showraw", Json.list
+           (List.map Json.string (StringSet.elements PC.showraw))]]
+
     let graph ~id ~is_valid ~satisfies_post_condition ~final_state_id
         conc rels =
       let es = select_es conc.S.str in
@@ -1828,20 +1844,6 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
          "is_valid", Json.bool is_valid;
          "satisfies_post_condition", Json.bool satisfies_post_condition;
          "final_state_id", Json.string final_state_id;
-         "pretty_conf", Json.assoc
-           ["events", Json.assoc
-              ["showevents", Json.string pc_showevents;
-               "showinitwrites", Json.bool PC.showinitwrites];
-            "edges", Json.assoc
-              ["showinitrf", Json.bool PC.showinitrf;
-               "showfinalrf", Json.bool PC.showfinalrf;
-               "showpo", Json.bool PC.showpo;
-               "doshow", Json.list
-                 (List.map Json.string (StringSet.elements PC.doshow));
-               "unshow", Json.list
-                 (List.map Json.string (StringSet.elements PC.unshow));
-               "showraw", Json.list
-                 (List.map Json.string (StringSet.elements PC.showraw))]];
          "instructions", instructions_to_json conc.S.str.E.events events;
          "events", Json.list (List.map event_to_json events);
          "edges", Json.list (List.rev !edges)]

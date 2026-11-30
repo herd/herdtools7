@@ -135,6 +135,7 @@
         "name",
         "kind",
         "architecture",
+        "pretty_conf",
         "info",
         "program",
         "init",
@@ -154,6 +155,9 @@
         "architecture": {
           "type": "string",
           "description": "For example AArch64 or C."
+        },
+        "pretty_conf": {
+          "$ref": "#/$defs/prettyConf"
         },
         "info": {
           "type": "array",
@@ -584,7 +588,6 @@
         "is_valid",
         "satisfies_post_condition",
         "final_state_id",
-        "pretty_conf",
         "instructions",
         "events",
         "edges"
@@ -606,9 +609,6 @@
           "type": "string",
           "pattern": "^state-[0-9]+$",
           "description": "Reference to result.final_states[].id. Several execution graphs may refer to the same state."
-        },
-        "pretty_conf": {
-          "$ref": "#/$defs/prettyConf"
         },
         "instructions": {
           "$ref": "#/$defs/instructions"

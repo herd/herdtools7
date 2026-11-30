@@ -5,6 +5,17 @@
       "name": "R+CAS-rfi-ctrl+DMBST",
       "kind": "Allowed",
       "architecture": "AArch64",
+      "pretty_conf": {
+        "events": { "showevents": "all", "showinitwrites": true },
+        "edges": {
+          "showinitrf": false,
+          "showfinalrf": false,
+          "showpo": true,
+          "doshow": [],
+          "unshow": [],
+          "showraw": []
+        }
+      },
       "info": [
         { "key": "Hash", "value": "b589428dc0b391a69fd4b31fe524a5d0" }
       ],
@@ -84,17 +95,6 @@
         "is_valid": false,
         "satisfies_post_condition": true,
         "final_state_id": "state-19",
-        "pretty_conf": {
-          "events": { "showevents": "all", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "0": { "instruction": "MOV W1,#1", "static_poi": 0 },
@@ -542,17 +542,6 @@
         "is_valid": false,
         "satisfies_post_condition": true,
         "final_state_id": "state-19",
-        "pretty_conf": {
-          "events": { "showevents": "all", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "0": { "instruction": "MOV W1,#1", "static_poi": 0 },
