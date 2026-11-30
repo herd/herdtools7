@@ -1239,7 +1239,10 @@ let add_external_communication_edges (prefix, suffix, rmw_prefix) relaxs =
   let rmw_routes =
     if rmw_prefix then
       let hat = if prefix then hat else optional_hat in
-      [ (suffix, List.map (fun relax -> hat :: relax) relaxs) ]
+      [ (suffix, List.map (function
+          | (Predicate (Ast.Predicate ("with", _) | Ast.Opt (Ast.Predicate ("with", _))) as context) :: rest ->
+              context :: hat :: rest
+          | relax -> hat :: relax) relaxs) ]
     else []
   in
   let routes =
