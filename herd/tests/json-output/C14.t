@@ -37,7 +37,7 @@ currently only describes plain memory and register accesses.
       "post_condition": "forall ([y]=2)"
     },
     "result": {
-      "model": "Generic(C++11)",
+      "model": "c11_partialSC.cat",
       "verdict": "Ok",
       "observation": "Always",
       "positive": 2,
