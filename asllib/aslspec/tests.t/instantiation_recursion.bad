@@ -1,6 +1,6 @@
 typedef Num;
 typedef A =
-    | L {""}
+    | L @description ""
     | M(A, Num)
 ;
 typedef B =
