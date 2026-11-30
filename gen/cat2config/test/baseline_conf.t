@@ -116,7 +116,7 @@ Pos*W pruning is opt-in.
 
   $ mcat2config7 -prune all --set-libdir ./libdir --conf --let dob libdir/aarch64.cat
   ### dob
-  -safe [[DpAddrdW|DpAddr*R],@after([ExpObs|Hat])]
+  -safe [DpAddrdW|DpAddr*R]
   -safe DpDatadW
   -safe DpCtrldW
   -safe [DpAddr,Po**W]

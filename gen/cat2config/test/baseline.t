@@ -71,14 +71,14 @@ aarch64deps.cat
   [[LxSx|Amo.Safe]?,Pos*W]
 Communication pruning
   $ mcat2config7 -prune communication --set-libdir ./libdir --let lwfs libdir/aarch64.cat
-  [ExpObs,Pos*R,[LxSx|Amo.Safe]]
-  [ExpObs,Pos*W]
-  [[Hat|ExpObs],[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
-  [[Hat|ExpObs],[LxSx|Amo.Safe],Pos*W]
+  Pos*W
+  [Pos*R,[LxSx|Amo.Safe]]
+  [Hat?,[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
+  [Hat?,[LxSx|Amo.Safe],Pos*W]
   $ mcat2config7 -prune communication --set-libdir ./libdir --let aob libdir/aarch64.cat
-  [[Hat|ExpObs],[LxSx|Amo.Safe],@after([ExpObs|Hat])]
-  [[Hat|ExpObs],[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
-  [[Hat|ExpObs],[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
+  [Hat?,[LxSx|Amo.Safe]]
+  [Hat?,[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
+  [Hat?,[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
   $ mcat2config7 -prune communication --set-libdir ./libdir --let bob libdir/aarch64.cat
   [ExpObs,DMB.SY***,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
   [[Hat|ExpObs],[LxSx|Amo.Safe],DMB.SY***,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
@@ -103,15 +103,14 @@ Communication pruning
   [[Hat|ExpObs],[LxSx|Amo.Safe],Po**W,L]
 Communication-state pruning
   $ mcat2config7 -prune communication_state --set-libdir ./libdir --let lwfs libdir/aarch64.cat
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Pos*W]
-  [@state(StartExpM),[LxSx|Amo.Safe]?,Pos*R,[LxSx|Amo.Safe]]
-  [@state(StartExpM),[LxSx|Amo.Safe]?,Pos*W]
+  Pos*W
+  [Pos*R,[LxSx|Amo.Safe]]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Pos*W]
   $ mcat2config7 -prune communication_state -prune pos_w --set-libdir ./libdir --let lwfs libdir/aarch64.cat
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Pos*W]
-  [@state(StartExpM),[LxSx|Amo.Safe]?,Pos*R,[LxSx|Amo.Safe]]
-  [@state(StartExpM),[LxSx|Amo.Safe],Pos*W]
+  [Pos*R,[LxSx|Amo.Safe]]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Pos*R,[LxSx|Amo.Safe]]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Pos*W]
   $ mcat2config7 -prune communication_state --set-libdir ./libdir --let Exp-obs libdir/aarch64.cat
   [@state(EndExpM)?,Rfe,@state(StartExpM)?]
   [@state(EndExpM)?,[Fre|Coe],@state(StartExpM)?]
@@ -119,12 +118,9 @@ Communication-state pruning
   [PosRR,[LxSx|Amo.Safe]?,[Fre|Coe],@state(StartExpM)?]
   [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],PosWR,[LxSx|Amo.Safe]?,[Fre|Coe],@state(StartExpM)?]
   $ mcat2config7 -prune communication_state --set-libdir ./libdir --let aob libdir/aarch64.cat
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],@state(EndExpM)]
-  [@state(StartExpM),[LxSx|Amo.Safe],@state(EndExpM)]
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
-  [@state(StartExpM),[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
-  [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
-  [@state(StartExpM),[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe]]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],PosWR,A,[LxSx|Amo.Safe]?]
+  [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],PosWR,Q,[LxSx|Amo.Safe]?]
   $ mcat2config7 -prune communication_state --set-libdir ./libdir --let bob libdir/aarch64.cat
   [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],DMB.SY***,[LxSx|Amo.Safe]?,@state(EndExpM)]
   [@state(StartExpM),[LxSx|Amo.Safe]?,DMB.SY***,[LxSx|Amo.Safe]?,@state(EndExpM)]
@@ -213,3 +209,85 @@ Recursive unions (temporarily disabled as their output is very large)
 $ mcat2config7 --set-libdir ./libdir --let ob libdir/aarch64.cat
 $ mcat2config7 --set-libdir ./libdir --let lob libdir/aarch64.cat
 $ mcat2config7 --set-libdir ./libdir --let local-hw-reqs libdir/aarch64.cat
+
+Communication boundaries require adjacent program order.
+
+  $ cat > boundaries.cat <<'CAT'
+  > "Communication boundaries"
+  > let prefix = [Exp & M]; po; [Exp & W]
+  > let suffix = [Exp & R]; po; [Exp & M]
+  > let trailing = [Exp & R]; po
+  > let dependency = addr
+  > let constrained = [Exp & R]; po; [Exp & W]
+  > let atomic = [Exp & M]; rmw; [Exp & M]
+  > let local_prefix = [Exp & M]; (po & same-loc); [Exp & W]
+  > let local_suffix = [Exp & R]; (po & same-loc); [Exp & M]
+  > let local_trailing = [Exp & R]; (po & same-loc)
+  > CAT
+  $ mcat2config7 --conf -prune amo_all -prune communication --let prefix --let suffix --let trailing --let dependency --let constrained --let local_prefix --let local_suffix --let local_trailing boundaries.cat | sed '/^$/d'
+  ### prefix
+  -safe [ExpObs,Po**W]
+  ### suffix
+  -safe [Po*R*,@after([ExpObs|Hat])]
+  ### trailing
+  -safe [Po*R*,@after([ExpObs|Hat])]
+  ### dependency
+  -safe DpAddr
+  ### constrained
+  -safe Po*RW
+  ### local_prefix
+  -safe Pos*W
+  ### local_suffix
+  -safe PosR*
+  ### local_trailing
+  -safe PosR*
+  $ mcat2config7 --conf -prune amo_all -prune communication_state --let prefix --let suffix --let trailing --let dependency --let constrained --let local_prefix --let local_suffix --let local_trailing boundaries.cat | sed '/^$/d'
+  ### prefix
+  -safe [@state(StartExpM),Po**W]
+  ### suffix
+  -safe [Po*R*,@state(EndExpM)]
+  ### trailing
+  -safe [Po*R*,@state(EndExpM)]
+  ### dependency
+  -safe DpAddr
+  ### constrained
+  -safe Po*RW
+  ### local_prefix
+  -safe Pos*W
+  ### local_suffix
+  -safe PosR*
+  ### local_trailing
+  -safe PosR*
+RMW endpoint expansion preserves the original plain-po boundary requirement.
+
+  $ mcat2config7 --conf -prune communication --let prefix --let suffix --let trailing boundaries.cat | sed '/^$/d'
+  ### prefix
+  -safe [ExpObs,Po**R,[LxSx|Amo.Safe]]
+  -safe [ExpObs,Po**W]
+  -safe [[Hat|ExpObs],[LxSx|Amo.Safe],Po**R,[LxSx|Amo.Safe]]
+  -safe [[Hat|ExpObs],[LxSx|Amo.Safe],Po**W]
+  ### suffix
+  -safe [Po*R*,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
+  -safe [Hat?,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
+  ### trailing
+  -safe [Po*R*,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
+  -safe [Hat?,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?,@after([ExpObs|Hat])]
+  $ mcat2config7 --conf -prune communication_state --let prefix --let suffix --let trailing boundaries.cat | sed '/^$/d'
+  ### prefix
+  -safe [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Po**R,[LxSx|Amo.Safe]]
+  -safe [@state(EndExpM)?,Hat,[LxSx|Amo.Safe],Po**W]
+  -safe [@state(StartExpM),[LxSx|Amo.Safe]?,Po**R,[LxSx|Amo.Safe]]
+  -safe [@state(StartExpM),[LxSx|Amo.Safe]?,Po**W]
+  ### suffix
+  -safe [Po*R*,[LxSx|Amo.Safe]?,@state(EndExpM)]
+  -safe [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?,@state(EndExpM)]
+  ### trailing
+  -safe [Po*R*,[LxSx|Amo.Safe]?,@state(EndExpM)]
+  -safe [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe],Po*W*,[LxSx|Amo.Safe]?,@state(EndExpM)]
+
+  $ mcat2config7 --conf -prune communication --let atomic boundaries.cat
+  ### atomic
+  -safe [Hat?,[LxSx|Amo.Safe]]
+  $ mcat2config7 --conf -prune communication_state --let atomic boundaries.cat
+  ### atomic
+  -safe [@state(EndExpM)?,Hat?,[LxSx|Amo.Safe]]

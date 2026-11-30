@@ -1091,11 +1091,7 @@ let rec fold_with_rest (f : 'acc -> 'a -> 'a list -> 'acc) (acc : 'acc) :
       fold_with_rest f acc xs
 
 let is_po = function
-  | Ir.Rel (Inter relations) ->
-      List.exists
-        (fun (relation : prim_rel) ->
-          match relation with Ir.Prim "po" -> true | _ -> false)
-        relations
+  | Ir.Rel (Inter [ Ir.Prim "po" ]) -> true
   | _ -> false
 
 let is_explicit_memory edge relation =
@@ -1110,16 +1106,7 @@ let is_explicit_memory edge relation =
                _;
              };
          ]) ->
-      is_po relation || Ir.is_rmw relation
-  | _ -> false
-
-(* The definitions of `addr`, `data`, and `ctrl` are kept as primitive
-   relations during normalisation. Of these, only a standalone `addr` leaves
-   its target memory event open: `data` ends at a write, while uses of `ctrl`
-   either constrain the target or retain a trailing `po`. *)
-let dependency_has_open_target = function
-  | Ir.Rel (Inter [ Prim "addr" ]) -> true
-  | Ir.Rel (Inter [ Prim ("data" | "ctrl") ]) -> false
+      is_po relation
   | _ -> false
 
 let resolve_predicates nfs =
@@ -1203,21 +1190,14 @@ let rmw_marker = function
 
 let prefix_external_communication_edge = function
   (* For example, `[M]; po; [dmb.full]; ...`. *)
-  | left :: rest -> begin
-      match
-        List.find_opt (function Ir.Rel _ -> true | Ir.Set _ -> false) rest
-      with
-      | Some po -> is_explicit_memory left po
-      | None -> false
-    end
+  | left :: po :: _ -> is_explicit_memory left po
   | _ -> false
 
 let suffix_external_communication_edge l =
   match List.rev l with
-  (* For example, `...; po; [M]`. *)
+  | po :: _ when is_po po -> true
+  (* For example, `...; po; [M]`, including an expanded trailing `po`. *)
   | right :: po :: _ -> is_explicit_memory right po
-  (* For example, a standalone `addr` leaves its target open. *)
-  | edge :: _ -> dependency_has_open_target edge
   | _ -> false
 
 let first_relation_is_rmw items =
@@ -1248,8 +1228,7 @@ let hat = Plain E.(plain_edge Hat)
 let map_relaxation_boundaries ~prefix ~suffix relax =
   List.rev (suffix (List.rev (prefix relax)))
 
-let add_external_communication_edges l relaxs =
-  let prefix, suffix, rmw_prefix = external_communication_boundaries l in
+let add_external_communication_edges (prefix, suffix, rmw_prefix) relaxs =
   let ordinary =
     if prefix then
       List.concat_map
@@ -1289,8 +1268,7 @@ let is_annotation_edge (edge : E.edge) =
 (* Keep event requirements until composition has exposed their neighbours.
    In particular, a boundary tag must constrain composition rather than become
    an unconditional annotation on a communication edge. *)
-let lower_memtag_events l events relax =
-  let prefix, suffix, _ = external_communication_boundaries l in
+let lower_memtag_events (prefix, suffix, _) events relax =
   let has_tag = List.exists (fun (_,event) -> match event.Ir.access with
     | Ir.Tag _ -> true | _ -> false) events in
   let rec neighbour = function
@@ -1354,8 +1332,7 @@ let relax_starts_with_implicit_state = function
       Base.Misc.is_prefix "Imp" name
   | Plain _ :: _ | Predicate _ :: _ | [] -> false
 
-let add_external_communication_states l relaxs =
-  let prefix, suffix, rmw_prefix = external_communication_boundaries l in
+let add_external_communication_states (prefix, suffix, rmw_prefix) relaxs =
   let add_start relax =
     if relax_starts_with_communication relax then optional_state "EndExpM" :: relax
     else if prefix && not (relax_starts_with_implicit_state relax) then
@@ -1562,13 +1539,18 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
     List.map (fun relax -> {kind;relax}) (fold_relaxes relaxs) in
   let safe,mode =
     List.fold_left
-      (fun (safe,mode) (Ir.Seq _ as seq) ->
+      (fun (safe,mode) (Ir.Seq marked as seq) ->
+        (* RMW markers retain the original endpoint. Match that source boundary
+           before resolution adds the opposite endpoint. *)
+        let source = List.filter (fun item -> rmw_marker item = None) marked in
+        let prefix,suffix,_ = external_communication_boundaries source in
         match
           resolve_rmw ~partial:(List.mem Amo_m prune)
             ~all:(List.mem Amo_all prune) seq
         with
         | None -> (safe,mode)
         | Some (Ir.Seq l as seq) ->
+            let boundaries = prefix,suffix,first_relation_is_rmw l in
             let (Ir.Union seqs) = Ir.compress (Ir.Union [ seq ]) in
             let classified_relaxs =
               List.concat_map
@@ -1580,8 +1562,8 @@ let translate ~modes ~prune ~binding (nf : Ir.rel_nf) : output list =
                 (fun (mode_specific,relax,events) ->
                   if mode_specific then Right (relax,events) else Left (relax,events))
                 classified_relaxs in
-            (List.rev_append (prepare l seq_safe) safe,
-             List.rev_append (finish Relax (prepare l seq_mode)) mode))
+            (List.rev_append (prepare boundaries seq_safe) safe,
+             List.rev_append (finish Relax (prepare boundaries seq_mode)) mode))
       ([],[]) (Ir.get_union nf)
   in
   let relaxs = finish Safe safe @ mode in
