@@ -31,34 +31,12 @@ let variant path = match Filename.basename path with
   | _ -> []
 
 let documents validator channel =
-  let body = Buffer.create 4096 in
-  let rec read current count = match input_line channel with
-    | exception End_of_file ->
-        if current <> None then failwith "Missing JSONEND";
-        if count = 0 then failwith "No JSON output";
-        count
-    | line ->
-        let marker = String.trim line in
-        if String.starts_with ~prefix:"JSONBEGIN " marker then begin
-          if current <> None then failwith "Nested JSONBEGIN";
-          Buffer.clear body;
-          read (Some (String.sub marker 10 (String.length marker - 10))) count
-        end else if String.starts_with ~prefix:"JSONEND " marker then begin
-          let name = String.sub marker 8 (String.length marker - 8) in
-          if current <> Some name then failwith ("Unexpected " ^ marker);
-          let json = Yojson.Basic.from_string (Buffer.contents body) in
-          (match Jsonschema.validate validator json with
-          | Ok () -> ()
-          | Error error -> failwith (Jsonschema.Validation_error.to_string error));
-          read None (count + 1)
-        end else begin
-          if current <> None then begin
-            Buffer.add_string body line;
-            Buffer.add_char body '\n'
-          end;
-          read current count
-        end in
-  read None 0
+  let count = Yojson.Basic.seq_from_channel channel |> Seq.fold_left (fun n json ->
+    match Jsonschema.validate validator json with
+    | Ok () -> n + 1
+    | Error error -> failwith (Jsonschema.Validation_error.to_string error)) 0 in
+  if count = 0 then failwith "No JSON output";
+  count
 
 let message = function
   | Failure msg | Sys_error msg | Yojson.Json_error msg -> msg

@@ -1,8 +1,7 @@
 Combined C RMW events retain their action text but omit action_details, which
 currently only describes plain memory and register accesses.
 
-  $ herd7 -set-libdir ../../libdir -show all -o - -output-format json fixtures/C14.litmus | sed -n '/^JSONBEGIN /,$p'
-  JSONBEGIN C14
+  $ herd7 -set-libdir ../../libdir -show all -o - -output-format json fixtures/C14.litmus
   {
     "schema_version": 1,
     "test": {
@@ -195,4 +194,3 @@ currently only describes plain memory and register accesses.
       }
     ]
   }
-  JSONEND C14

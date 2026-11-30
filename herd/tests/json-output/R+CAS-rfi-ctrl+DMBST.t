@@ -1,5 +1,4 @@
-  $ herd7 -set-libdir ./libdir -show prop -through all -showevents all -o - -output-format json fixtures/R+CAS-rfi-ctrl+DMBST.litmus | sed -n '/^JSONBEGIN /,$p'
-  JSONBEGIN R+CAS-rfi-ctrl+DMBST
+  $ herd7 -set-libdir ./libdir -show prop -through all -showevents all -o - -output-format json fixtures/R+CAS-rfi-ctrl+DMBST.litmus
   {
     "schema_version": 1,
     "test": {
@@ -999,4 +998,3 @@
       }
     ]
   }
-  JSONEND R+CAS-rfi-ctrl+DMBST
