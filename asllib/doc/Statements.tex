@@ -847,6 +847,8 @@ Case statements obey the following requirements:
 
 \RequirementDef{CaseDiscriminant} The \casediscriminantterm\ of a \texttt{case}
 statement should be evaluated only once each time the case statement is evaluated.
+The resulting value is used to match every \casealternativeterm{}, even if a guard
+expression modifies a variable used in the \casediscriminantterm{}.
 %
 \listingref{case-discriminant} demonstrates how the \casediscriminantterm{}
 is evaluated only once.
@@ -910,7 +912,7 @@ Case statements are \desugared{} by \ASTRuleRef{DesugarCaseStmt}.
 
 \ExampleDef{Case Statement Desugaring}
 \listingref{ast-case1} shows an example of how a \texttt{case} statement can be transformed into a corresponding
-compound condition statement.
+\texttt{let} declaration followed by a compound conditional statement.
 \ASLListing{Transforming a case statement with a variable as the case discriminant}{ast-case1}{\syntaxtests/ASTRule.Desugar_SCase1.asl}
 
 \listingref{ast-case2} shows an example of how a \texttt{case} statement can be transformed into
@@ -920,6 +922,17 @@ an \unreachablestatementterm{}, the transformation ensures that a \dynamicerrort
 \casealternativeterm\ is selected.
 \ASLListing{Transforming a case statement with a non-variable as the case discriminant
 and no otherwise case}{ast-case2}{\syntaxtests/ASTRule.Desugar_SCase2.asl}
+
+\ExampleDef{Case Discriminant and Guard Side Effects}
+In \listingref{ast-case3}, both \texttt{test1} and \texttt{test2} return \texttt{20}.
+Although \texttt{sideEffect()} sets \texttt{X} to \texttt{FALSE}, the second
+alternative still matches the stored discriminant value, \texttt{TRUE}.
+\ASLListing{Storing a case discriminant before evaluating guards}{ast-case3}{\syntaxtests/ASTRule.Desugar_SCase3.asl}
+
+In \listingref{ast-case4}, \texttt{test} returns \texttt{20}: the second
+alternative matches the stored value \texttt{TRUE}, while its guard \texttt{!X}
+reads the updated value of \texttt{X} and evaluates to \texttt{TRUE}.
+\ASLListing{Reading an updated variable in a case guard}{ast-case4}{\syntaxtests/ASTRule.Desugar_SCase4.asl}
 
 The untyped AST contains non-terminals for \casealternativesterm, which exist
 only as a data type used by $\desugarcasestmt$ and do not later appear in the untyped
@@ -1086,21 +1099,11 @@ transforms a \casediscriminantterm\ $\vezero$, a list of \casealternativesterm\ 
 and a statement $\votherwise$ into a statement $\news$.
 } % END_OF_UNIMPORTED_RELATION
 
+To satisfy \RequirementRef{CaseDiscriminant}, the transformation always assigns the
+\casediscriminantterm\ to a fresh immutable variable, which is then used in a
+compound conditional statement.
 \begin{mathpar}
-\inferrule[var]{
-  \astlabel(\vezero) = \EVar\\
-  \casestocond(\vezero, \vcases, \votherwise) \typearrow \news
-}{
-  \desugarcasestmt(\vezero, \vcases, \votherwise) \astarrow \news
-}
-\end{mathpar}
-
-To satisfy \RequirementRef{CaseDiscriminant}, the transformation assigns the
-\casediscriminantterm\ to a temporary variable, which is then used in a
-compound conditional statement (see \listingref{ast-case2} for an example):
-\begin{mathpar}
-\inferrule[non\_var]{
-  \astlabel(\vezero) \neq \EVar\\
+\inferrule{
   \vx \in \Identifier \text{ is fresh}\hva\\
   \vdeclx \reverseeqdef \SDecl(\LDKLet, \LDIVar(\vx), \none, \some{\vezero})\\
   \casestocond(\EVar(\vx), \vcases, \votherwise) \typearrow \vscond
