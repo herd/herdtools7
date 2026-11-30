@@ -2,15 +2,14 @@
 
 ## Usage
 
-With `herd7 -output-format json`, in addition to the normal output, the
-following content are output as JSON:
+With `herd7 -output-format json`, the JSON document contains:
 - The litmus test itself (architecture, init, instructions, post conditions, etc.)
 - The execution result (final states, verdict, etc.)
 - Execution graphs as filtered by various `-show`, `-doshow`, and `-through` options.
 
-With `-o <directory>`, each test produces a `.json` file. With `-o -`, JSON is
-printed between `JSONBEGIN <name>` and `JSONEND <name>` lines in stdout, along
-with the usual output.
+With `-o <directory>`, each test produces a `.json` file and the usual text
+report on stdout. With `-o -`, stdout contains one JSON document per reported
+test and can be piped directly to `jq`.
 
 The intended design is that `-output-format json` uses the latest schema
 version, while `-output-format json.1` uses `schema-v1.json` and so on. This is

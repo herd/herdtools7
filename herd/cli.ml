@@ -82,16 +82,13 @@ end) = struct
     match O.outputdir with
     | PrettyConf.Outputdir dir ->
         Some (`File (Filename.concat dir (base ^ ".json")))
-    | PrettyConf.StdoutOutput -> Some (`Stdout base)
+    | PrettyConf.StdoutOutput -> Some `Stdout
     | PrettyConf.NoOutputdir -> None
 
   let write_json_output test json =
     match json_output_file test with
     | None -> ()
-    | Some (`Stdout base) ->
-        Printf.printf "\nJSONBEGIN %s\n" base;
-        print_endline (Json.pretty_to_string json);
-        Printf.printf "JSONEND %s\n" base
+    | Some `Stdout -> print_endline (Json.pretty_to_string json)
     | Some (`File file) ->
         begin try
           let chan = open_out file in
@@ -249,13 +246,15 @@ end) = struct
     if not suppress &&
        not (not O.badexecs && TR.has_bad_execs ~badflag:O.badflag c) then begin
           Itimer.stop O.timeout;
-          let time = Sys.time () -. start_time in
-          Format.printf "%a@." (fun fmt () -> PP.pp_stats ~time test c fmt) ();
-          if O.debug.Debug_herd.timers then
-            Format.printf "Timers: %a, %a, %a@."
-              O.Timer.pp O.Timer.run
-              O.Timer.pp O.Timer.semantics
-              O.Timer.pp O.Timer.model;
+          if O.outputdir <> PrettyConf.StdoutOutput then begin
+            let time = Sys.time () -. start_time in
+            Format.printf "%a@." (fun fmt () -> PP.pp_stats ~time test c fmt) ();
+            if O.debug.Debug_herd.timers then
+              Format.printf "Timers: %a, %a, %a@."
+                O.Timer.pp O.Timer.run
+                O.Timer.pp O.Timer.semantics
+                O.Timer.pp O.Timer.model
+          end;
           write_json_output test json;
           warn_cutoff test c
     end

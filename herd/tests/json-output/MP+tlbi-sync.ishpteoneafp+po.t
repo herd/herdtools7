@@ -1,5 +1,4 @@
-  $ herd7 -set-libdir ./libdir -variant vmsa -show prop -through all -showevents all -o - -output-format json fixtures/MP+tlbi-sync.ishpteoneafp+po.litmus | sed -n '/^JSONBEGIN /,$p'
-  JSONBEGIN MP+tlbi-sync.ishpteoneafp+po
+  $ herd7 -set-libdir ./libdir -variant vmsa -show prop -through all -showevents all -o - -output-format json fixtures/MP+tlbi-sync.ishpteoneafp+po.litmus
   {
     "schema_version": 1,
     "test": {
@@ -886,4 +885,3 @@
       }
     ]
   }
-  JSONEND MP+tlbi-sync.ishpteoneafp+po
