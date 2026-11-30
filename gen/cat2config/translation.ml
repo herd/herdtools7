@@ -1060,7 +1060,7 @@ let try_match_edge ~terminal ~modes ~communication_state
                 List.map
                   (fun (relax,events) -> (relax,events,right_event,mode_specific))
                   (make_concrete_relax ~memtag:(match modes with
-                     | Some modes -> List.mem Memtag modes | None -> false)
+                     | Some modes -> List.mem Memtag modes && not communication_state | None -> false)
                      ~terminal ~communication_state left.atom
                      left_event right.atom right_event tedge.insert edges))
               events)

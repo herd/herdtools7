@@ -35,13 +35,13 @@ The default translation has no MemTag contexts.
   
   ### implicit_end
 
-State pruning does not change the MemTag context representation.
+State pruning uses the existing implicit-event state representation.
   $ mcat2config7 --conf -mode memtag -prune amo_all -prune communication_state --let implicit_start --let implicit_end memtag-with.cat
   ### implicit_start
-  -relax [@with([[T,Rfe]|[T,Coe]]),Pos*W,@with([T|[T,ExpObs,T]|[T,Rfe]|[T,Coe]])]
+  -relax [@state(ImpTagR),Pos*W,T]
   
   ### implicit_end
-  -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]])?,DpAddr,@with([[Fre,T]|[Coe,T]])]
+  -relax [T?,DpAddr,@state(ImpTagR)]
 
 VMSA endpoints retain their existing representation.
   $ mcat2config7 --conf -mode vmsa -prune amo_all --let vmsa_only memtag-with.cat
@@ -92,3 +92,12 @@ Ordinary control/ISB routes remain safe when MemTag mode is enabled.
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]]),Hat?,[LxSx|Amo.Safe],T,DpCtrl*R,ISB,@with([T|[T,ExpObs,T]|[T,Rfe]|[T,Coe]|[Fre,T]|[Coe,T]])?,@after([ExpObs|Hat])]
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]]),Hat?,[LxSx|Amo.Safe],T,DpCtrl*R,ISB,[T|@with([[T,Rfe]|[T,Coe]|[Fre,T]|[Coe,T]])],[LxSx|Amo.Safe],@with([T|[T,ExpObs,T]|[T,Rfe]|[T,Coe]|[Fre,T]|[Coe,T]])?,@after([ExpObs|Hat])]
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]]),Hat?,[LxSx|Amo.Safe],T,DpCtrl*R,ISB,[LxSx|Amo.Safe],@with([T|[T,ExpObs,T]|[T,Rfe]|[T,Coe]|[Fre,T]|[Coe,T]])?,@after([ExpObs|Hat])]
+
+Communication-state pruning uses states rather than MemTag contexts.
+
+  $ mcat2config7 --conf -mode memtag -prune amo_all -prune communication_state --let ifb memtag-with.cat
+  ### ifb
+  -safe [DpCtrl,ISB,@state(EndExpM)]
+  -relax [T,DpCtrl,ISB,[@state(EndExpM)|@state(ImpTagR)|@state(ImpTagW)]]
+  -relax [DpCtrl,ISB,[@state(ImpTagR)|@state(ImpTagW)]]
+  -relax [T?,DpCtrl,T,ISB,@state(EndExpM)]
