@@ -112,6 +112,7 @@ end) = struct
     let module S = M.S in
     let module A = S.A in
     let module PP = Top_herd.Printer (O) (S) in
+    let module Pretty = Pretty.Make(S) in
     let json_test test =
       let module C = S.Cons in
       let instruction_rows code =
@@ -162,6 +163,7 @@ end) = struct
         (["name", Json.string test.Test_herd.name.Name.name;
          "kind", Json.string (C.dump_as_kind test.Test_herd.cond);
          "architecture", Json.string (Archs.pp test.Test_herd.arch);
+         "pretty_conf", Pretty.Json.pretty_conf;
          "info", Json.list
            (List.map
               (fun (key,value) ->
@@ -205,7 +207,6 @@ end) = struct
               (fun loc -> A.RLocSet.mem loc displayed_locations) state in
           let state_text = PP.dump_final_state test (state,faults,solver) in
           let final_state_id = List.assoc state_text state_ids in
-          let module Pretty = Pretty.Make(S) in
           Pretty.Json.graph ~id:(Printf.sprintf "execution-%i" i)
             ~is_valid:(CheckResult.is_valid (TR.check_result exec))
             ~satisfies_post_condition:(TR.passes_check exec)

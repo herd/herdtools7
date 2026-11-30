@@ -5,6 +5,17 @@
       "name": "MP+tlbi-sync.ishpteoneafp+po",
       "kind": "Allowed",
       "architecture": "AArch64",
+      "pretty_conf": {
+        "events": { "showevents": "all", "showinitwrites": true },
+        "edges": {
+          "showinitrf": false,
+          "showfinalrf": false,
+          "showpo": true,
+          "doshow": [],
+          "unshow": [],
+          "showraw": []
+        }
+      },
       "info": [
         { "key": "Hash", "value": "8a8c5630707de4202e6a6851a0525afc" },
         { "key": "Generator", "value": "diyone.exe (version 7.58+1)" },
@@ -78,17 +89,6 @@
         "is_valid": true,
         "satisfies_post_condition": true,
         "final_state_id": "state-3",
-        "pretty_conf": {
-          "events": { "showevents": "all", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "0": { "instruction": "STR X1,[X0]", "static_poi": 0 },
@@ -483,17 +483,6 @@
         "is_valid": false,
         "satisfies_post_condition": true,
         "final_state_id": "state-3",
-        "pretty_conf": {
-          "events": { "showevents": "all", "showinitwrites": true },
-          "edges": {
-            "showinitrf": false,
-            "showfinalrf": false,
-            "showpo": true,
-            "doshow": [],
-            "unshow": [],
-            "showraw": []
-          }
-        },
         "instructions": {
           "0": {
             "0": { "instruction": "STR X1,[X0]", "static_poi": 0 },
