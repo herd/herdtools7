@@ -42,7 +42,7 @@
       "post_condition": "exists ([x]=2 /\\ [y]=2 /\\ 0:X1=1 /\\ 0:X3=2)"
     },
     "result": {
-      "model": "Generic[withcatdep](Unknown)",
+      "model": "aarch64.cat",
       "verdict": "Ok",
       "observation": "Sometimes",
       "positive": 2,

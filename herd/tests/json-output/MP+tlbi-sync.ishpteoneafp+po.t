@@ -46,7 +46,7 @@
       "post_condition": "exists (1:X2=6 /\\ fault(P1:L00,x))"
     },
     "result": {
-      "model": "Generic[withcatdep](Unknown)",
+      "model": "aarch64.cat",
       "verdict": "Ok",
       "observation": "Sometimes",
       "positive": 2,

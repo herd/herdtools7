@@ -217,8 +217,11 @@ end) = struct
           Json.assoc ["id", Json.string id; "value", Json.string value])
         state_ids in
     let module TRS = TR.Make(S) in
+    let model_name = match M.model with
+    | Model.Generic (file,_) | Model.File file -> Filename.basename file
+    | Model.CAV12 _ -> Model.pp M.model in
     let result_json = Json.assoc
-      ((["model", Json.string (Model.pp M.model);
+      ((["model", Json.string model_name;
        "verdict", Json.string (PP.verdict test.Test_herd.cond c);
        "observation", Json.string outcome;
        "positive", Json.int (TR.positive c);
