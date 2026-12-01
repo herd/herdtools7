@@ -2125,19 +2125,25 @@ Arguments:
         | Imm (k,Idx) ->
            str_simple MTE.Tagcheck.unless_sp sz rs rd (get_ea_idx rd k ii) ii
         | Imm (k,PostIdx) ->
+       (*
+        * Dependencies are subtle here:
+        * write to the address register (rd) must not depend on
+        * the read on the data port (rs).
+        *)
            let m =
              M.delay_kont "str_post"
                (read_reg_addr rd ii)
                (fun a_virt ma ->
                  do_str MTE.Tagcheck.always rd
-                   (fun ac a v ii ->
+                   (fun ac a _v ii ->
                      M.add a_virt (V.intToV k) >>= fun b -> write_reg rd b ii
                      >>|
-                     M.data_input_next
-                       (M.unitT v)
+                     M.data_input_next (* input to second argument *)
+                       (read_reg_data_sz sz rs ii)
+                       (* write_reg rd above cannot depend on this read_reg *)
                        (fun v -> do_write_mem sz Annot.N aexp ac a v ii))
                    sz Annot.N
-                   ma (read_reg_data_sz sz rs ii) ii) in
+                   ma (M.unitT V.zero) ii) in
            if kvm then M.upOneRW (is_this_reg rd) m
            else m
         | Imm (k,PreIdx) ->
