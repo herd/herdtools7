@@ -82,7 +82,7 @@ module TestResult = struct
 
   type ('es, 'exec, 'stats) t =
     { event_structures : 'es list;
-      exec_iter : ('exec -> unit) -> 'stats
+      exec_iter : ?project:bool -> ('exec -> unit) -> 'stats
     }
 
   module Make (S : SemExtra.S) = struct
@@ -504,13 +504,13 @@ module Make(O:Config)(M:XXXMem.S) =
 
       let event_structures = List.map (fun (_, _, es) -> es) rfms in
 
-      let exec_iter = fun emit_exec ->
+      let exec_iter = fun ?(project=false) emit_exec ->
         (* The outcome register set is only known after exploration. Keep
            selected executions until their states can use the same projection
            as the aggregate outcomes. Relations remain lazy. *)
         let pending = ref [] in
         let collect_exec =
-          if O.outcomereads then
+          if O.outcomereads && project then
             fun exec -> pending := exec :: !pending
           else emit_exec in
         (* Thanks to the existence of check_test, XXMem modules

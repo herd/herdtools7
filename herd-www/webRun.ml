@@ -49,7 +49,7 @@ end) = struct
       let c =
         within_dot fname (fun () ->
           let dump_graph exec = Printer.dump_exec_graph M.model test exec stdout in
-          result.TR.exec_iter dump_graph)
+          result.TR.exec_iter ~project:O.PC.showfinalstate dump_graph)
       in
       if not O.badexecs && TR.has_bad_execs ~badflag:O.badflag c then ()
       else begin

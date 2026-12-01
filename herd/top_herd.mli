@@ -73,7 +73,8 @@ module TestResult : sig
   val concrete : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'conc
 
   val final_state : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'state
-  (** Final state projected to the locations and faults displayed in outcomes. *)
+  (** Final state restricted to displayed locations and faults. The final
+      register projection requires passing [~project:true] to [exec_iter]. *)
 
   val passes_check : ('conc, 'state, 'sets, 'rels, 'event) execution -> bool
   (** Whether the execution satisfies the test proposition. *)
@@ -94,12 +95,16 @@ module TestResult : sig
     { event_structures : 'es list;
       (** Event structures generated for the test. *)
 
-      exec_iter : ('exec -> unit) -> 'stats
+      exec_iter : ?project:bool -> ('exec -> unit) -> 'stats
       (** [exec_iter f] iterates over a sequence of executions, applying [f] to
           each. It then returns aggregate statistics for the test run.
-          With [outcomereads], selected executions are retained until exploration
-          finishes, then delivered in order with the same final-state projection
-          as the aggregate outcomes. *)
+          By default, executions are delivered immediately without the final
+          register projection. With [~project:true], execution final states use
+          the same projection as aggregate outcomes. This may delay delivery
+          until exploration finishes; execution order is preserved.
+          Aggregate outcomes are always projected.
+          Request projection when the callback needs the execution's final state
+          to match the aggregate outcomes. *)
     }
 
   module Make (S : SemExtra.S) : sig
