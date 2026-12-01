@@ -1,0 +1,17 @@
+AArch64 Asym-CAS-fail-store-only
+Variant=memtag,asym,store-only
+
+{
+  uint64_t x=1;
+  [tag(x)]=:green;
+  0:X0=0;
+  0:X1=3;
+  0:X2=x:red;
+  0:X3=y;
+}
+P0;
+  L0: CAS X0,X1,[X2];
+  MOV X4,#1;
+  STR X4,[X3];
+exists (y=1 /\ fault(P0,TagCheck))
+

@@ -1,0 +1,10 @@
+Test Asym-CASP-fail Allowed
+States 1
+[y]=0; Fault(P0:L0,x:red,TagCheck);
+No
+Witnesses
+Positive: 0 Negative: 3
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-CASP-fail Never 0 3
+Hash=a374dda05be422dc6d34309c54b29276
+
