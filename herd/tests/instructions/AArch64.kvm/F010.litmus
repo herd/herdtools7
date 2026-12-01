@@ -1,0 +1,15 @@
+AArch64 F010
+Variant=vmsa
+(* X0 is not incremented in case of failure. *)
+{
+ int x; 0:X1=1;
+ 0:X0=x;
+ [PTE(x)]=(db:0);
+ 0:X2=PTE(x);
+}
+ P0             | P0.F           ;
+ STR W1,[X0],#4 | ADR X9,L0      ;
+L0:             | MSR ELR_EL1,X9 ;
+ MOV X4,X0      | MOV X2,X0      ;
+                | ERET           ;
+forall 0:X2=x /\ 0:X4=x
