@@ -603,23 +603,24 @@ module Make
         not (StringSet.mem lbl O.showraw)
       then E.EventRel.remove_transitive_edges else (fun x -> x)
 
-    let show_to_vbpp st =
+    let show_to_vbpp show =
       StringMap.fold
         (fun tag v k -> match v with
         | Shown.Rel v -> (tag,v)::k
         | Shown.Set _ -> k)
-        (Lazy.force st.show) []
+        (Lazy.force show) []
 
-    let show_to_sets st =
+    let show_to_sets show =
       StringMap.fold
         (fun tag v k -> match v with
         | Shown.Rel _ -> k
         | Shown.Set v -> StringMap.add tag v k)
-        (Lazy.force st.show) StringMap.empty
+        (Lazy.force show) StringMap.empty
 
     let st2out st =
-      {out_show = lazy (show_to_vbpp st) ;
-       out_sets = lazy (show_to_sets st) ;
+      let show = st.show in
+      {out_show = lazy (show_to_vbpp show) ;
+       out_sets = lazy (show_to_sets show) ;
        out_skipped = st.skipped ;
        out_flags = st.flags ;
        out_check_result = (match st.check_result with
@@ -2342,7 +2343,7 @@ module Make
           let cy = E.EventRel.get_cycle v in
           U.pp_failure test st.ks.conc
             (sprintf "Failure of '%s'" pp)
-            (let k = show_to_vbpp st in
+            (let k = show_to_vbpp st.show in
             ("CY",E.EventRel.cycle_option_to_rel cy)::k)
         end
 
@@ -2374,7 +2375,7 @@ module Make
              | Acyclic | Irreflexive -> "Cycle"
              | TestEmpty -> "Relation")
              pp)
-          (let k = show_to_vbpp st in
+          (let k = show_to_vbpp st.show in
           (tag,cy)::k) in
 
 (* Execute one instruction *)
@@ -2445,7 +2446,7 @@ module Make
                 match
                   env_rec
                     (make_eval_test testo) (from_st st)
-                    loc (fun pp -> pp@show_to_vbpp st) bds
+                    loc (fun pp -> pp@show_to_vbpp st.show) bds
                 with
                 | CheckOk env -> Some env
                 | CheckFailed env ->
