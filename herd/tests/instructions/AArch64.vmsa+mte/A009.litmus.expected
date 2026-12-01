@@ -9,5 +9,5 @@ Positive: 1 Negative: 4
 Flag combining-vmsa-and-memtag-is-not-supported
 Condition exists (fault(P0:L0,x,MMU:Translation) /\ [tag(x)]=:red)
 Observation A009 Sometimes 1 4
-Hash=280421b2e57a7340aa55ba5d655bde3b
+Hash=7f865f244b1c1becf4b5fd4fa69d7dae
 

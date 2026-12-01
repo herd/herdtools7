@@ -1,0 +1,13 @@
+AArch64 ST2G-untagged
+Variant=mte,mixed,vmsa
+
+{
+  [PTE(x)]=(oa:PA(x), attrs:(Normal), valid:1, af:1, db:1);
+
+  [tag(x)]=:green;
+
+  0:X0=x:green; 0:X1=x:red;
+}
+
+P0            ;
+ST2G X1, [X0] ;

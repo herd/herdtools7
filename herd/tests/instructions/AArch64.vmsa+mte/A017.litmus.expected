@@ -1,0 +1,11 @@
+Test A017 Required
+States 1
+0:X0=x+16; 0:X2=x:green; 0:X3=x+16; [tag(x)]=:red;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Flag combining-vmsa-and-memtag-is-not-supported
+Condition forall ([tag(x)]=:red /\ 0:X0=0:X3 /\ 0:X2=x:green)
+Observation A017 Always 1 0
+Hash=5a775afab78b3a3a05eda214c74eb1f1
+
