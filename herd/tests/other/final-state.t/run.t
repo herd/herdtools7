@@ -54,6 +54,8 @@ the executions counted before stopping.
 
   $ herd7 -set-libdir ../libdir Branches.litmus -show all -o - -conf state.cfg -outcomereads true -nshow 1 | check_states
   1 captions match 1 reported states
+  $ herd7 -set-libdir ../libdir Branches.litmus -show all -o - -conf state.cfg -outcomereads true -nshow 1 | grep '^label='
+  label="Branches\n\nFinal state:\n0:X0=1; 0:X3=1;";
   $ herd7 -set-libdir ../libdir Branches.litmus -show all -o - -conf state.cfg -outcomereads true -speedcheck fast | check_states
   1 captions match 1 reported states
 

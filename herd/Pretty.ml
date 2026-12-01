@@ -42,6 +42,11 @@ module type S = sig
       out_channel -> Model.t -> S.test -> PrettyConf.show ->
         S.concrete -> ?final_state:string -> ?sets : S.set_pp -> S.rel_pp -> unit
 
+  val dump_legend_es :
+      out_channel -> Model.t -> S.test -> PrettyConf.show ->
+        S.event_structure -> S.rfmap ->
+        ?final_state:string -> ?sets:S.set_pp -> S.rel_pp -> unit
+
 (* Simpler function, just to dump event structures with and without rfmaps *)
   val dump_es :
       out_channel -> test -> event_structure -> unit
@@ -1602,7 +1607,7 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
       line;
     sprintf "\\texttt{%s}" (Buffer.contents b)
 
-  let dump_legend chan model test show_mode conc ?final_state
+  let dump_legend_es chan model test show_mode es rfmap ?final_state
       ?(sets=StringMap.empty) vbs =
     let cstr = test.Test_herd.cond in
     let legend =
@@ -1657,7 +1662,11 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
             | Some title -> title ^ "\n\n" ^ caption) in
     pp_dot_event_structure
       chan test legend
-      conc.S.str conc.S.rfmap sets vbs S.conc_zero
+      es rfmap sets vbs S.conc_zero
+
+  let dump_legend chan model test show_mode conc ?final_state ?sets vbs =
+    dump_legend_es chan model test show_mode conc.S.str conc.S.rfmap
+      ?final_state ?sets vbs
 
   let dump_es_rfm_legend chan legend test es rfm =
     pp_dot_event_structure chan test legend es rfm

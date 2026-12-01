@@ -120,9 +120,11 @@ end) = struct
         | Some (chan, _) -> fun exec -> PP.dump_exec_graph M.model test exec chan
         | None -> fun _ -> ()
     in
-    let project = O.PC.showfinalstate && Base.Misc.is_some ochan in
     let shown, c =
-      try iter_count (result.TR.exec_iter ~project) dump_graph
+      try match ochan with
+      | Some (chan, _) when O.PC.showfinalstate && O.outcomereads ->
+          PP.dump_exec_graphs M.model test result chan
+      | _ -> iter_count result.TR.exec_iter dump_graph
       with e -> close_dot ochan; raise e
     in
 (* Close *)

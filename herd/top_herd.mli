@@ -73,8 +73,8 @@ module TestResult : sig
   val concrete : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'conc
 
   val final_state : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'state
-  (** Final state restricted to displayed locations and faults. The final
-      register projection requires passing [~project:true] to [exec_iter]. *)
+  (** Per-execution final state, restricted to displayed locations and faults.
+      It may include registers omitted from the aggregate outcomes. *)
 
   val passes_check : ('conc, 'state, 'sets, 'rels, 'event) execution -> bool
   (** Whether the execution satisfies the test proposition. *)
@@ -95,16 +95,11 @@ module TestResult : sig
     { event_structures : 'es list;
       (** Event structures generated for the test. *)
 
-      exec_iter : ?project:bool -> ('exec -> unit) -> 'stats
+      exec_iter : ('exec -> unit) -> 'stats
       (** [exec_iter f] iterates over a sequence of executions, applying [f] to
           each. It then returns aggregate statistics for the test run.
-          By default, executions are delivered immediately without the final
-          register projection. With [~project:true], execution final states use
-          the same projection as aggregate outcomes. This may delay delivery
-          until exploration finishes; execution order is preserved.
-          Aggregate outcomes are always projected.
-          Request projection when the callback needs the execution's final state
-          to match the aggregate outcomes. *)
+          Executions are delivered immediately in exploration order. Their
+          final states may include registers omitted from aggregate outcomes. *)
     }
 
   module Make (S : SemExtra.S) : sig
@@ -153,4 +148,8 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) : sig
   val verdict : S.constr -> stats -> string
   val pp_stats : ?time:float -> S.test -> stats -> Format.formatter -> unit
   val dump_exec_graph : Model.t -> S.test -> execution -> out_channel -> unit
+  val dump_exec_graphs :
+    Model.t -> S.test -> TestResult.Make(S).t -> out_channel -> int * stats
+  (** Buffer the data needed for graph printing, then print graphs with projected
+      final-state captions. Returns the graph count and aggregate statistics. *)
 end

@@ -82,7 +82,7 @@ module TestResult = struct
 
   type ('es, 'exec, 'stats) t =
     { event_structures : 'es list;
-      exec_iter : ?project:bool -> ('exec -> unit) -> 'stats
+      exec_iter : ('exec -> unit) -> 'stats
     }
 
   module Make (S : SemExtra.S) = struct
@@ -241,6 +241,55 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) = struct
     TestResult.(
       PP.dump_legend chan model test O.show (concrete exec)
         ?final_state:state_caption ~sets:(sets exec) (relations exec))
+
+  type graph = {
+    structure : S.event_structure;
+    rfmap : S.rfmap;
+    state : A.final_state;
+    sets : S.set_pp;
+    relations : S.rel_pp;
+  }
+
+  let dump_exec_graphs model test result chan =
+    let pending = ref [] in
+    let stats = result.TestResult.exec_iter
+        (fun exec ->
+          (* Evaluate the graph data now so buffering it is not kept in memory
+             for long. *)
+          let sets = TestResult.sets exec in
+          let relations = TestResult.relations exec in
+          let concrete = TestResult.concrete exec in
+          let graph = {
+            structure = concrete.S.str;
+            rfmap = concrete.S.rfmap;
+            state = TestResult.final_state exec;
+            sets;
+            relations;
+          } in
+          pending := graph :: !pending) in
+    let graphs = List.rev !pending in
+    pending := [];
+    (* Outcomes include registers read on other execution paths. *)
+    let locations = A.StateSet.fold
+        (fun (state,_,_) locations ->
+          List.fold_left
+            (fun locations (loc,_) -> A.RLocSet.add loc locations)
+            locations (A.rstate_to_list state))
+        stats.TestResult.states A.RLocSet.empty in
+    let count = List.length graphs in
+    List.iter
+      (fun graph ->
+        let state,faults,solver = graph.state in
+        let state = A.rstate_filter
+            (fun loc -> match ConstrGen.loc_of_rloc loc with
+              | A.Location_global _ -> true
+              | A.Location_reg _ -> A.RLocSet.mem loc locations)
+            state in
+        let final_state = dump_final_state test (state,faults,solver) in
+        PP.dump_legend_es chan model test O.show graph.structure graph.rfmap
+          ~final_state ~sets:graph.sets graph.relations)
+      graphs;
+    count,stats
 end
 
 module Make(O:Config)(M:XXXMem.S) =
@@ -504,15 +553,7 @@ module Make(O:Config)(M:XXXMem.S) =
 
       let event_structures = List.map (fun (_, _, es) -> es) rfms in
 
-      let exec_iter = fun ?(project=false) emit_exec ->
-        (* The outcome register set is only known after exploration. Keep
-           selected executions until their states can use the same projection
-           as the aggregate outcomes. Relations remain lazy. *)
-        let pending = ref [] in
-        let collect_exec =
-          if O.outcomereads && project then
-            fun exec -> pending := exec :: !pending
-          else emit_exec in
+      let exec_iter emit_exec =
         (* Thanks to the existence of check_test, XXMem modules
            apply their internal functors once *)
         let call_model conc ofail solver c =
@@ -527,19 +568,19 @@ module Make(O:Config)(M:XXXMem.S) =
           let c = check_test
               conc kfail
               (check_failed_model_kont cutoff
-                 ofail solver collect_exec test final_state_restrict_locs) c in
+                 ofail solver emit_exec test final_state_restrict_locs) c in
           O.Timer.stop O.Timer.model; c in
         let c =
         if O.statelessrc11
         then let module SL = Slrc11.Make(struct include MC let skipchecks = O.skipchecks end) in
              SL.check_event_structure test rfms kfail (fun _ c -> c)
-          (model_kont A.CS.empty_solver collect_exec test final_state_restrict_locs) start
+          (model_kont A.CS.empty_solver emit_exec test final_state_restrict_locs) start
         else
         try iter_rfms test rfms owls call_model start
         with
         | Over c -> c
         in
-        (* Reduce both aggregate and execution states to the same locations. *)
+        (* Reduce aggregate outcomes to the displayed registers. *)
         let project_final_state (st,flts,solver) =
           let st =
             A.rstate_filter
@@ -551,16 +592,8 @@ module Make(O:Config)(M:XXXMem.S) =
               st in
           st,flts,solver in
         let finals =
-          if O.outcomereads then begin
-            let executions = List.rev !pending in
-            pending := [];
-            List.iter
-              (fun exec ->
-                emit_exec { exec with TestResult.final_state =
-                  project_final_state exec.TestResult.final_state })
-              executions;
+          if O.outcomereads then
             A.StateSet.map project_final_state c.Count.states
-          end
           else c.Count.states in
         O.Timer.stop O.Timer.run;
         {
