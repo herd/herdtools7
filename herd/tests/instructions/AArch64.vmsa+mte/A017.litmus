@@ -1,0 +1,23 @@
+AArch64 A017
+Variant=vmsa,mte,sync,mixed
+
+(* For untagged pages, STG is a write ignore and LDG reads as zero *)
+
+{
+  [PTE(x)]=(oa:PA(x),attrs:(Normal),valid:1,af:1,db:1);
+  [tag(x)]=:red;
+
+  uint64_t x=0;
+
+  0:X0=x; 0:X1=x:blue;
+}
+
+P0              ;
+STG X1,[X0]     ;
+MOV X2,X0       ;
+LDG X2,[X0]     ;
+ST2G X1,[X0]    ;
+
+STG X1,[X0,#16]!;
+
+forall ([tag(x)]=:red /\ ~(0:X0=x) /\ 0:X2=x:green)

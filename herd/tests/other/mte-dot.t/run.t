@@ -1121,3 +1121,69 @@ Check intrinsic dependencies for a simple LDR/STR with async MTE with VMSA seman
   Observation STR-PermissonFault Always 1 0
   Hash=4f1e9775050dbd48535fa531e20bc527
   
+
+Check that ST2G produces a specific, acyclic graph where tag writes happen independently (and we get two translations)
+  $ herd7 -set-libdir ../libdir ST2G-vmsa.litmus -show all -showevents all -o - | sed '/^Time/d'
+  
+  DOTBEGIN ST2G-vmsa
+  DOTCOM dot
+  digraph G {
+  
+  
+  /* legend */
+  label="Test ST2G-vmsa, Generic[withcatdep](Unknown)";
+  
+  
+  /* init events */
+  eiid4 [label="e: W[PTE(x)]q=(oa:PA(x), attrs:(TaggedNormal))\lInit", shape="box", color="blue"];
+  eiid5 [label="f: W[tag(x)]q=:green\lInit", shape="box", color="blue"];
+  eiid6 [label="g: W[x]=0\lInit", shape="box", color="blue"];
+  
+  /* the unlocked events */
+  subgraph cluster_proc0 { rank=sink; label = "Thread 0"; color=magenta; shape=box;
+  eiid0 [label="a: R[PTE(x)]NExpq=(oa:PA(x), attrs:(TaggedNormal))\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid1 [label="b: W[tag(PA(x))]q=:red\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid2 [label="c: R[PTE(x)]NExpq=(oa:PA(x), attrs:(TaggedNormal))\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid3 [label="d: W[tag(PA(x)+16)]q=:red\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid7 [label="h: R0:X0q=x:green (addr)\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid8 [label="i: R0:X1q=x:red (data)\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid9 [label="j: Branching(pred)(Data, valid:1 && af:1 && db:1)\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  eiid10 [label="k: Branching(pred)(Data, valid:1 && af:1 && db:1)\lproc:P0 poi:0\lST2G X1,[X0]", shape="box", color="blue"];
+  }
+  
+  /* the intra_causality_data edges */
+  
+  eiid0 -> eiid1 [label="iico_data", color="black", fontcolor="black"];
+  eiid0 -> eiid9 [label="iico_data", color="black", fontcolor="black"];
+  eiid2 -> eiid3 [label="iico_data", color="black", fontcolor="black"];
+  eiid2 -> eiid10 [label="iico_data", color="black", fontcolor="black"];
+  eiid7 -> eiid0 [label="iico_data", color="black", fontcolor="black"];
+  eiid7 -> eiid2 [label="iico_data", color="black", fontcolor="black"];
+  eiid8 -> eiid1 [label="iico_data", color="black", fontcolor="black"];
+  eiid8 -> eiid3 [label="iico_data", color="black", fontcolor="black"];
+  
+  /* the intra_causality_control edges */
+  eiid9 -> eiid1 [label="iico_ctrl", color="grey", fontcolor="grey"];
+  eiid10 -> eiid3 [label="iico_ctrl", color="grey", fontcolor="grey"];
+  
+  /* the poi edges */
+  /* the rfmap edges */
+  
+  
+  /* The viewed-before edges */
+  eiid4 -> eiid0 [label="rf", color="red", fontcolor="red"];
+  eiid4 -> eiid2 [label="rf", color="red", fontcolor="red"];
+  }
+  
+  DOTEND ST2G-vmsa
+  Test ST2G-vmsa Required
+  States 1
+  
+  Ok
+  Witnesses
+  Positive: 1 Negative: 0
+  Flag combining-vmsa-and-memtag-is-not-supported
+  Condition forall (true)
+  Observation ST2G-vmsa Always 1 0
+  Hash=fda4ce0ecf02620c13ae56a5cf50fc93
+  
