@@ -1,0 +1,10 @@
+Test Asym-LDADD-ZR Allowed
+States 1
+[y]=0; Fault(P0:L0,x:red,TagCheck);
+No
+Witnesses
+Positive: 0 Negative: 1
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-LDADD-ZR Never 0 1
+Hash=102d1939db4f8db0622908abf483b753
+

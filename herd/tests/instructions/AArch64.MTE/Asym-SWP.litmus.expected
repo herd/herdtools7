@@ -1,0 +1,10 @@
+Test Asym-SWP Allowed
+States 1
+[y]=0; Fault(P0:L0,x:red,TagCheck);
+No
+Witnesses
+Positive: 0 Negative: 1
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-SWP Never 0 1
+Hash=31b2a131de7972d90f6ef6d906aac274
+

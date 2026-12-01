@@ -1,0 +1,17 @@
+AArch64 Asym-STXR
+Variant=memtag,asym
+(* The exclusive load uses the matching tag; the store uses a mismatching tag. *)
+{
+ uint64_t x=1;
+ [tag(x)]=:green;
+ 0:X1=3;
+ 0:X2=x:red; 0:X5=x:green; 0:X3=y;
+}
+P0;
+ LDXR X0,[X5];
+ L0: STXR W6,X1,[X2];
+ MOV X4,#1;
+ STR X4,[X3];
+locations [0:X6; 0:X4; x; y; Fault(P0);]
+filter (0:X6=0)
+exists (y=1 /\ fault(P0,TagCheck))

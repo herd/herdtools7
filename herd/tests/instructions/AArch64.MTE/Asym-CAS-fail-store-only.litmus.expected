@@ -1,0 +1,11 @@
+Test Asym-CAS-fail-store-only Allowed
+States 2
+[y]=1; ~Fault(P0,TagCheck);
+[y]=1; Fault(P0,TagCheck);
+Ok
+Witnesses
+Positive: 2 Negative: 2
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-CAS-fail-store-only Sometimes 2 2
+Hash=8123ae8ef624a451533bb69a044e079e
+
