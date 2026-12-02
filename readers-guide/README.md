@@ -49,3 +49,5 @@ Override its location with `HERDLIB`:
 ```sh
 make descriptions HERDLIB=/path/to/herd/libdir
 ```
+
+Copyright Arm Ltd. All rights reserved.

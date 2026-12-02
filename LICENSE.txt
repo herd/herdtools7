@@ -6,6 +6,9 @@ below:
 * Files in directory asllib/ are copyright Arm Ltd and
   are distributed under the terms of the BSD-3-Clause license.
 
+* The files in directory readers-guide/ are copyright Arm Ltd.
+  All rights reserved.
+
 * Some OCaml source files have a joint copyright
   attribution with Arm Ltd, as specified in the files themselves.
   Those files are under Cecill-B, like the rest of herdtools7.
