@@ -1,0 +1,10 @@
+Test F010 Required
+States 1
+0:X2=x; 0:X4=x;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition forall (0:X2=x /\ 0:X4=x)
+Observation F010 Always 1 0
+Hash=464300cf2f5901a65616180b369c044b
+
