@@ -919,11 +919,15 @@ let resolve_events modes sd left right =
 let make_concrete_relax ~memtag ~terminal ~communication_state left_atom left_event
     right_atom right_event insert edges =
   let open Util.List.Infix in
-  let* edges = match (left_event.Ir.kind, right_event.Ir.kind) with
+  let concrete_communication = memtag && List.exists (function
+    | { E.edge = E.Communication (_, Code.Ext); _ } -> true
+    | _ -> false) edges in
+  let* edges = if concrete_communication then [edges] else match (left_event.Ir.kind, right_event.Ir.kind) with
     | Some Exp, Some Exp -> [ edges ]
     | Some (Exp | Imp), Some (Exp | Imp) ->
         resolve_imp_communication left_event right_event edges
     | None, _ | _, None -> assert false in
+  let memtag = memtag && not concrete_communication in
   let resolve event atom =
     if memtag && memtag_event event then Some (atom, [])
     else resolve_event ~communication_state event atom in
@@ -1307,7 +1311,12 @@ let lower_memtag_events (prefix, suffix, _) events relax =
   let requirement (position,event) =
     let before,after = split position in
     let reversed = List.rev before in
-    if only_annotations before then boundary true event after
+    let has_concrete_tag = function
+      | Plain edge :: _ -> edge = annotation A.StructuredAtom.MemoryTagAccess
+      | _ -> false in
+    if event.Ir.kind = Some Ir.Exp
+       && (has_concrete_tag after || has_concrete_tag reversed) then []
+    else if only_annotations before then boundary true event after
     else if only_annotations after then boundary false event reversed
     else match event.Ir.kind,event.Ir.access with
       | Some Imp,Ir.Tag Ir.R -> [Predicate MemtagContext.implicit_internal]

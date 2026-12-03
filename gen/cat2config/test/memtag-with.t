@@ -18,13 +18,13 @@ Internal explicit tags remain annotations between non-communication edges.
   ### internal_tag
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]])?,DpData*W,T,Po*WW,@with([T|[T,ExpObs,T]|[T,Rfe]|[T,Coe]])?]
 
-Communication endpoints use context alternatives instead of literal tags.
+Communication endpoints use concrete tags and retain the source communication.
   $ mcat2config7 --conf -mode memtag -prune amo_all --let tag_obs --let tag_obs_end memtag-with.cat
   ### tag_obs
-  -relax [@with(T),[Rfe|Coe],@with([[Fre,T]|[Coe,T]])]
+  -relax [T,Rfe]
   
   ### tag_obs_end
-  -relax [@with([[T,Rfe]|[T,Coe]]),[Fre|Coe],@with(T)]
+  -relax [Fre,T]
 
 The default translation has no MemTag contexts.
   $ mcat2config7 --conf -prune amo_all -prune pos_w --let explicit --let implicit_start --let implicit_end memtag-with.cat
@@ -58,16 +58,16 @@ RMW expansion keeps the implicit-read requirement before its synthetic write.
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]]),[LxSx|Amo.Safe],T,DpAddr,@with([[Fre,T]|[Coe,T]])]
   -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]]),[LxSx|Amo.Safe],T,DpAddr,@with([[T,Rfe]|[T,Coe]|[Fre,T]|[Coe,T]]),[LxSx|Amo.Safe]]
 
-Internal communication boundaries constrain the tag through composition.
+Internal communication boundaries supply concrete tag annotations.
   $ mcat2config7 --conf -mode memtag -prune amo_all --let internal_communication memtag-with.cat
   ### internal_communication
-  -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]])?,DpData*W,@with(T),Rfe,@with(T)]
+  -relax [@with([T|[T,ExpObs,T]|[Fre,T]|[Coe,T]])?,DpData*W,T,Rfe,T]
 
 Standalone communication has no extra observation wrapping.
   $ mcat2config7 --conf -mode memtag -prune communication --let explicit_observation memtag-with.cat
   ### explicit_observation
   -safe Rfe
-  -relax [@with(T),Rfe,@with(T)]
+  -relax [T,Rfe,T]
 
 Alternative endpoint contexts form one optional with predicate.
   $ mcat2config7 --conf -mode memtag -prune amo_all --let open_target memtag-with.cat
