@@ -1,0 +1,21 @@
+(cram
+ (deps
+  (source_tree fixtures)
+  (source_tree libdir)
+  (source_tree ../../libdir)
+  %{bin:herd7}))
+
+(executable
+ (name validate_schema)
+ (optional)
+ (libraries jsonschema yojson unix))
+
+(rule
+ (alias runtest)
+ (deps
+  schema-v1.json
+  (source_tree fixtures)
+  (source_tree libdir)
+  (source_tree ../../libdir))
+ (action
+  (run %{exe:validate_schema.exe} --herd7 %{bin:herd7})))
