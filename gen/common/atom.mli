@@ -32,7 +32,7 @@ module type S = sig
 
   val default_atom : atom
   val instr_atom : atom option
-  val applies_atom : atom -> Code.dir -> bool
+  val applies_atom : atom -> Dir.dirn -> bool
   val is_ifetch : atom option -> bool
   val compare_atom : atom -> atom -> int
   val get_access_atom : atom option -> Mixed.t option
@@ -42,7 +42,7 @@ module type S = sig
   val pp_atom_separate : atom -> string list
   val fold_atom : (atom -> 'a -> 'a) -> 'a -> 'a
   val worth_final : atom -> bool
-  val varatom_dir : Code.dir -> (atom option -> 'a -> 'a) -> 'a -> 'a
+  val varatom_dir : Dir.dirn -> (atom option -> 'a -> 'a) -> 'a -> 'a
   val merge_atoms : atom -> atom -> atom option
   val overlap_atoms : atom -> atom -> bool
 (* Memory bank *)

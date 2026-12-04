@@ -61,9 +61,6 @@ let myok_proc p = Data (Printf.sprintf "ok%i" p)
 type proc = Proc.t
 let pp_proc p = Proc.pp p
 
-(* Direction of event *)
-type dir = W | R
-
 (* Edges compoments that do not depend on architecture *)
 
 (* Change or proc accross edge *)
@@ -73,7 +70,7 @@ type ie = Int|Ext|UnspecCom
 type sd = Same|Diff|UnspecLoc
 
 (* Direction of related events *)
-type extr = Dir of dir | Irr | NoDir
+type extr = Dir of Dir.dirn | Irr | NoDir
 
 let equal_ie ie1 ie2 = match ie1,ie2 with
   | Int,Int
@@ -88,24 +85,20 @@ let equal_sd sd1 sd2 = match sd1,sd2 with
   | (Same|Diff|UnspecLoc),_ -> false
 
 let equal_extr e1 e2 = match e1,e2 with
-  | Dir W,Dir W
-  | Dir R,Dir R
+  | Dir Dir.W,Dir Dir.W
+  | Dir Dir.R,Dir Dir.R
   | Irr,Irr
   | NoDir,NoDir -> true
   | (Dir _|Irr|NoDir),_ -> false
 
 (* Associated pretty print & generators *)
-let pp_dir = function
-  | W -> "W"
-  | R -> "R"
-
 let pp_ie = function
   | Int -> "i"
   | Ext -> "e"
   | UnspecCom -> "*"
 
 let pp_extr = function
-  | Dir d -> pp_dir d
+  | Dir d -> Dir.pp_dirn d
   | Irr -> "*"
   | NoDir -> ""
 
@@ -134,7 +127,9 @@ let seq_sd sd1 sd2 =
 
 let fold_ie wildcard f r = let r = if wildcard then (f UnspecCom r) else r in f Ext (f Int r)
 let fold_sd wildcard f r = let r = if wildcard then (f UnspecLoc r) else r in f Diff (f Same r)
-let fold_extr wildcard f r = let r = if wildcard then (f Irr r) else r in f (Dir W) (f (Dir R) r)
+let fold_extr wildcard f r =
+  let r = if wildcard then f Irr r else r in
+  f (Dir Dir.W) (f (Dir Dir.R) r)
 let fold_sd_extr wildcard f = fold_sd wildcard (fun sd -> fold_extr wildcard (fun e -> f sd e))
 let fold_sd_extr_extr wildcard f =
   fold_sd_extr wildcard (fun sd e1 -> fold_extr wildcard (fun e2 -> f sd e1 e2))

@@ -51,9 +51,9 @@ module Make
       let instr_atom = None
 
       let applies_atom a d = match a,d with
-      | ((Atomic,_),Code.W)
-      | (((Plain|NonTemporal),_),(Code.W|Code.R)) -> true
-      | ((Atomic,_),Code.R) -> false
+      | ((Atomic,_),Dir.W)
+      | (((Plain|NonTemporal),_),(Dir.W|Dir.R)) -> true
+      | ((Atomic,_),Dir.R) -> false
 
       let is_ifetch _ = false
 
@@ -200,10 +200,10 @@ module Make
       let fold_some_fences f r =  f default r
 
       let orders f d1 d2 =
-        let open Code in match f,d1,d2 with
+        match f,d1,d2 with
         | (Fence MFENCE,_,_)
-        | (Fence SFENCE,W,W)
-        | (Fence LFENCE,R,R)
+        | (Fence SFENCE,Dir.W,Dir.W)
+        | (Fence LFENCE,Dir.R,Dir.R)
         | (ClFlush _,_,_) (* Do not know exactly yet *)
           -> true
         | (_,_,_)

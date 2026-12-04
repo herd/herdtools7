@@ -73,6 +73,7 @@ module Make(C:Config)  =
     let fold_some_fences = fold_cumul_fences
 
     open Code
+    open Dir
 
     let orders f d1 d2 = match f,d1,d2 with
     | Sync,_,_ -> true

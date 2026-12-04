@@ -58,13 +58,13 @@ module type S = sig
     | Leave of com (* Leave thread *)
     | Back  of com (* Return to thread *)
 (* Fake edges *)
-    | Id              (* Annotation on access *)
-    | Insert of fence (* Insert some code     *)
-    | Store           (* Add store at thread code start *)
-    | Node of dir     (* Isolated event       *)
+    | Id               (* Annotation on access *)
+    | Insert of fence  (* Insert some code     *)
+    | Store            (* Add store at thread code start *)
+    | Node of Dir.dirn (* Isolated event       *)
 (* fancy *)
     | Hat
-    | Rmw of RMW.rmw  (* Various sorts of read-modify-write *)
+    | Rmw of RMW.rmw   (* Various sorts of read-modify-write *)
 
   val is_id : tedge -> bool
   val is_node : tedge -> bool
@@ -108,10 +108,10 @@ module type S = sig
    Returning No means that the direction is not applicable (pseudo edge *)
   val dir_src : edge -> extr
   val dir_tgt : edge -> extr
-  val safe_dir : edge -> dir option
+  val safe_dir : edge -> Dir.dirn option
 (* Return edge with direction resolved *)
-  val set_src : dir ->  edge -> edge
-  val set_tgt : dir ->  edge -> edge
+  val set_src : Dir.dirn ->  edge -> edge
+  val set_tgt : Dir.dirn ->  edge -> edge
 
 (* Does source and target events have the same or different locations? *)
   val loc_sd : edge -> sd
@@ -191,6 +191,7 @@ and module RMW = A.RMW = struct
   let wildcard = Cfg.wildcard
 
   open Code
+  open Dir
 
   type fence = F.fence
   type dp = F.dp
@@ -245,7 +246,7 @@ and module RMW = A.RMW = struct
     | Id
     | Insert of fence
     | Store
-    | Node of dir
+    | Node of Dir.dirn
     | Hat
     | Rmw of RMW.rmw
 

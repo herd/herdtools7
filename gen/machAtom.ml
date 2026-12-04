@@ -41,6 +41,7 @@ module Make(C:Config) = struct
   let instr_atom = None
 
   open Code
+  open Dir
 
   let applies_atom a d = match a,d with
   | Reserve,W -> false

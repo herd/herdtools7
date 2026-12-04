@@ -27,8 +27,8 @@ module type PteType = sig
      This is for a case where a memory event `Code:dir` to `x` rather than `Pte(x)`,
      when certain machine features present `StringSet.t`, might update
      the `Pte(x)` implicitly. *)
-  val implicitly_set_pteval : Code.dir -> StringSet.t -> pte -> (Code.extr *  pte) option
-  val can_fault : Code.dir -> pte -> bool
+  val implicitly_set_pteval : Dir.dirn -> StringSet.t -> pte -> (Code.extr *  pte) option
+  val can_fault : Dir.dirn -> pte -> bool
   val refers_virtual : pte -> string option
   (* check if the `pte_atom` trigger fault check for further access,
      Dir W and Dir R for write and read, respectively.

@@ -18,6 +18,7 @@ open Gen_common
 
 open Printf
 open Code
+open Dir
 
 module Misc = Base.Misc
 
@@ -40,7 +41,7 @@ module type S = sig
         v   : Value.v ; (* Value read or written *)
         (* TODO fold into value *)
         vecreg: Value.v list list ; (* Alternative for SIMD *)
-        dir : dir option ;
+        dir : Dir.dirn option ;
         proc : Code.proc ;
         atom : atom option ;
         (* TODO why not put into dir ? *)
@@ -174,7 +175,7 @@ module Make (O:Config) (E:Edge.S) :
         ctag : int; cseal : int; dep : int;
         v   : Value.v ;
         vecreg: Value.v list list ;
-        dir : dir option ;
+        dir : Dir.dirn option ;
         proc : Code.proc ;
         atom : atom option ;
         rmw : bool ;

@@ -19,6 +19,7 @@ open Gen_common
 open Printf
 module Misc = Base.Misc
 open Code
+open Dir
 
 
 module type AltConfig = sig

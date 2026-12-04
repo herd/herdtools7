@@ -34,9 +34,6 @@ val myok_proc : int -> loc
 type proc = Proc.t
 val pp_proc : proc -> string
 
-(* Direction of event *)
-type dir = W | R
-
 (* Edges compoments that do not depend on architecture *)
 
 (* Change or proc accross edge *)
@@ -46,7 +43,7 @@ type ie = Int|Ext|UnspecCom
 type sd = Same|Diff|UnspecLoc
 
 (* Direction of related events *)
-type extr = Dir of dir | Irr | NoDir
+type extr = Dir of Dir.dirn | Irr | NoDir
 
 val equal_ie : ie -> ie -> bool
 val equal_sd : sd -> sd -> bool
@@ -54,7 +51,6 @@ val equal_extr : extr -> extr -> bool
 
 (* Associated pretty print & generators *)
 val pp_ie : ie -> string
-val pp_dir : dir -> string
 val pp_extr : extr -> string
 val pp_sd : sd -> string
 val seq_sd : sd -> sd -> sd option
