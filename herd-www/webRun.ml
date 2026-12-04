@@ -44,7 +44,8 @@ end) = struct
     if O.dumpes then
       within_dot fname (fun () ->
         let module PP = Pretty.Make (M.S) in
-        result.TR.event_structures |> List.iter (PP.dump_es stdout test))
+        O.Timer.with_timer O.Timer.run (fun () ->
+          result.TR.event_structures |> List.iter (PP.dump_es stdout test)))
     else
       let c =
         within_dot fname (fun () ->

@@ -19,6 +19,7 @@ module type S = sig
 
   val start : t -> unit
   val stop : t -> unit
+  val with_timer : t -> (unit -> 'a) -> 'a
 
   val pp : Format.formatter -> t -> unit
 
@@ -54,6 +55,10 @@ module Ok = struct
           t.start_time <- None
         end
 
+  let with_timer timer f =
+    start timer;
+    Fun.protect ~finally:(fun () -> stop timer) f
+
   let pp fmt t = Format.fprintf fmt "%s=%0.2f" t.name t.total
 
   let semantics = create "semantics"
@@ -66,6 +71,8 @@ module No = struct
 
   let start _ = ()
   and stop _ = ()
+
+  let with_timer _timer f = f ()
 
   let pp _ _ = ()
 

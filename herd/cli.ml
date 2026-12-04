@@ -104,9 +104,10 @@ end) = struct
       | None -> ()
       | Some (chan, fname) ->
           let module PP = Pretty.Make(S) in
-          List.iter
-            (fun es -> PP.dump_es chan test es)
-            event_structures ;
+          O.Timer.with_timer O.Timer.run (fun () ->
+            List.iter
+              (fun es -> PP.dump_es chan test es)
+              event_structures) ;
           close_dot ochan ;
           if Base.Misc.is_some S.O.PC.view then begin
             let module SH = Show.Make(S.O.PC) in

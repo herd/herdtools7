@@ -128,11 +128,17 @@ module Make (O: Config)(M:XXXMem.S) : sig
 
       The sequence of executions exposed by the returned result's [exec_iter]
       iterator depends on the configuration. In particular, it may be filtered
-      and capped by parameters such as [O.show] and [O.nshow]. *)
+      and capped by parameters such as [O.show] and [O.nshow].
+
+      Preparation and iterator consumption use separate, accumulated run-timer
+      scopes. Execution callbacks count towards run time and are excluded from
+      model time. The stateless RC11 model timer includes its combined
+      exploration and checking. *)
 end
 
 module type PrinterConfig = sig
   module PC : PrettyConf.S
+  module Timer : Timer.S
   val candidates : bool
   val verbose : int
   val show : PrettyConf.show
@@ -151,5 +157,9 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) : sig
   val dump_exec_graphs :
     Model.t -> S.test -> TestResult.Make(S).t -> out_channel -> int * stats
   (** Buffer the data needed for graph printing, then print graphs with projected
-      final-state captions. Returns the graph count and aggregate statistics. *)
+      final-state captions. Returns the graph count and aggregate statistics.
+
+      The run-timer scope covers exploration, graph preparation, projection and
+      rendering. [O.Timer] must be the same timer module used to run the test;
+      nested run-timer scopes are counted once. *)
 end

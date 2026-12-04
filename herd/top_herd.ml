@@ -107,6 +107,7 @@ end
 
 module type PrinterConfig = sig
   module PC : PrettyConf.S
+  module Timer : Timer.S
   val candidates : bool
   val verbose : int
   val show : PrettyConf.show
@@ -251,6 +252,9 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) = struct
   }
 
   let dump_exec_graphs model test result chan =
+    (* The nested iterator scope counts once; keep timing projection and
+       rendering after exploration has finished. *)
+    O.Timer.with_timer O.Timer.run @@ fun () ->
     let pending = ref [] in
     let stats = result.TestResult.exec_iter
         (fun exec ->
@@ -524,11 +528,10 @@ module Make(O:Config)(M:XXXMem.S) =
 
     (* Driver *)
     let run test =
-      O.Timer.start O.Timer.run;
-      O.Timer.start O.Timer.semantics;
+      O.Timer.with_timer O.Timer.run @@ fun () ->
       let { MC.event_structures=rfms; MC.overwritable_labels=owls; },test =
-        MC.glommed_event_structures ~is_pgm:true test in
-      O.Timer.stop O.Timer.semantics;
+        O.Timer.with_timer O.Timer.semantics (fun () ->
+          MC.glommed_event_structures ~is_pgm:true test) in
 
       let restrict_faults =
         if !Opts.dumpallfaults then
@@ -554,31 +557,46 @@ module Make(O:Config)(M:XXXMem.S) =
       let event_structures = List.map (fun (_, _, es) -> es) rfms in
 
       let exec_iter emit_exec =
+        O.Timer.with_timer O.Timer.run @@ fun () ->
+        (* Both checkers invoke this callback with the model timer running.
+           Graph preparation and execution consumers belong to run timing. *)
+        let emit_without_model_timing exec =
+          O.Timer.stop O.Timer.model;
+          Fun.protect
+            ~finally:(fun () -> O.Timer.start O.Timer.model)
+            (fun () -> emit_exec exec) in
         (* Thanks to the existence of check_test, XXMem modules
            apply their internal functors once *)
         let call_model conc ofail solver c =
-          O.Timer.start O.Timer.model ;
+          O.Timer.with_timer O.Timer.model @@ fun () ->
           let check_test = M.check_event_structure test in
           (* Checked pruned executions before even calling model *)
-          let cutoff =  S.find_cutoff conc.S.str.S.E.events in
+          let cutoff = S.find_cutoff conc.S.str.S.E.events in
           let c =
             if Base.Misc.is_some cutoff then Count.{ c with cutoff = cutoff }
             else c in
           (* Discard pruned executions if not explicitely required *)
-          let c = check_test
-              conc kfail
-              (check_failed_model_kont cutoff
-                 ofail solver emit_exec test final_state_restrict_locs) c in
-          O.Timer.stop O.Timer.model; c in
+          check_test
+            conc kfail
+            (check_failed_model_kont cutoff
+               ofail solver emit_without_model_timing
+               test final_state_restrict_locs) c in
         let c =
-        if O.statelessrc11
-        then let module SL = Slrc11.Make(struct include MC let skipchecks = O.skipchecks end) in
-             SL.check_event_structure test rfms kfail (fun _ c -> c)
-          (model_kont A.CS.empty_solver emit_exec test final_state_restrict_locs) start
-        else
-        try iter_rfms test rfms owls call_model start
-        with
-        | Over c -> c
+          try
+            if O.statelessrc11 then
+              let module SL = Slrc11.Make(struct
+                include MC
+                let skipchecks = O.skipchecks
+              end) in
+              (* This checker combines exploration and model checking. *)
+              O.Timer.with_timer O.Timer.model (fun () ->
+                SL.check_event_structure test rfms kfail (fun _ c -> c)
+                  (model_kont A.CS.empty_solver emit_without_model_timing
+                     test final_state_restrict_locs) start)
+            else
+              iter_rfms test rfms owls call_model start
+          with
+          | Over c -> c
         in
         (* Reduce aggregate outcomes to the displayed registers. *)
         let project_final_state (st,flts,solver) =
@@ -595,7 +613,6 @@ module Make(O:Config)(M:XXXMem.S) =
           if O.outcomereads then
             A.StateSet.map project_final_state c.Count.states
           else c.Count.states in
-        O.Timer.stop O.Timer.run;
         {
           states = finals;
           TestResult.cfail = c.Count.cfail;

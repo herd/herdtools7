@@ -21,11 +21,20 @@ module type S = sig
   val start : t -> unit
   val stop : t -> unit
 
+  val with_timer : t -> (unit -> 'a) -> 'a
+  (** [with_timer timer f] measures the CPU time spent in [f ()], stopping the
+      timer on return or exception. Nested scopes of the same timer are counted
+      once; successive scopes accumulate. *)
+
   val pp : Format.formatter -> t -> unit
+  (** Print completed CPU-time intervals accumulated so far, without resetting
+      the timer. *)
 
   val semantics : t
   val model : t
   val run : t
+  (** Accumulated time preparing tests and consuming their results, including
+      graph rendering. Result reporting and viewer invocation are excluded. *)
 end
 
 module Ok : S
