@@ -16,6 +16,33 @@
 
 (* Create a set of relaxations for diy using a cat file *)
 
+module SourceCache = TxtLoc.Extract ()
+
+let rec pp_source_exp fmt exp =
+  let loc = ASTUtils.exp2loc exp in
+  if loc.TxtLoc.loc_ghost then
+    match exp with
+    | AST.Op (_, op, items) ->
+        let separator = match op with
+          | AST.Seq -> "; " | AST.Inter -> " & " | AST.Union -> " | "
+          | _ -> assert false in
+        let pp_item fmt item = match item with
+          | AST.Op _ -> Format.fprintf fmt "(%a)" pp_source_exp item
+          | _ -> pp_source_exp fmt item in
+        Format.pp_print_list
+          ~pp_sep:(fun fmt () -> Format.pp_print_string fmt separator)
+          pp_item fmt items
+    | AST.Op1 (_, AST.ToId, item) -> Format.fprintf fmt "[%a]" pp_source_exp item
+    | _ -> assert false
+  else
+  let source = SourceCache.extract (ASTUtils.exp2loc exp) in
+  source
+  |> String.split_on_char '\n'
+  |> List.map String.trim
+  |> List.filter (fun line -> line <> "")
+  |> String.concat " "
+  |> Format.pp_print_string fmt
+
 module Opts = struct
   type t = {
     log_level : Logs.level;
@@ -26,6 +53,8 @@ module Opts = struct
     dump : StringSet.t;
     log : (string * Logs.level option) list;
     conf : bool;
+    modes : Translation.mode list option;
+    prune : Translation.prune list;
   }
 
   let valid_dump_opts = [ "tree"; "origin" ]
@@ -71,6 +100,8 @@ module Opts = struct
     let dump = ref StringSet.empty in
     let log = ref [] in
     let conf = ref false in
+    let modes = ref None in
+    let prune = ref [] in
     let valid_srcs = Logs.Src.list () |> List.map Logs.Src.name in
     let log_opt_msg =
       Format.sprintf "<%s>  Fine-grained logging control for specific modules."
@@ -103,6 +134,42 @@ module Opts = struct
           Arg.Unit (fun () -> conf := true),
           " Causes the tool to print its output in diy7 configuration file \
            format." );
+        ( "-prune",
+          Arg.Symbol
+            ( [
+                "all";
+                "amo_all";
+                "amo_m";
+                "communication";
+                "communication_state";
+                "dpctrl";
+                "dsb-ob";
+                "pos_w";
+              ],
+              function
+              | "all" -> prune := Translation.prune_all
+              | "amo_all" -> prune := Translation.Amo_all :: !prune
+              | "amo_m" -> prune := Translation.Amo_m :: !prune
+              | "communication" -> prune := Translation.Communication :: !prune
+              | "communication_state" ->
+                  prune := Translation.Communication_state :: !prune
+              | "dpctrl" -> prune := Translation.Dpctrl :: !prune
+              | "dsb-ob" -> prune := Translation.Dsb_ob :: !prune
+              | "pos_w" -> prune := Translation.Pos_w :: !prune
+              | _ -> assert false ),
+          "  Enable the selected relaxation pruning pass." );
+        ( "-mode",
+          Arg.Symbol
+            ( [ "memtag"; "vmsa"; "ifetch" ],
+              fun mode ->
+                let mode = match mode with
+                  | "memtag" -> Translation.Memtag
+                  | "vmsa" -> Translation.Vmsa
+                  | "ifetch" -> Translation.Ifetch
+                  | _ -> assert false in
+                modes := Some (mode :: Option.value ~default:[] !modes) ),
+          "  Enable the selected event translation mode. Can be set \
+           multiple times." );
       ]
     in
     let prog =
@@ -128,6 +195,8 @@ module Opts = struct
         dump = !dump;
         log = !log;
         conf = !conf;
+        modes = !modes;
+        prune = !prune;
       }
     in
     (opts, file_path)
@@ -189,7 +258,7 @@ let run ~(opts : Opts.t) (tree : AST.ins list) =
   in
   let nf_map = Nf.normalize_bindings ~config:norm_config bindings in
   let requested_bindings :
-      (string * (Translation.relax list * AST.exp) list) list =
+      (string * (Translation.output list * AST.exp) list) list =
     opts.lets_to_print
     |> List.filter_map (fun var ->
         match Nf.find_opt var nf_map with
@@ -200,6 +269,10 @@ let run ~(opts : Opts.t) (tree : AST.ins list) =
             Logs.err (fun m -> m "Failed to evaluate let binding `%s`.@." var);
             None
         | Some nfs ->
+            let resolved = Translation.resolve_predicates (List.map fst nfs) in
+            let nfs =
+              List.map2 (fun nf (_, ast_e) -> (nf, ast_e)) resolved nfs
+            in
             (if Opts.should_dump_tree opts then
                let compressed =
                  Ir.rel_union_l (List.map fst nfs) |> Ir.compress
@@ -208,7 +281,10 @@ let run ~(opts : Opts.t) (tree : AST.ins list) =
             let translated =
               nfs
               |> List.map (fun (nf, ast_e) ->
-                  let relaxs = Translation.translate ~binding:var nf in
+                  let relaxs =
+                    Translation.translate ~modes:opts.modes ~prune:opts.prune
+                      ~binding:var nf
+                  in
                   (relaxs, ast_e))
             in
             Some (var, translated))
@@ -224,13 +300,18 @@ let run ~(opts : Opts.t) (tree : AST.ins list) =
             (fun acc (relaxs, ast_e) ->
               let print_cat_rel () =
                 if Opts.should_dump_origin opts then
-                  printf "## %a@." AstUtils.pp_exp ast_e
+                  printf "## %a@." pp_source_exp ast_e
               in
               let relaxs = List.filter (fun r -> not (List.mem r acc)) relaxs in
               if relaxs <> [] then (
                 print_cat_rel ();
-                printf "-safe %s@."
-                  (String.concat " " (List.map Translation.pp_relax relaxs)));
+                List.iter
+                  (fun output ->
+                    let option = match Translation.output_kind output with
+                      | Translation.Safe -> "-safe"
+                      | Translation.Relax -> "-relax" in
+                    printf "%s %s@." option (Translation.pp_output output))
+                  relaxs);
               acc @ relaxs)
             [] relaxss
         in
@@ -242,7 +323,7 @@ let run ~(opts : Opts.t) (tree : AST.ins list) =
         |> List.iter (fun (relaxs, _) ->
             relaxs
             |> List.iter (fun relax ->
-                Format.printf "%s@." (Translation.pp_relax relax))))
+                Format.printf "%s@." (Translation.pp_output relax))))
 
 let () =
   Logs.set_reporter (Logs.format_reporter ());
