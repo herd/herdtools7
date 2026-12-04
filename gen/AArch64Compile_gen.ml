@@ -17,6 +17,7 @@
 open Gen_common
 
 open Code
+open Dir
 module Misc = Base.Misc
 
 module type Config = sig
@@ -552,7 +553,7 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
     let fatal_annotation d atom =
       Warn.fatal
         "Annotation %s does not apply to direction %s"
-        (StructuredAtom.pp atom) (Code.pp_dir d)
+        (StructuredAtom.pp atom) (Dir.pp_dirn d)
 
     let do_emit_load_idx_var next_reg_loc load_idx v1 v2  st p init x idx =
       let rA,st =
@@ -1813,14 +1814,14 @@ module Make(Cfg:Config) : XXXCompile_gen.S =
             let init,cs,st = STR.emit_store_nop st p init lab in
             None,init,cs,st
         | _,_ -> Warn.fatal "Not Yet (%s,%s)!!!"
-              (pp_dir d) (C.debug_evt e)
+              (Dir.pp_dirn d) (C.debug_evt e)
         end
     | Some d,Data loc ->
         let structured_atom = tr_none structured_atom in
         let loc = add_tag (Some structured_atom) loc e.C.tag in
 (*
         Printf.eprintf "Access %s, %s, %s\n%!"
-          (Code.pp_dir d) loc
+          (Dir.pp_dirn d) loc
           (StructuredAtom.pp structured_atom) ;
 *)
         let ordinary_access = match d,structured_atom with

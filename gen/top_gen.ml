@@ -17,6 +17,7 @@
 open Gen_common
 
 open Code
+open Dir
 module Misc = Base.Misc
 open Printf
 
@@ -133,7 +134,7 @@ module U = TopUtils.Make(O)(Comp)
     else
       Warn.fatal "annotation mismatch on edge %s, annotation '%s' on %s"
         (E.pp_edge n.C.edge)
-        (E.pp_atom_option e.C.atom) (Misc.app_opt_def "_" pp_dir e.C.dir)
+        (E.pp_atom_option e.C.atom) (Misc.app_opt_def "_" Dir.pp_dirn e.C.dir)
 
   let call_emit_access_dep state proc_num init n dp r1 n1 =
     let e = n.C.evt in

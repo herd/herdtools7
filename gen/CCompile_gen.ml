@@ -22,6 +22,7 @@ open Gen_common
 
 open Printf
 open Code
+open Dir
 
 module type Config = sig
   include Top_gen.Config
@@ -147,7 +148,7 @@ module Make(O:Config) : Builder.S
         | None ->
             A.Store (eloc,ev)
         | Some a ->
-            if A.applies_atom a Code.W then
+            if A.applies_atom a Dir.W then
               A.AtomicStore(a,eloc,ev)
             else Warn.fatal "wrong memory order for store"
 
@@ -161,7 +162,7 @@ module Make(O:Config) : Builder.S
             if O.cpp then eloc
             else A.Deref (eloc)
         | Some mo ->
-            if A.applies_atom mo Code.R then
+            if A.applies_atom mo Dir.R then
               A.AtomicLoad (mo,eloc)
             else Warn.fatal "wrong memory order for load"
 

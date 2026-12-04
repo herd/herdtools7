@@ -49,6 +49,7 @@ let has_pair_access =
 
 
 open Code
+open Dir
 module Misc = Base.Misc
 open Printf
 
@@ -321,7 +322,7 @@ module StructuredAtom : sig
   val as_integers : t option -> int option
   val worth_final : t -> bool
   val get_machine_feature : t option -> StringSet.t
-  val applies : t -> dir -> bool
+  val applies : t -> Dir.dirn -> bool
   val applies_rmw : rmw -> t option -> t option -> bool
   val is_tthm : WPTESet.t -> bool
   val to_bank : t -> neon_opt Code.bank
@@ -892,7 +893,7 @@ module Value = struct
 
     let can_fault dir pte_val =
       let open AArch64PteVal in
-      pte_val.valid = 0 || pte_val.af = 0 || (dir = Code.W && pte_val.db = 0)
+      pte_val.valid = 0 || pte_val.af = 0 || (dir = Dir.W && pte_val.db = 0)
 
     (* check if an pte annotation `pte` will affect a pte `field` *)
     let affect_pte_field field pte =
@@ -922,7 +923,7 @@ module Value = struct
       if StringSet.mem (WPTE.pp HA) machine_feature && p.af = 0 then
           Some (Irr,{p with af = 1})
       else if StringSet.mem (WPTE.pp HD) machine_feature
-        && dir = Code.W && p.db = 0  && p.dbm = 1 then
+        && dir = Dir.W && p.db = 0  && p.dbm = 1 then
           Some (Dir W,{p with db = 1})
       else None
 
@@ -1120,7 +1121,7 @@ let orders f d1 d2 = match f,d1,d2 with
 | Barrier (DSB (_,FULL)|DMB (_,FULL)),_,_ -> true
 | Barrier (DSB (_,ST)|DMB (_,ST)),W,W -> true
 | Barrier (DSB (_,ST)|DMB (_,ST)),_,_ -> false
-| Barrier (DSB (_,LD)|DMB (_,LD)),Code.R,(W|Code.R) -> true
+| Barrier (DSB (_,LD)|DMB (_,LD)),Dir.R,(W|Dir.R) -> true
 | Barrier (DSB (_,LD)|DMB (_,LD)),_,_ -> false
 | CacheSync _,_,_ -> true
 | ShootdownSync _,_,_ -> false

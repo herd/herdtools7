@@ -44,7 +44,7 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
 (* Cycles of edges *)
     module CE = struct
       type t =
-          { edge : E.edge ; dir : dir option ;
+          { edge : E.edge ; dir : Dir.dirn option ;
             mutable next : t ; mutable prev : t;
             mutable matches : t ; }
 
@@ -326,7 +326,7 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
         | r -> r
     end
 (* In/Out *)
-    module Dir = struct
+    module PointDir = struct
       type t = R | W | F
       let pp = function
         | R -> "R"
@@ -337,20 +337,20 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
         let d = Misc.as_some e.CE.dir in
         let r =
           match d with
-          | Code.W -> W
-          | Code.R -> R in
+          | Dir.W -> W
+          | Dir.R -> R in
         if debug then
           eprintf "%s[%s] -> %s\n"
-            (E.pp_edge e.CE.edge) (Code.pp_dir d)
+            (E.pp_edge e.CE.edge) (Dir.pp_dirn d)
             (pp r) ;
         r
 
     end
 
-    type points = One of Dir.t | Two of Dir.t * Dir.t
+    type points = One of PointDir.t | Two of PointDir.t * PointDir.t
 
     let order =
-      let open Dir in
+      let open PointDir in
       [|
         One W;
         Two (W,W);
@@ -367,8 +367,8 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
       |]
 
     let pp_points = function
-      | One d -> Dir.pp d
-      | Two (d1,d2) -> Dir.pp d1 ^ Dir.pp d2
+      | One d -> PointDir.pp d
+      | Two (d1,d2) -> PointDir.pp d1 ^ PointDir.pp d2
 
     let t_id = Hashtbl.create 17
 
@@ -391,7 +391,7 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
             mutable next : t ; }
 
       let rec nil =
-        { points = One Dir.R; cycle = CE.nil; next = nil; }
+        { points = One PointDir.R; cycle = CE.nil; next = nil; }
 
       let has_dir e = match e.CE.dir with
       | Some _ -> true
@@ -408,8 +408,8 @@ module Make : functor (C:Config) -> functor (E:Edge.S) ->
               let e = CE.find_node is_actual_edge e
               and o = CE.find_node_rev is_actual_edge o in
               let p =
-                if e == o then One (Dir.tr e)
-                else Two (Dir.tr e,Dir.tr o) in
+                if e == o then One (PointDir.tr e)
+                else Two (PointDir.tr e,PointDir.tr o) in
               { points=p; cycle=e;  next=nil; })
             eos in
         let patch = function

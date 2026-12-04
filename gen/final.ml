@@ -175,7 +175,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
           e.g. a plain value for plain read event,
           but a pte value for a pte read event. *)
         let v = match evt.C.C.dir with
-        | Some Code.R ->
+        | Some Dir.R ->
             begin match bank with
             | Code.CapaTag
             | Code.CapaSeal
@@ -198,7 +198,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
             | Code.Tag ->
                 Some (S (Code.add_tag (Code.as_data evt.C.C.loc) (C.C.Value.to_int evt.C.C.v)))
             end
-        | Some Code.W ->
+        | Some Dir.W ->
            (* Because written value is assigned incrementally,
               the value before this write event should be `-1`,
               as function `prev_value` computes *)

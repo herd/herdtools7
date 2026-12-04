@@ -17,6 +17,7 @@
 open Gen_common
 
 open Code
+open Dir
 include X86Base
 module ScopeGen = ScopeGen.NoGen
 
