@@ -14,7 +14,7 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
-type error = string
+type error := string
 
 val explain_test :
   ?libdir:string ->
