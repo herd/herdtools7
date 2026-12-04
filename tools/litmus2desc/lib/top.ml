@@ -17,11 +17,22 @@ module Misc = Base.Misc
 open Herd_core
 module TestResult = Top_herd.TestResult
 
-type error = string
+module InternalError = struct
+  type t =
+    | Unsupported_variant of string
+    | Missing_relation of string
+    | Unsupported_event of string
 
-exception Unsupported_model of string
+  exception E of t
 
-let unsupported_model msg = raise (Unsupported_model msg)
+  let fail e = raise (E e)
+
+  let to_string = function
+    | Unsupported_variant variant -> Printf.sprintf "variant `%s`" variant
+    | Missing_relation name ->
+        Printf.sprintf "cat model does not expose relation %S" name
+    | Unsupported_event event -> Printf.sprintf "event %S" event
+end
 
 module Located = struct
   type 'a t = { payload : 'a; ins : LitmusTest.instr }
@@ -76,9 +87,7 @@ module Make (S : SemExtra.S) = struct
     let relation name t =
       match List.assoc_opt name (TestResult.relations t) with
       | Some rel -> rel
-      | None ->
-          unsupported_model
-            (Printf.sprintf "cat file does not define relation %S" name)
+      | None -> InternalError.fail (Missing_relation name)
 
     (* Given a location in the final condition, find the store event
        responsible for writing the observed value *)
@@ -295,7 +304,7 @@ module Make (S : SemExtra.S) = struct
             when not is_implicit ->
               describe_mem_access ~loc ~dir ~value
           | Some Barrier -> describe_barrier_event ins
-          | _ -> failwith "unsupported event")
+          | _ -> InternalError.fail (Unsupported_event (E.debug_event_str ev)))
       |> Util.List.intersperse ", and "
       |> String.concat ""
     in
@@ -351,7 +360,7 @@ module Make (S : SemExtra.S) = struct
           (opcode_name ins) proc_details
     | IdInit, Some (Access { loc = Location_reg _; _ }) ->
         invalid_arg "initialization event cannot access a register"
-    | _ -> failwith "event type not supported yet"
+    | _, _ -> InternalError.fail (Unsupported_event (E.debug_event_str ev))
 
   let describe_mem_constr ctx (constr : Descriptum.mem_constr) : string =
     let extra_text =
@@ -729,7 +738,8 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   let info = parsed.MiscParser.info in
   let* () =
     match List.assoc_opt MiscParser.variant_key info with
-    | Some variant -> Error (Printf.sprintf "variant `%s`" variant)
+    | Some variant ->
+        Error (InternalError.to_string (Unsupported_variant variant))
     | None -> Ok ()
   in
   let proc_count = List.length parsed.MiscParser.prog in
@@ -737,15 +747,17 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   let outcome = HerdDriver.top ~libdir contents in
   let module R = (val outcome : RunTest.Outcome) in
   let module Expl = Make (R.M.S) in
-  let descriptions_rev, _ =
-    HerdDriver.fold_execs
-      (fun exec acc ->
-        let descr =
-          Expl.describe_execution ~latex_compat ~describe_dep_path ~proc_count
-            code R.test exec
-          |> format_description ~latex_compat
-        in
-        descr :: acc)
-      [] R.result
-  in
-  Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
+  try
+    let descriptions_rev, _ =
+      HerdDriver.fold_execs
+        (fun exec acc ->
+          let descr =
+            Expl.describe_execution ~latex_compat ~describe_dep_path ~proc_count
+              code R.test exec
+            |> format_description ~latex_compat
+          in
+          descr :: acc)
+        [] R.result
+    in
+    Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
+  with InternalError.E e -> Error (InternalError.to_string e)
