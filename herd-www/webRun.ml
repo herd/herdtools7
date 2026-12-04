@@ -44,12 +44,15 @@ end) = struct
     if O.dumpes then
       within_dot fname (fun () ->
         let module PP = Pretty.Make (M.S) in
-        result.TR.event_structures |> List.iter (PP.dump_es stdout test))
+        O.Timer.with_timer O.Timer.run (fun () ->
+          result.TR.event_structures |> List.iter (PP.dump_es stdout test)))
     else
       let c =
         within_dot fname (fun () ->
           let dump_graph exec = Printer.dump_exec_graph M.model test exec stdout in
-          result.TR.exec_iter dump_graph)
+          if O.PC.showfinalstate && O.outcomereads then
+            snd (Printer.dump_exec_graphs M.model test result stdout)
+          else result.TR.exec_iter dump_graph)
       in
       if not O.badexecs && TR.has_bad_execs ~badflag:O.badflag c then ()
       else begin

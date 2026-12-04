@@ -73,7 +73,8 @@ module TestResult : sig
   val concrete : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'conc
 
   val final_state : ('conc, 'state, 'sets, 'rels, 'event) execution -> 'state
-  (** Final state projected to the locations and faults displayed in outcomes. *)
+  (** Per-execution final state, restricted to displayed locations and faults.
+      It may include registers omitted from the aggregate outcomes. *)
 
   val passes_check : ('conc, 'state, 'sets, 'rels, 'event) execution -> bool
   (** Whether the execution satisfies the test proposition. *)
@@ -96,7 +97,9 @@ module TestResult : sig
 
       exec_iter : ('exec -> unit) -> 'stats
       (** [exec_iter f] iterates over a sequence of executions, applying [f] to
-          each. It then returns aggregate statistics for the test run. *)
+          each. It then returns aggregate statistics for the test run.
+          Executions are delivered immediately in exploration order. Their
+          final states may include registers omitted from aggregate outcomes. *)
     }
 
   module Make (S : SemExtra.S) : sig
@@ -125,11 +128,17 @@ module Make (O: Config)(M:XXXMem.S) : sig
 
       The sequence of executions exposed by the returned result's [exec_iter]
       iterator depends on the configuration. In particular, it may be filtered
-      and capped by parameters such as [O.show] and [O.nshow]. *)
+      and capped by parameters such as [O.show] and [O.nshow].
+
+      Preparation and iterator consumption use separate, accumulated run-timer
+      scopes. Execution callbacks count towards run time and are excluded from
+      model time. The stateless RC11 model timer includes its combined
+      exploration and checking. *)
 end
 
 module type PrinterConfig = sig
   module PC : PrettyConf.S
+  module Timer : Timer.S
   val candidates : bool
   val verbose : int
   val show : PrettyConf.show
@@ -145,4 +154,12 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) : sig
   val verdict : S.constr -> stats -> string
   val pp_stats : ?time:float -> S.test -> stats -> Format.formatter -> unit
   val dump_exec_graph : Model.t -> S.test -> execution -> out_channel -> unit
+  val dump_exec_graphs :
+    Model.t -> S.test -> TestResult.Make(S).t -> out_channel -> int * stats
+  (** Buffer the data needed for graph printing, then print graphs with projected
+      final-state captions. Returns the graph count and aggregate statistics.
+
+      The run-timer scope covers exploration, graph preparation, projection and
+      rendering. [O.Timer] must be the same timer module used to run the test;
+      nested run-timer scopes are counted once. *)
 end

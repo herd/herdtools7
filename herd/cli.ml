@@ -104,9 +104,10 @@ end) = struct
       | None -> ()
       | Some (chan, fname) ->
           let module PP = Pretty.Make(S) in
-          List.iter
-            (fun es -> PP.dump_es chan test es)
-            event_structures ;
+          O.Timer.with_timer O.Timer.run (fun () ->
+            List.iter
+              (fun es -> PP.dump_es chan test es)
+              event_structures) ;
           close_dot ochan ;
           if Base.Misc.is_some S.O.PC.view then begin
             let module SH = Show.Make(S.O.PC) in
@@ -121,7 +122,10 @@ end) = struct
         | None -> fun _ -> ()
     in
     let shown, c =
-      try iter_count result.TR.exec_iter dump_graph
+      try match ochan with
+      | Some (chan, _) when O.PC.showfinalstate && O.outcomereads ->
+          PP.dump_exec_graphs M.model test result chan
+      | _ -> iter_count result.TR.exec_iter dump_graph
       with e -> close_dot ochan; raise e
     in
 (* Close *)
