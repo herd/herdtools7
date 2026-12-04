@@ -1,0 +1,10 @@
+Test Asym-CAS-match-store-only Allowed
+States 1
+[y]=1; Fault(P0,TagCheck);
+Ok
+Witnesses
+Positive: 2 Negative: 0
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-CAS-match-store-only Always 2 0
+Hash=20911fdee353ef2619304f0190ae7a88
+

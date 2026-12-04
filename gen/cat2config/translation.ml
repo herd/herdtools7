@@ -127,8 +127,8 @@ let apply_prim_set : partial_effect -> prim_set -> partial_effect option =
   let open A.StructuredAtom in
   fun eff x ->
     match x with
-    | Prim "R" -> build_dir_eff eff Code.R
-    | Prim "W" -> build_dir_eff eff Code.W
+    | Prim "R" -> build_dir_eff eff Dir.R
+    | Prim "W" -> build_dir_eff eff Dir.W
     | Prim "M" -> Some { eff with explicit_mem = true }
     | Prim "A" -> build_atom_eff eff (OrdinaryAccess `Acquire)
     | Prim "Q" -> build_atom_eff eff (OrdinaryAccess `AcquirePC)

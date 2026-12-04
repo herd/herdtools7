@@ -14,8 +14,9 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
-(** Directions for memory accesses: read or write. *)
+(** Directions for memory accesses. Writes sort before reads to preserve
+    the generator's structural ordering of edges. *)
 
-type dirn = R | W
+type dirn = W | R
 
 val pp_dirn : dirn -> string

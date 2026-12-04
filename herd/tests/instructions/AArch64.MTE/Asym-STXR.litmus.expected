@@ -1,0 +1,11 @@
+Test Asym-STXR Allowed
+States 2
+0:X4=1; 0:X6=0; [x]=3; [y]=1; Fault(P0,TagCheck);
+0:X4=1; 0:X6=1; [x]=1; [y]=1; Fault(P0,TagCheck);
+Ok
+Witnesses
+Positive: 2 Negative: 0
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-STXR Always 2 0
+Hash=0c4c13dc5c2373b13169fa909a53b465
+

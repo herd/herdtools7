@@ -35,7 +35,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
     val last_map : cos0 -> C.C.event StringMap.t
     val compute_cos : cos0 ->  cos
 (* prefetch *)
-    type pt = { ploc:Code.loc ; pdir:Code.dir; } (* In thread/Out thread *)
+    type pt = { ploc:Code.loc ; pdir:Dir.dirn; } (* In thread/Out thread *)
     val io_of_thread : C.C.node list -> (pt * pt) option
     val io_of_detour : C.C.node -> (pt * pt) option
     val compile_prefetch_ios : int ->  (pt * pt) option list -> string
@@ -57,6 +57,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
     open Printf
     open Code
+    open Dir
 
     let pp_v v =
       let v = C.C.Value.to_int v in
@@ -168,7 +169,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
 
 (* In thread/Out thread *)
-    type pt = { ploc:Code.loc ; pdir:Code.dir; }
+    type pt = { ploc:Code.loc ; pdir:Dir.dirn; }
 
     let io_of_node n =
       {ploc=n.C.C.evt.C.C.loc;

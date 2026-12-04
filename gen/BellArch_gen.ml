@@ -18,6 +18,7 @@ module Misc = Base.Misc
 open Gen_common
 open Printf
 open Code
+open Dir
 
 module type Config = sig
   val debug : Debug_gen.t

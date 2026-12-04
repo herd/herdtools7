@@ -17,6 +17,7 @@
 open Gen_common
 
 open Code
+open Dir
 
 module Make(C:XXXCompile_gen.Config) : XXXCompile_gen.S =
 

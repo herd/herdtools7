@@ -1,0 +1,19 @@
+AArch64 Asym-CASP-fail
+Variant=memtag,asym
+
+{
+  uint64_t x[2]={1,2};
+  [tag(x)]=:green;
+  0:X0=0;
+  0:X1=2;
+  0:X2=3;
+  0:X3=4;
+  0:X4=x:red;
+  0:X5=y;
+}
+P0;
+  L0: CASP X0,X1,X2,X3,[X4];
+  MOV X6,#1;
+  STR X6,[X5];
+exists (y=1 /\ fault(P0,TagCheck))
+

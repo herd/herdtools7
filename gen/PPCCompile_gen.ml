@@ -18,6 +18,7 @@ open Gen_common
 
 open Printf
 open Code
+open Dir
 module type Config = sig
   include XXXCompile_gen.Config
   val realdep : bool

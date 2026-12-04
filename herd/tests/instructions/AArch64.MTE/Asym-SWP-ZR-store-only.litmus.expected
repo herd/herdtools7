@@ -1,0 +1,10 @@
+Test Asym-SWP-ZR-store-only Allowed
+States 1
+[y]=1; Fault(P0,TagCheck);
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-SWP-ZR-store-only Always 1 0
+Hash=af63f91dfd9c8b641e46877d3ca9a4d7
+

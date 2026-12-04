@@ -1,0 +1,10 @@
+Test Asym-CAS-match Allowed
+States 1
+[y]=0; Fault(P0:L0,x:red,TagCheck);
+No
+Witnesses
+Positive: 0 Negative: 3
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-CAS-match Never 0 3
+Hash=20911fdee353ef2619304f0190ae7a88
+
