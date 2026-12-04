@@ -1587,7 +1587,7 @@ module Make
           let fault access =
             let dir = match access with
               | Direction dir -> dir
-              | ReadModifyWrite -> Dir.W in
+              | ReadModifyWrite -> if mte_check_loads then Dir.R else Dir.W in
             let open Precision in
             let sync = match C.mte_precision,dir with
               | Synchronous,_ | Asymmetric,Dir.R -> true
