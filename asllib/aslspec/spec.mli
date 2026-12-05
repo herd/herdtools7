@@ -2,23 +2,10 @@
     for checking its correctness. *)
 
 open AST
+open ASTUtils
 
 (* The _ variable in aslspec. *)
 val ignore_var : string
-
-(** Wraps AST nodes that define identifiers that may appear in type terms and
-    expression terms: types, constants, relations, type variants, and record
-    fields. *)
-type definition_node =
-  | Node_Type of Type.t
-  | Node_Relation of Relation.t
-  | Node_TypeVariant of TypeVariant.t
-  | Node_Constant of Constant.t
-  | Node_RecordField of Term.record_field
-
-val math_macro_opt_for_node : definition_node -> string option
-(** [math_macro_opt_for_node node] returns the command specified by [node]'s
-    [@math_macro] attribute, or [None] if the attribute is absent. *)
 
 (** Utility functions for handling layouts. *)
 module Layout : sig
