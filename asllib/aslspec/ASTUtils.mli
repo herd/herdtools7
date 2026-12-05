@@ -22,3 +22,27 @@ val is_operator : elem -> bool
 
 val sort_record_fields : Term.record_field list -> Term.record_field list
 (** [sort_record_fields fields] returns [fields] sorted by field name. *)
+
+(** Wraps AST nodes that define identifiers that may appear in type terms and
+    expression terms: types, constants, relations, type variants, and record
+    fields. *)
+type definition_node =
+  | Node_Type of Type.t
+  | Node_Relation of Relation.t
+  | Node_TypeVariant of TypeVariant.t
+  | Node_Constant of Constant.t
+  | Node_RecordField of Term.record_field
+
+val definition_node_name : definition_node -> string
+(** The identifier defined by a node. *)
+
+val loc_of_definition_node : definition_node -> source_location
+(** The source location of a definition node. *)
+
+val math_macro_opt_for_node : definition_node -> string option
+(** [math_macro_opt_for_node node] returns the command specified by [node]'s
+    [@math_macro] attribute, or [None] if the attribute is absent. *)
+
+val list_definition_nodes : AST.t -> definition_node list
+(** List the nodes defining identifiers, including labelled type variants and
+    record fields. *)

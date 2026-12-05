@@ -136,7 +136,7 @@ module Make (S : SPEC_VALUE) = struct
         as [\Colour] forwarding to [\SpecSymbol{Colour}]. *)
     let pp_definition fmt id =
       let node = Spec.defining_node_for_id S.spec id in
-      match Spec.math_macro_opt_for_node node with
+      match math_macro_opt_for_node node with
       | Some command ->
           (* For [Colour @math_macro \MyColour], emit
              [\DefineSpecSymbol{Colour}{\MyColour}].
