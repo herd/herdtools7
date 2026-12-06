@@ -7,21 +7,26 @@
   Generated LaTeX macros into generated_macros.tex
   $ aslspec operators.spec --render; diff -w generated_macros.tex operators.expected; rm -f generated_macros.tex
   Generated LaTeX macros into generated_macros.tex
+  $ aslspec symbol_registrations.spec --render
+  Generated LaTeX macros into generated_macros.tex
   $ aslspec layout_correct.spec
   $ aslspec expressions_correct.spec
-  $ aslspec type_name.bad
-  Syntax Error: type_name.bad:1:9: illegal element-defining identifier: t2
-  [1]
+  $ aslspec symbol_names.spec --render
+  Generated LaTeX macros into generated_macros.tex
 
 # Test that --pp generates legal output
   $ aslspec typedefs.spec --pp > tmp.spec; aslspec tmp.spec
   $ aslspec relations.spec --pp > tmp.spec; aslspec tmp.spec
   $ aslspec pretty_print.spec --pp > tmp.spec && aslspec tmp.spec
+  $ aslspec symbol_names.spec --pp > tmp.spec && aslspec tmp.spec
+  $ aslspec symbol_registrations.spec --pp > tmp.spec && aslspec tmp.spec
 
 # Test that --pp is idempotent
   $ aslspec typedefs.spec --pp > tmp1.spec; aslspec tmp1.spec --pp > tmp2.spec; diff --ignore-all-space tmp1.spec tmp2.spec
   $ aslspec relations.spec --pp > tmp1.spec; aslspec tmp1.spec --pp > tmp2.spec; diff --ignore-all-space tmp1.spec tmp2.spec
   $ aslspec pretty_print.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
+  $ aslspec symbol_names.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
+  $ aslspec symbol_registrations.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
 
 # Attribute syntax, round trips, and the negated hyperlink-target flag
   $ aslspec attributes.spec --render-out attributes.tex

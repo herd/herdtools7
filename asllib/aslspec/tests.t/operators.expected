@@ -6,43 +6,87 @@
 % Macros for symbols
 % ------------------
 
-\newcommand\Bool[0]{ \hyperlink{type-Bool}{\textsf{Bool}} } % Generated from Bool
-\newcommand\N[0]{ \hyperlink{type-N}{\textsf{N}} } % Generated from N
-\newcommand\f[0]{ \hyperlink{relation-f}{\textit{f}} } % Generated from f
-\newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\DefineSpecSymbol{ASTLabels}{\ASTLabels}
+\DefineSpecSymbol[0]{Bool}{ \hyperlink{type-Bool}{\textsf{Bool}} } % Generated from Bool
+\newcommand\Bool{\SpecSymbol{Bool}}
+\DefineSpecSymbol[0]{N}{ \hyperlink{type-N}{\textsf{N}} } % Generated from N
+\newcommand\N{\SpecSymbol{N}}
+\DefineSpecSymbol{Q}{\Q}
+\DefineSpecSymbol{Z}{\Z}
+\DefineSpecSymbol{and}{\land}
+\DefineSpecSymbol{assign}{\eqdef}
+\DefineSpecSymbol{binary_and}{\land}
+\DefineSpecSymbol{binary_or}{\lor}
+\DefineSpecSymbol{cond_case}{\condcase}
+\DefineSpecSymbol{cond_op}{\condop}
+\DefineSpecSymbol{empty_list}{\emptylist}
+\DefineSpecSymbol{empty_set}{\emptyset}
+\DefineSpecSymbol{equal}{\equal}
+\DefineSpecSymbol{exists}{\existsop}
+\DefineSpecSymbol[0]{f}{ \hyperlink{relation-f}{\textit{f}} } % Generated from f
+\newcommand\f{\SpecSymbol{f}}
+\DefineSpecSymbol{forall}{\forallop}
+\DefineSpecSymbol{greater_or_equal}{\greaterorequal}
+\DefineSpecSymbol{greater_than}{\greaterthan}
+\DefineSpecSymbol{if_then_else}{\ifthenelseop}
+\DefineSpecSymbol{iff}{\IFF}
+\DefineSpecSymbol{implies}{\implies}
+\DefineSpecSymbol{is_integer}{\isintegerop}
+\DefineSpecSymbol{is_not_integer}{\isnotintegerop}
+\DefineSpecSymbol{less_or_equal}{\lessorequal}
+\DefineSpecSymbol{less_than}{\lessthan}
+\DefineSpecSymbol{list_and}{\listand}
+\DefineSpecSymbol{list_exists}{\listexists}
+\DefineSpecSymbol{list_forall}{\listforall}
+\DefineSpecSymbol{list_or}{\listor}
+\DefineSpecSymbol{member}{\member}
+\DefineSpecSymbol[0]{none}{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\newcommand\none{\SpecSymbol{none}}
+\DefineSpecSymbol{not}{\opnot}
+\DefineSpecSymbol{not_equal}{\notequal}
+\DefineSpecSymbol{not_single}{\opnotvar}
+\DefineSpecSymbol{num_divide}{\numdivide}
+\DefineSpecSymbol{num_exponent}{\numexponent}
+\DefineSpecSymbol{num_minus}{\numminus}
+\DefineSpecSymbol{num_negate}{\numnegate}
+\DefineSpecSymbol{num_plus}{\intplus}
+\DefineSpecSymbol{num_times}{\numtimes}
+\DefineSpecSymbol{or}{\lor}
+\DefineSpecSymbol{reverse_assign}{\reverseeqdef}
+\DefineSpecSymbol{some}{\some}
 
 % -------------------
 % Macros for elements
 % -------------------
 
-\DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
+\DefineConstant{none}{\texthypertarget{constant-none}$\SpecSymbol{none}$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\SpecSymbol{empty_set}$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\SpecSymbol{empty_list}$} % EndDefineConstant
 
-\DefineType{Z}{\texthypertarget{type-Z}$\Z$} % EndDefineType
+\DefineType{Z}{\texthypertarget{type-Z}$\SpecSymbol{Z}$} % EndDefineType
 
-\DefineType{Q}{\texthypertarget{type-Q}$\Q$} % EndDefineType
+\DefineType{Q}{\texthypertarget{type-Q}$\SpecSymbol{Q}$} % EndDefineType
 
-\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\ASTLabels$} % EndDefineType
+\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\SpecSymbol{ASTLabels}$} % EndDefineType
 
-\DefineType{N}{\texthypertarget{type-N}$\N$} % EndDefineType
+\DefineType{N}{\texthypertarget{type-N}$\SpecSymbol{N}$} % EndDefineType
 
-\DefineType{Bool}{\texthypertarget{type-Bool}$\Bool$} % EndDefineType
+\DefineType{Bool}{\texthypertarget{type-Bool}$\SpecSymbol{Bool}$} % EndDefineType
 
 \DefineRelation{f}{
 The relation
 \[
-\mathhypertarget{relation-f}\f\left(\overtext{\N}{\texttt{a}}, \overtext{\N}{\texttt{b}}, \overtext{\N}{\texttt{c}}, \overtext{\pow{\N}}{\texttt{S}}\right) \bigtimes \N
+\mathhypertarget{relation-f}\SpecSymbol{f}\left(\overtext{\SpecSymbol{N}}{\texttt{a}}, \overtext{\SpecSymbol{N}}{\texttt{b}}, \overtext{\SpecSymbol{N}}{\texttt{c}}, \overtext{\pow{\SpecSymbol{N}}}{\texttt{S}}\right) \bigtimes \SpecSymbol{N}
 \]
 } % EndDefineRelation
 
 \DefineRule{f}{
 \begin{mathpar}
-\inferrule{ { { { \texttt{a}\intplus\texttt{b} } \equal \texttt{c} } } \hva\\
- { { \texttt{d} \eqdef { \ifthenelseop[H]{{ \texttt{a} \member \texttt{S} }}{\texttt{b}}{\texttt{c}} } } } }{
- { \f(\texttt{a}, \texttt{b}, \texttt{c}, \texttt{S}) \typearrow \texttt{d} } 
+\inferrule{ { { { \texttt{a}\SpecSymbol{num_plus}\texttt{b} } \SpecSymbol{equal} \texttt{c} } } \hva\\
+ { { \texttt{d} \SpecSymbol{assign} { \SpecSymbol{if_then_else}[H]{{ \texttt{a} \SpecSymbol{member} \texttt{S} }}{\texttt{b}}{\texttt{c}} } } } }{
+ { \SpecSymbol{f}(\texttt{a}, \texttt{b}, \texttt{c}, \texttt{S}) \typearrow \texttt{d} }
 }
 \end{mathpar}
 } % EndDefineRule

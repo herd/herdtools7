@@ -26,10 +26,9 @@ attributes, which are used to produce LaTeX content.
 The attribute `@description` is used when the description of the type `N`
 is needed for producing prose. This attribute is mandatory for type definitions.
 
-The optional attribute `@math_macro` is used when the type is used in a LaTeX
-math mode. When no `@math_macro` is provided, a default one is created
-(the name of the generated macro is produced from the type definition by
-removing underscores, e.g., `My_Type` generates a macro `MyType`).
+The optional `@math_macro` attribute specifies the LaTeX command used to display
+the type in math mode. When omitted, ASLSpec generates a LaTeX macro from the
+type's name.
 
 In order to specify the the domain of values for a type, use *complex types*.
 For example

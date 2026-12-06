@@ -22,12 +22,11 @@ module Make (S : SPEC_VALUE) = struct
       references, and hyperlink targets. *)
   module SymbolMacros : sig
     val latex_command : string -> string
-    (** [latex_command id] returns the LaTeX command for [id], for example
-        [\ELiteral] for [E_Literal]. *)
+    (** [latex_command id] returns the LaTeX command [\SpecSymbol{id}], for
+        example [\SpecSymbol{E_Literal}]. *)
 
     val pp_latex_command : formatter -> string -> unit
-    (** [pp_latex_command fmt id] writes the LaTeX command for [id] to [fmt],
-        for example [\ELiteral] for [E_Literal]. *)
+    (** [pp_latex_command fmt id] writes [latex_command id] to [fmt]. *)
 
     val pp_latex_command_opt : formatter -> string option -> unit
     (** [pp_latex_command_opt fmt id_opt] calls [pp_latex_command fmt id] for
@@ -42,23 +41,29 @@ module Make (S : SPEC_VALUE) = struct
         [ast-E_Literal] for [E_Literal]. *)
 
     val pp_definitions : formatter -> unit
-    (** [pp_definitions fmt] writes definitions for all automatic symbol macros
-        to [fmt]. *)
+    (** [pp_definitions fmt] writes each symbol's macro definitions to [fmt],
+        including the entry used by [\SpecSymbol]. *)
   end = struct
-    let latex_command id =
-      assert (not (String.equal id ""));
-      (* We add a prefix to the macro name to avoid potential clashes. *)
-      let macro_prefix = function
-        | Node_Relation _ | Node_Type _ | Node_TypeVariant _ | Node_Constant _
-          ->
-            ""
-        | Node_RecordField _ -> "FIELD"
-      in
-      let node = Spec.defining_node_for_id S.spec id in
-      let math_macro_opt = Spec.math_macro_opt_for_node node in
-      match math_macro_opt with
-      | Some str -> str
-      | None -> Latex.elem_name_to_math_macro (macro_prefix node ^ id)
+    (* These LaTeX commands are provided by the ASLSpec package. *)
+    let spec_symbol_macro_name = "SpecSymbol"
+    let define_spec_symbol_macro_name = "DefineSpecSymbol"
+
+    (** [compatibility_command node id] returns an optional command for existing
+        LaTeX documents. For example, [E_Literal] gets [\ELiteral], forwarding
+        to [\SpecSymbol{E_Literal}]. For [expr_1], it returns [None] because
+        [expr1] contains a digit; [\SpecSymbol{expr_1}] still renders the
+        symbol. Reserved command names such as [SpecSymbol] also return [None].
+    *)
+    let compatibility_command node id =
+      (* Keep the FIELD prefix for existing LaTeX documents. Once all field
+         commands such as [\FIELDname] are replaced by [\SpecSymbol{name}],
+         this special case can go. *)
+      let prefix = match node with Node_RecordField _ -> "FIELD" | _ -> "" in
+      let name = StringOps.remove_underscores (prefix ^ id) in
+      if Str.string_match regexp_only_letters name 0 then Some ("\\" ^ name)
+      else None
+
+    let latex_command id = sprintf {|\%s{%s}|} spec_symbol_macro_name id
 
     let short_circuit_macro id =
       assert (not (String.equal id ""));
@@ -92,12 +97,11 @@ module Make (S : SPEC_VALUE) = struct
       in
       sprintf "%s-%s" category id
 
-    (** [pp_definition fmt id] renders the LaTeX macro corresponding to the
-        element defined for [id] with the formatter [fmt]. *)
-    let pp_definition fmt id =
+    (** [pp_generated_macro fmt id node] writes the [\DefineSpecSymbol]
+        definition for [id], using [node] to choose the font. *)
+    let pp_generated_macro fmt id node =
       let open Term in
       let hyperlink_target = hypertarget id in
-      let node = Spec.defining_node_for_id S.spec id in
       let font_for_type_kind = function
         | TypeKind_Generic -> Latex.TextSF
         | TypeKind_AST -> Latex.TextSC
@@ -111,35 +115,51 @@ module Make (S : SPEC_VALUE) = struct
         | Node_Constant _ -> Latex.TextSF
         | Node_RecordField _ -> Latex.TextSF
       in
-      if Option.is_some (Spec.math_macro_opt_for_node node) then ()
-      else
-        let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
-        match Spec.type_parameter_name_opt S.spec id with
-        | Some _ ->
-            (* A parameterised type needs one macro argument. For example,
-               [Tree] with parameter [T] uses [\Tree{\Z}] when applied to [Z]. *)
-            fprintf fmt
-              {|\newcommand%a[1]{ \hyperlink{%s}{%s}(#1) } %% Generated from %s|}
-              pp_latex_command id hyperlink_target typeset_macro id
-        | None ->
-            (* Without a type parameter, the macro takes no arguments.
-               For example, [Colour] uses [\Colour]. *)
-            fprintf fmt
-              {|\newcommand%a[0]{ \hyperlink{%s}{%s} } %% Generated from %s|}
-              pp_latex_command id hyperlink_target typeset_macro id
+      let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
+      match Spec.type_parameter_name_opt S.spec id with
+      | Some _ ->
+          (* A parameterised type needs one macro argument. For example,
+             [Tree] with parameter [T] uses [\SpecSymbol{Tree}{\Z}] when
+             applied to [Z]. *)
+          fprintf fmt
+            {|\%s[1]{%s}{ \hyperlink{%s}{%s}(#1) } %% Generated from %s|}
+            define_spec_symbol_macro_name id hyperlink_target typeset_macro id
+      | None ->
+          (* Without a type parameter, the macro takes no arguments.
+             For example, [Colour] uses [\SpecSymbol{Colour}]. *)
+          fprintf fmt {|\%s[0]{%s}{ \hyperlink{%s}{%s} } %% Generated from %s|}
+            define_spec_symbol_macro_name id hyperlink_target typeset_macro id
+
+    (** [pp_definition fmt id] defines [\SpecSymbol{id}], using the
+        [@math_macro] command if supplied or generating the notation otherwise.
+        Generated notation also gets a compatibility command when possible, such
+        as [\Colour] forwarding to [\SpecSymbol{Colour}]. *)
+    let pp_definition fmt id =
+      let node = Spec.defining_node_for_id S.spec id in
+      match Spec.math_macro_opt_for_node node with
+      | Some command ->
+          (* For [Colour @math_macro \MyColour], emit
+             [\DefineSpecSymbol{Colour}{\MyColour}].
+             This lets [\SpecSymbol{Colour}] call the existing [\MyColour]
+             command; it does not define or redefine [\MyColour]. *)
+          fprintf fmt {|\%s{%s}{%s}|} define_spec_symbol_macro_name id command
+      | None -> (
+          pp_generated_macro fmt id node;
+          match compatibility_command node id with
+          | Some command ->
+              (* The wrapper takes no arguments, so arguments following it
+                 reach [\SpecSymbol], for example [\Tree{\Z}] becomes
+                 [\SpecSymbol{Tree}{\Z}]. *)
+              fprintf fmt {|@.\newcommand%s{%s}|} command (latex_command id)
+          | None ->
+              (* The [\SpecSymbol] entry is already defined above by [pp_generated_macro]. Names such as
+                 [expr_1], and reserved names, get no compatibility command. *)
+              ())
 
     let pp_definitions fmt =
-      let ids =
-        List.filter
-          (fun id ->
-            Option.is_none
-              (Spec.math_macro_opt_for_node
-                 (Spec.defining_node_for_id S.spec id)))
-          (Spec.defined_ids S.spec)
-      in
       pp_print_list
         ~pp_sep:(fun fmt () -> fprintf fmt "@.")
-        pp_definition fmt ids
+        pp_definition fmt (Spec.defined_ids S.spec)
   end
 
   (** Renders the application of the type operator [op] to [arg] with [fmt].
@@ -206,7 +226,7 @@ module Make (S : SPEC_VALUE) = struct
           if total then rightarrow_macro_name else partialto_macro_name
         in
         pp_connect_pair ~alignment:"r" fmt pp_opt_named_type_term from_type
-          arrow_macro_name pp_opt_named_type_term to_type layout
+          ("\\" ^ arrow_macro_name) pp_opt_named_type_term to_type layout
 
   (** [pp_opt_named_type_term fmt ((name_opt, term), layout)] formats the type
       term [term] with the optional name [name_opt] above it using [fmt] and
@@ -253,7 +273,8 @@ module Make (S : SPEC_VALUE) = struct
       | RelationProperty_Function -> longrightarrow_macro_name
     in
     pp_connect_pair ~alignment:"c" fmt pp_type_term input_as_labelled_tuple
-      property_macro_name pp_output_types output layout
+      ("\\" ^ property_macro_name)
+      pp_output_types output layout
 
   let pp_relation_definition fmt
       ({ Relation.name; property; input; output } as def) =
@@ -574,7 +595,7 @@ module Make (S : SPEC_VALUE) = struct
               listrange_macro_name pp_var list_var
           in
           pp_connect_pair ~alignment:"ll" fmt pp_indexed_lhs (index, list_var)
-            colon_macro_name pp_expr body layout
+            ("\\" ^ colon_macro_name) pp_expr body layout
       | Transition { lhs = Relation { name } as lhs; rhs; short_circuit } ->
           let { Relation.category } = Spec.relation_for_id S.spec name in
           let arrow_macro_name = arrow_macro_name_for_category_opt category in
@@ -582,11 +603,12 @@ module Make (S : SPEC_VALUE) = struct
             fprintf fmt "%a%a" pp_expr rhs_with_layout (pp_short_circuit name)
               short_circuit
           in
-          pp_connect_pair ~alignment:"r" fmt pp_expr lhs arrow_macro_name
-            pp_rhs_with_short_circuit rhs layout
+          pp_connect_pair ~alignment:"r" fmt pp_expr lhs
+            ("\\" ^ arrow_macro_name) pp_rhs_with_short_circuit rhs layout
       | Transition { lhs; rhs } ->
           pp_connect_pair ~alignment:"r" fmt pp_expr lhs
-            longrightarrow_macro_name pp_expr rhs layout
+            ("\\" ^ longrightarrow_macro_name)
+            pp_expr rhs layout
       | UnresolvedApplication _ -> assert false
 
     (** [pp_operator op_name layout fmt args] renders an operator named
@@ -604,25 +626,25 @@ module Make (S : SPEC_VALUE) = struct
       match operator.Relation.input with
       | [] ->
           (* A nullary operator. *)
-          fprintf fmt "%a" pp_macro op_macro
+          pp_print_string fmt op_macro
       | [ _ ] when Spec.is_variadic_operator S.spec op_name ->
           if Relation.is_associative_operator operator then
             (* A variadic operator rendered by separating its arguments
              with the operator macro. *)
             pp_aligned_elements_and_operators
-              ~pp_sep:(fun fmt () -> pp_macro fmt op_macro)
+              ~pp_sep:(fun fmt () -> pp_print_string fmt op_macro)
               ~alignment:"c" pp_expr layout fmt args
           else
             (* A variadic operator rendered by separating its arguments
              with a comma. *)
-            fprintf fmt "%a{%a}" pp_macro op_macro
+            fprintf fmt "%s{%a}" op_macro
               (pp_aligned_elements ~pp_sep:pp_comma ~alignment:"l" pp_expr
                  layout)
               args
       | [ _ ] ->
           (* A simple unary operator. *)
           let arg = List.hd args in
-          fprintf fmt "%a{%a}" pp_macro op_macro pp_expr (arg, layout)
+          fprintf fmt "%s{%a}" op_macro pp_expr (arg, layout)
       | [ _; _ ] when not (Relation.is_custom_operator operator) ->
           (* A simple binary operator. *)
           let lhs_arg, rhs_arg =
@@ -643,7 +665,7 @@ module Make (S : SPEC_VALUE) = struct
           let args_with_layouts = apply_layout_to_list layout args in
           let vertical = LayoutUtils.contains_vertical layout in
           let layout_arg = if vertical then "V" else "H" in
-          fprintf fmt "%a[%s]%a" pp_macro op_macro layout_arg
+          fprintf fmt "%s[%s]%a" op_macro layout_arg
             (PP.pp_sep_list ~sep:"" pp_arg)
             args_with_layouts
 
