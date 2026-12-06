@@ -248,11 +248,11 @@ operator match_non_empty_cons[T](head: T, tail: list0(T)) -> list1(T)
 operator list_combine[A,B](lst_a: list0(A), lst_b: list0(B)) -> list0((A, B))
   @math_macro \listcombine
   @custom
-  @application "the \hyperlink{relation-listcombine}{list of pairs consisting of corresponding elements} from {lst_a} and {lst_b}";
+  @application "the \hyperlink{relation-list_combine}{list of pairs consisting of corresponding elements} from {lst_a} and {lst_b}";
 
 operator list_cross[A,B](lhs: list0(A), rhs: list0(B)) -> list0((A, B))
   @math_macro \listcrossop
-  @application "the \hyperlink{relation-listcross}{list cross-product} of {lhs} and {rhs}";
+  @application "the \hyperlink{relation-list_cross}{list cross-product} of {lhs} and {rhs}";
 
 operator list_fst[A,B](list_of_pairs: list0((A, B))) -> list0(A)
   @math_macro \listfst
@@ -261,7 +261,7 @@ operator list_fst[A,B](list_of_pairs: list0((A, B))) -> list0(A)
 operator list_combine_three[A,B,C](lst1:list0(A), lst2: list0(B), lst3: list0(C)) -> list0((A, B, C))
   @math_macro \listcombinethree
   @custom
-  @application "the \hyperlink{relation-listcombinethree}{list of triples consisting of corresponding elements} from {lst1}, {lst2}, and {lst3}";
+  @application "the \hyperlink{relation-list_combine_three}{list of triples consisting of corresponding elements} from {lst1}, {lst2}, and {lst3}";
 
 operator list_max[T](lst: list0(T)) -> Z
   @math_macro \listmax
@@ -911,9 +911,9 @@ operator TIntWellConstrainedInt(constraints: list1(int_constraint)) -> T_Int(Wel
 
 ast precision_loss_indicator @description "\precisionlossindicatorterm{}" =
     | Precision_Full
-      @description "the \hyperlink{ast-precisionlossindicator}{no precision loss indicator}"
+      @description "the \hyperlink{ast-precision_loss_indicator}{no precision loss indicator}"
     | Precision_Lost
-      @description "the \hyperlink{ast-precisionlossindicator}{precision loss indicator}"
+      @description "the \hyperlink{ast-precision_loss_indicator}{precision loss indicator}"
 ;
 
 render ty_int_constraint_and_kind = ty(T_Int), int_constraint(-), constraint_kind(-);
@@ -1276,14 +1276,14 @@ ast global_decl @description "global storage declaration" =
 
 ast decl @description "global declaration" =
     | D_Func(descriptor: func)
-      @description "the \hyperlink{ast-DFunc}{subprogram declaration} with {descriptor}"
+      @description "the \hyperlink{ast-D_Func}{subprogram declaration} with {descriptor}"
     | D_GlobalStorage(storage_declaration: global_decl)
-      @description "the \hyperlink{ast-DGlobalStorage}{global storage declaration} with {storage_declaration}"
+      @description "the \hyperlink{ast-D_GlobalStorage}{global storage declaration} with {storage_declaration}"
     | D_TypeDecl(type_name: Identifier, annotation: ty)
-      @description "the \hyperlink{ast-DTypeDecl}{type declaration} for the type name {type_name}
+      @description "the \hyperlink{ast-D_TypeDecl}{type declaration} for the type name {type_name}
       and type annotation {annotation}"
     | D_Pragma(pragma_name: Identifier, arguments: list0(expr))
-      @description "the \hyperlink{ast-DPragma}{pragma declaration} for the pragma name {pragma_name} and
+      @description "the \hyperlink{ast-D_Pragma}{pragma declaration} for the pragma name {pragma_name} and
         arguments given by {arguments}"
 ;
 
@@ -1346,7 +1346,7 @@ typedef local_static_envs
 render static_envs_and_components = static_envs(-), global_static_envs(-), local_static_envs(-);
 
 constant empty_tenv : static_envs
-  @description "the \hyperlink{constant-emptytenv}{empty static environment}"
+  @description "the \hyperlink{constant-empty_tenv}{empty static environment}"
     @math_macro \emptytenv;
 
 typedef type_error
@@ -1394,7 +1394,7 @@ typedef TPurity @description "\purity" =
 
 operator ge_pure(a: TPurity, b: TPurity) -> Bool
   @math_macro \puritygeq
-  @application "{a} is greater than or equal to {b} in the \hyperlink{relation-gepure}{purity order}";
+  @application "{a} is greater than or equal to {b} in the \hyperlink{relation-ge_pure}{purity order}";
 
 typedef TSideEffect @description "\sideeffectdescriptorterm{}" =
     | LocalEffect(purity: TPurity)
@@ -1413,11 +1413,11 @@ typedef native_value
       @description "\nativevalueterm{}"
       @math_macro \nativevalue =
     | NV_Literal(l: literal)
-      @description "the \hyperlink{type-NVLiteral}{native value literal} for {l}"
+      @description "the \hyperlink{type-NV_Literal}{native value literal} for {l}"
     | NV_Vector(values: list0(native_value))
-      @description "the \hyperlink{type-NVVector}{native value vector} for {values}"
+      @description "the \hyperlink{type-NV_Vector}{native value vector} for {values}"
     | NV_Record(field_to_value: partial Identifier -> native_value)
-      @description "the \hyperlink{type-NVRecord}{native value record} with field-to-value map given by {field_to_value}"
+      @description "the \hyperlink{type-NV_Record}{native value record} with field-to-value map given by {field_to_value}"
 ;
 
 typedef tint
@@ -1540,7 +1540,7 @@ operator record_domain(names: list0(Identifier), field_domains: list0(powerset(n
 ////////////////////////////////////////////////////////////////////////////////
 
 constant empty_denv : dynamic_envs
-      @description "the \hyperlink{constant-emptydenv}{empty dynamic environment}"
+      @description "the \hyperlink{constant-empty_denv}{empty dynamic environment}"
       @math_macro \emptydenv
 ;
 
@@ -1552,8 +1552,8 @@ constant empty_env : envs
 
 function dynamic_domain(env: envs, t: ty) -> (d: powerset(native_value))
   @description "assigns a set of \nativevaluesterm{} {d} to the annotated type {t} in the \environmentterm{} {env}."
-  @application "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env}"
-  @transition "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {t} in {env} is" =
+  @application "the \hyperlink{relation-dynamic_domain}{dynamic domain} of {t} in {env}"
+  @transition "the \hyperlink{relation-dynamic_domain}{dynamic domain} of {t} in {env} is" =
   case t_bool {
     t = T_Bool;
     --
@@ -1689,8 +1689,8 @@ function dynamic_domain(env: envs, t: ty) -> (d: powerset(native_value))
 
 function dynamic_domain_constraint(env: envs, c: int_constraint) -> (d: powerset(native_value))
   @description "assigns a set of \nativevaluesterm{} {d} to the integer constraint {c} in the \environmentterm{} {env}."
-  @application "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env}"
-  @transition "the \hyperlink{relation-dynamicdomain}{dynamic domain} of {c} in {env} is" =
+  @application "the \hyperlink{relation-dynamic_domain}{dynamic domain} of {c} in {env}"
+  @transition "the \hyperlink{relation-dynamic_domain}{dynamic domain} of {c} in {env} is" =
   case constraint_exact_okay {
     c =: Constraint_Exact(e);
     eval_expr_sef(env, e) -> ResultExprSEF(nvint(n), _) | ;
@@ -1794,7 +1794,7 @@ typedef XGraphs
 render xgraphs_and_components = XGraphs(-), Nodes(-), Labels(-), effect_type(-);
 
 constant empty_graph : XGraphs
-  @description "the \hyperlink{constant-emptygraph}{empty execution graph}"
+  @description "the \hyperlink{constant-empty_graph}{empty execution graph}"
   @math_macro \emptygraph;
 
 constant return_var_prefix : Strings
@@ -1837,14 +1837,14 @@ typedef ApproximationFailure
 ;
 
 typedef abstract_configuration
-  @description "\hyperlink{type-abstractconfiguration}{abstract configuration}"
+  @description "\hyperlink{type-abstract_configuration}{abstract configuration}"
   @math_macro \AbsConfig =
     | Abs_Continuing
-      @description "the \hyperlink{type-AbsContinuing}{abstract continuing configuration}"
+      @description "the \hyperlink{type-Abs_Continuing}{abstract continuing configuration}"
     | Abs_Returning
-      @description "the \hyperlink{type-AbsReturning}{abstract returning configuration}"
+      @description "the \hyperlink{type-Abs_Returning}{abstract returning configuration}"
     | Abs_Abnormal
-      @description "the \hyperlink{type-AbsAbnormal}{abstract abnormal configuration}"
+      @description "the \hyperlink{type-Abs_Abnormal}{abstract abnormal configuration}"
 ;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -4200,7 +4200,7 @@ typing function absolute_bitfields_align(f: TAbsField, g: TAbsField) ->
   share the same name and exist in the same scope. If
   they do, {b} indicates whether their \absoluteslices\
   are equal. Otherwise, the result is $\True$."
-  @application "{f} is \hyperlink{relation-absolutebitfieldsalign}{aligned} with {g}"
+  @application "{f} is \hyperlink{relation-absolute_bitfields_align}{aligned} with {g}"
   @transition "checking alignment between {f} and {g} yields" =
   f =: (f_names, slice_one);
   g =: (g_names, slice_two);
@@ -5063,7 +5063,7 @@ semantics function mask_match(mv: constants_set(zero_bit, one_bit, x_bit), b: Bi
 // Relations for Primitive Operations
 
 constant unop_signatures
-  @description "the \hyperlink{constant-unopsignatures}{table of unary operation signatures}" =
+  @description "the \hyperlink{constant-unop_signatures}{table of unary operation signatures}" =
   make_set(
     (BNOT,  label_L_Bool),
     (NEG,   label_L_Int),
@@ -5073,7 +5073,7 @@ constant unop_signatures
 ;
 
 constant binop_arith_signatures
-  @description "the \hyperlink{constant-binoparithsignatures}{table of binary arithemtic signatures}" =
+  @description "the \hyperlink{constant-binop_arith_signatures}{table of binary arithemtic signatures}" =
   make_set(
     (ADD,    label_L_Int,       label_L_Int),
     (ADD,    label_L_Real,      label_L_Real),
@@ -5099,7 +5099,7 @@ constant binop_arith_signatures
 ;
 
 constant binop_rel_signatures
-  @description "the \hyperlink{constant-binoprelsignatures}{table of binary relational operation signatures}" =
+  @description "the \hyperlink{constant-binop_rel_signatures}{table of binary relational operation signatures}" =
   make_set(
     (EQ,     label_L_Bitvector, label_L_Bitvector),
     (EQ,     label_L_Bool,      label_L_Bool),
@@ -5121,7 +5121,7 @@ constant binop_rel_signatures
 ;
 
 constant binop_bool_signatures
-  @description "the \hyperlink{constant-binopboolsignatures}{table of binary Boolean signatures}" =
+  @description "the \hyperlink{constant-binop_bool_signatures}{table of binary Boolean signatures}" =
   make_set(
     (BAND,   label_L_Bool,      label_L_Bool),
     (BEQ,    label_L_Bool,      label_L_Bool),
@@ -5131,7 +5131,7 @@ constant binop_bool_signatures
 ;
 
 constant binop_bits_signatures
-  @description "the \hyperlink{constant-binopbitssignatures}{table of binary bitvector signatures}" =
+  @description "the \hyperlink{constant-binop_bits_signatures}{table of binary bitvector signatures}" =
   make_set(
     (ADD,    label_L_Bitvector, label_L_Bitvector),
     (ADD,    label_L_Bitvector, label_L_Int),
@@ -5145,7 +5145,7 @@ constant binop_bits_signatures
 ;
 
 constant binop_str_signatures
-  @description "the \hyperlink{constant-binopstrsignatures}{table of binary string signatures}" =
+  @description "the \hyperlink{constant-binop_str_signatures}{table of binary string signatures}" =
   make_set(
     (STR_CONCAT, label_L_Bitvector,   label_L_Bitvector),
     (STR_CONCAT, label_L_Bitvector,   label_L_Bool),
@@ -5187,7 +5187,7 @@ constant binop_str_signatures
 ;
 
 constant binop_signatures
-  @description "the \hyperlink{constant-binopsignatures}{table of binary operation signatures}" =
+  @description "the \hyperlink{constant-binop_signatures}{table of binary operation signatures}" =
   union(
     binop_arith_signatures,
     binop_rel_signatures,
@@ -6143,7 +6143,7 @@ typing function negate_constraint(c: int_constraint) ->
 ;
 
 constant arith_real_signatures
-  @description "the \hyperlink{constant-arithrealsignatures}{table of arithmetic \realtypeterm{} signatures}" =
+  @description "the \hyperlink{constant-arith_real_signatures}{table of arithmetic \realtypeterm{} signatures}" =
   make_set(
     (ADD, label_T_Real, label_T_Real),
     (MUL, label_T_Real, label_T_Real),

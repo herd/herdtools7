@@ -15,11 +15,11 @@ variadic operator cond_op[T](cases: list1(T)) -> T
 constant none @description "the  \hyperlink{constant-none}{empty} \optionalterm{}";
 
 constant empty_set
-  @description "the \hyperlink{constant-emptyset}{empty set}"
+  @description "the \hyperlink{constant-empty_set}{empty set}"
   @math_macro \emptyset;
 
 constant empty_list
-  @description "the \hyperlink{constant-emptylist}{empty list}"
+  @description "the \hyperlink{constant-empty_list}{empty list}"
   @math_macro \emptylist;
 
 typedef Bool
