@@ -17,8 +17,8 @@ type definition_node =
   | Node_RecordField of Term.record_field
 
 val math_macro_opt_for_node : definition_node -> string option
-(** [math_macro_opt_for_node node] returns the math macro for [node], if one is
-    defined, and [None] otherwise. *)
+(** [math_macro_opt_for_node node] returns the command specified by [node]'s
+    [@math_macro] attribute, or [None] if the attribute is absent. *)
 
 (** Utility functions for handling layouts. *)
 module Layout : sig
@@ -52,6 +52,11 @@ val defining_node_for_id : t -> string -> definition_node
 val defining_node_opt_for_id : t -> string -> definition_node option
 (** [defining_node_opt_for_id spec id] returns [Some node] if [id] is defined in
     [spec] with defining node [node], and [None] otherwise. *)
+
+val type_parameter_name_opt : t -> string -> string option
+(** [type_parameter_name_opt spec type_name] returns the parameter name if
+    [type_name] is a parameterised type, or [None] otherwise. Assumes that
+    [type_name] is defined in [spec]. *)
 
 val relation_for_id : t -> string -> Relation.t
 (** [relation_for_id spec id] returns the relation definition for [id] in

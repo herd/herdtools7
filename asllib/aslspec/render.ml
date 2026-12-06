@@ -18,55 +18,129 @@ end
 (** A functor module for rendering an ASL semantics-specification for a given
     specification. *)
 module Make (S : SPEC_VALUE) = struct
-  (** Returns the math macro given for the element defined by [id], unless none
-      is given in which case it generates a math macro name and returns it. *)
-  let get_or_gen_math_macro id =
-    assert (not (String.equal id ""));
-    (* We add a prefix to the macro name to avoid potential clashes. *)
-    let macro_prefix = function
-      | Node_Relation _ | Node_Type _ | Node_TypeVariant _ | Node_Constant _ ->
-          ""
-      | Node_RecordField _ -> "FIELD"
-    in
-    let node = Spec.defining_node_for_id S.spec id in
-    let math_macro_opt = Spec.math_macro_opt_for_node node in
-    match math_macro_opt with
-    | Some str -> str
-    | None -> Latex.elem_name_to_math_macro (macro_prefix node ^ id)
+  (** Choose how symbols appear in LaTeX, and generate their macro definitions,
+      references, and hyperlink targets. *)
+  module SymbolMacros : sig
+    val latex_command : string -> string
+    (** [latex_command id] returns the LaTeX command for [id], for example
+        [\ELiteral] for [E_Literal]. *)
 
-  (** [get_short_circuit_macro id] returns the short-circuit macro for the
-      element defined by [id], if one exists, and [None] otherwise. *)
-  let get_short_circuit_macro id =
-    assert (not (String.equal id ""));
-    let node = Spec.defining_node_for_id S.spec id in
-    match node with Node_Type def -> Type.short_circuit_macro def | _ -> None
+    val pp_latex_command : formatter -> string -> unit
+    (** [pp_latex_command fmt id] writes the LaTeX command for [id] to [fmt],
+        for example [\ELiteral] for [E_Literal]. *)
 
-  let pp_id_as_macro fmt id = pp_print_string fmt (get_or_gen_math_macro id)
+    val pp_latex_command_opt : formatter -> string option -> unit
+    (** [pp_latex_command_opt fmt id_opt] calls [pp_latex_command fmt id] for
+        [Some id] and prints nothing for [None]. *)
 
-  let pp_id_opt_as_macro fmt id_opt =
-    match id_opt with
-    | Some id -> pp_print_string fmt (get_or_gen_math_macro id)
-    | None -> ()
+    val short_circuit_macro : string -> string option
+    (** [short_circuit_macro id] returns the type's short-circuit macro if [id]
+        names a type with one, or [None] otherwise. *)
 
-  (** [hypertarget_for_id id] returns a string [target] that can be used for the
-      LaTeX [\hypertarget{target}{}] for [id]. *)
-  let hypertarget_for_id id =
-    let open Spec in
-    let category =
-      match defining_node_for_id S.spec id with
-      | Node_Relation _ -> "relation"
-      | Node_Type { Type.type_kind } -> (
-          match type_kind with
-          | TypeKind_Generic -> "type"
-          | TypeKind_AST -> "ast")
-      | Node_TypeVariant { TypeVariant.type_kind } -> (
-          match type_kind with
-          | TypeKind_Generic -> "type"
-          | TypeKind_AST -> "ast")
-      | Node_Constant _ -> "constant"
-      | Node_RecordField _ -> "recordfield"
-    in
-    sprintf "%s-%s" category id
+    val hypertarget : string -> string
+    (** [hypertarget id] returns the hyperlink target for [id], for example
+        [ast-E_Literal] for [E_Literal]. *)
+
+    val pp_definitions : formatter -> unit
+    (** [pp_definitions fmt] writes definitions for all automatic symbol macros
+        to [fmt]. *)
+  end = struct
+    let latex_command id =
+      assert (not (String.equal id ""));
+      (* We add a prefix to the macro name to avoid potential clashes. *)
+      let macro_prefix = function
+        | Node_Relation _ | Node_Type _ | Node_TypeVariant _ | Node_Constant _
+          ->
+            ""
+        | Node_RecordField _ -> "FIELD"
+      in
+      let node = Spec.defining_node_for_id S.spec id in
+      let math_macro_opt = Spec.math_macro_opt_for_node node in
+      match math_macro_opt with
+      | Some str -> str
+      | None -> Latex.elem_name_to_math_macro (macro_prefix node ^ id)
+
+    let short_circuit_macro id =
+      assert (not (String.equal id ""));
+      let node = Spec.defining_node_for_id S.spec id in
+      match node with
+      | Node_Type def -> Type.short_circuit_macro def
+      | _ -> None
+
+    let pp_latex_command fmt id = pp_print_string fmt (latex_command id)
+
+    let pp_latex_command_opt fmt id_opt =
+      match id_opt with
+      | Some id -> pp_print_string fmt (latex_command id)
+      | None -> ()
+
+    let hypertarget id =
+      let open Spec in
+      let category =
+        match defining_node_for_id S.spec id with
+        | Node_Relation _ -> "relation"
+        | Node_Type { Type.type_kind } -> (
+            match type_kind with
+            | TypeKind_Generic -> "type"
+            | TypeKind_AST -> "ast")
+        | Node_TypeVariant { TypeVariant.type_kind } -> (
+            match type_kind with
+            | TypeKind_Generic -> "type"
+            | TypeKind_AST -> "ast")
+        | Node_Constant _ -> "constant"
+        | Node_RecordField _ -> "recordfield"
+      in
+      sprintf "%s-%s" category id
+
+    (** [pp_definition fmt id] renders the LaTeX macro corresponding to the
+        element defined for [id] with the formatter [fmt]. *)
+    let pp_definition fmt id =
+      let open Term in
+      let hyperlink_target = hypertarget id in
+      let node = Spec.defining_node_for_id S.spec id in
+      let font_for_type_kind = function
+        | TypeKind_Generic -> Latex.TextSF
+        | TypeKind_AST -> Latex.TextSC
+      in
+      let font_type =
+        match node with
+        | Node_Relation _ -> Latex.TextIT
+        | Node_Type _ -> Latex.TextSF
+        | Node_TypeVariant { TypeVariant.type_kind } ->
+            font_for_type_kind type_kind
+        | Node_Constant _ -> Latex.TextSF
+        | Node_RecordField _ -> Latex.TextSF
+      in
+      if Option.is_some (Spec.math_macro_opt_for_node node) then ()
+      else
+        let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
+        match Spec.type_parameter_name_opt S.spec id with
+        | Some _ ->
+            (* A parameterised type needs one macro argument. For example,
+               [Tree] with parameter [T] uses [\Tree{\Z}] when applied to [Z]. *)
+            fprintf fmt
+              {|\newcommand%a[1]{ \hyperlink{%s}{%s}(#1) } %% Generated from %s|}
+              pp_latex_command id hyperlink_target typeset_macro id
+        | None ->
+            (* Without a type parameter, the macro takes no arguments.
+               For example, [Colour] uses [\Colour]. *)
+            fprintf fmt
+              {|\newcommand%a[0]{ \hyperlink{%s}{%s} } %% Generated from %s|}
+              pp_latex_command id hyperlink_target typeset_macro id
+
+    let pp_definitions fmt =
+      let ids =
+        List.filter
+          (fun id ->
+            Option.is_none
+              (Spec.math_macro_opt_for_node
+                 (Spec.defining_node_for_id S.spec id)))
+          (Spec.defined_ids S.spec)
+      in
+      pp_print_list
+        ~pp_sep:(fun fmt () -> fprintf fmt "@.")
+        pp_definition fmt ids
+  end
 
   (** Renders the application of the type operator [op] to [arg] with [fmt].
       [arg] is rendered by [pp_arg fmt arg]. *)
@@ -84,10 +158,11 @@ module Make (S : SPEC_VALUE) = struct
   (** [pp_parameterized_type fmt typename pp_arg arg] renders the application of
       the parameterized type [typename] to [arg] with [fmt]. *)
   let pp_parameterized_type fmt typename pp_arg arg =
-    let type_name_macro = get_or_gen_math_macro typename in
+    let type_name_macro = SymbolMacros.latex_command typename in
     fprintf fmt "%s{%a}" type_name_macro pp_arg arg
 
-  let pp_field_name fmt field_name = pp_id_as_macro fmt field_name
+  let pp_field_name fmt field_name =
+    SymbolMacros.pp_latex_command fmt field_name
 
   (** [pp_type_term fmt (type_term, layout)] renders [type_term] with [fmt],
       laid out according to [layout]. *)
@@ -95,12 +170,12 @@ module Make (S : SPEC_VALUE) = struct
     let open Term in
     match type_term with
     | Label { label } -> (
-        match get_short_circuit_macro label with
+        match SymbolMacros.short_circuit_macro label with
         | Some short_circuit_macro ->
             (* We like to render short-circuit expressions above type names that define them. *)
-            pp_overtext fmt pp_id_as_macro label pp_print_string
+            pp_overtext fmt SymbolMacros.pp_latex_command label pp_print_string
               short_circuit_macro
-        | None -> pp_id_as_macro fmt label)
+        | None -> SymbolMacros.pp_latex_command fmt label)
     | Parameter { name } -> pp_var fmt name
     | TypeOperator { op; term = sub_term } ->
         pp_type_operator fmt op pp_opt_named_type_term (sub_term, layout)
@@ -111,20 +186,20 @@ module Make (S : SPEC_VALUE) = struct
            they are used to reference type terms, rather than defining them. *)
         pp_opt_named_type_term fmt (type_term, layout)
     | Tuple { label_opt; args } ->
-        fprintf fmt "%a%a" pp_id_opt_as_macro label_opt
+        fprintf fmt "%a%a" SymbolMacros.pp_latex_command_opt label_opt
           (pp_parenthesized Parens true pp_opt_named_type_terms)
           (args, layout)
     | Record { label_opt; fields } ->
         let pp_record_fields_as_pairs =
           List.map (fun field -> (field.name, field)) fields
         in
-        fprintf fmt "%a%a" pp_id_opt_as_macro label_opt
+        fprintf fmt "%a%a" SymbolMacros.pp_latex_command_opt label_opt
           (pp_fields pp_field_name pp_record_field_as_pair)
           (pp_record_fields_as_pairs, layout)
     | ConstantsSet { labels } ->
         let layout_contains_vertical = LayoutUtils.contains_vertical layout in
         pp_parenthesized Braces layout_contains_vertical
-          (PP.pp_sep_list ~sep:", " pp_id_as_macro)
+          (PP.pp_sep_list ~sep:", " SymbolMacros.pp_latex_command)
           fmt labels
     | Function { from_type; to_type; total } ->
         let arrow_macro_name =
@@ -193,7 +268,7 @@ module Make (S : SPEC_VALUE) = struct
       |> StringOps.shrink_whitespace
     in
     let layout = Layout.math_layout_for_node (Node_Relation def) in
-    let hyperlink_target = hypertarget_for_id name in
+    let hyperlink_target = SymbolMacros.hypertarget name in
     let relation_property_description =
       match property with
       | RelationProperty_Relation -> "relation"
@@ -217,27 +292,20 @@ module Make (S : SPEC_VALUE) = struct
     in
     pp_type_term fmt (term, layout)
 
-  (** [get_type_parameter_name_opt type_name] returns the name of the type
-      parameter for the type [type_name], if it has one. *)
-  let get_type_parameter_name_opt type_name =
-    match Spec.defining_node_for_id S.spec type_name with
-    | Node_Type { Type.param_opt = Some param } -> Some param
-    | _ -> None
-
   (** [pp_type fmt type_name] renders the type name [type_name] in the context
       of rendering a type definition, with special handling for types with
       parameters, using the formatter [fmt]. *)
   let pp_type fmt type_name =
-    match get_type_parameter_name_opt type_name with
+    match Spec.type_parameter_name_opt S.spec type_name with
     | Some param ->
         (* Special handling for types with parameters. *)
         pp_parameterized_type fmt type_name pp_var param
-    | None -> pp_id_as_macro fmt type_name
+    | None -> SymbolMacros.pp_latex_command fmt type_name
 
   (** [pp_typename_with_hypertarget fmt type_name] renders the type name
       [type_name] along with its hypertarget. *)
   let pp_typename_with_hypertarget fmt type_name =
-    let hyperlink_target = hypertarget_for_id type_name in
+    let hyperlink_target = SymbolMacros.hypertarget type_name in
     (* The hypertarget macro must come after the type name macro.
        Otherwise LaTeX compilation fails. *)
     fprintf fmt "%a%a" pp_type type_name pp_mathhypertarget hyperlink_target
@@ -246,12 +314,14 @@ module Make (S : SPEC_VALUE) = struct
       along with its hypertarget. *)
   let pp_variant_with_hypertarget fmt ({ TypeVariant.term } as variant) =
     let variant_name_opt = variant_to_label_opt variant in
-    let hyperlink_target_opt = Option.map hypertarget_for_id variant_name_opt in
+    let hyperlink_target_opt =
+      Option.map SymbolMacros.hypertarget variant_name_opt
+    in
     match term with
     | Record { fields } ->
         (* Records are a special case, since each field has its own hypertarget. *)
         let field_hyperlink_targets =
-          List.map (fun { Term.name } -> hypertarget_for_id name) fields
+          List.map (fun { Term.name } -> SymbolMacros.hypertarget name) fields
         in
         fprintf fmt "%a%a%a"
           (pp_print_option pp_mathhypertarget)
@@ -285,7 +355,8 @@ module Make (S : SPEC_VALUE) = struct
     in
     let _render_newline = if not is_first then fprintf fmt {|\\|} else () in
     let pp_typename =
-      if lhs_hypertargets then pp_typename_with_hypertarget else pp_id_as_macro
+      if lhs_hypertargets then pp_typename_with_hypertarget
+      else SymbolMacros.pp_latex_command
     in
     let _first_line =
       fprintf fmt {|@.%a %a\ & %a|} pp_typename name pp_macro equality_symbol
@@ -315,7 +386,7 @@ module Make (S : SPEC_VALUE) = struct
   (** [pp_basic_type fmt basic_type] renders the basic type (a type with no
       variants) [basic_type] with the formatter [fmt]. *)
   let pp_basic_type fmt { Type.name } =
-    let hyperlink_target = hypertarget_for_id name in
+    let hyperlink_target = SymbolMacros.hypertarget name in
     fprintf fmt "%a$%a$" pp_texthypertarget hyperlink_target pp_type name
 
   (** [pp_type_definition fmt def] renders the type definition [def] with the
@@ -424,9 +495,9 @@ module Make (S : SPEC_VALUE) = struct
                 (* get is ensured to succeed by [Spec.check_relations_outputs] *);
               ]
           | Node_TypeVariant { term = Label { label } } ->
-              [ get_or_gen_math_macro label ]
+              [ SymbolMacros.latex_command label ]
           | _ -> assert false)
-      | ConstantsSet { labels } -> List.map get_or_gen_math_macro labels
+      | ConstantsSet { labels } -> List.map SymbolMacros.latex_command labels
       | _ -> assert false (* Checked in spec.ml *)
 
     (** [pp_expr fmt (expr, layout)] renders the expression [expr] with the
@@ -443,7 +514,7 @@ module Make (S : SPEC_VALUE) = struct
           match Spec.defining_node_opt_for_id S.spec id with
           | Some (Node_Constant _) | Some (Node_TypeVariant { term = Label _ })
             ->
-              pp_id_as_macro fmt id
+              SymbolMacros.pp_latex_command fmt id
           | Some (Node_Type _)
           (* type names cannot be used as expressions so this case
              corresponds to a variable that happens to share a name with a type. *)
@@ -456,9 +527,10 @@ module Make (S : SPEC_VALUE) = struct
       | Relation { args } | Tuple { args } | Map { args } ->
           let pp_lhs fmt lhs =
             match lhs with
-            | Relation { name } -> pp_id_as_macro fmt name
+            | Relation { name } -> SymbolMacros.pp_latex_command fmt name
             | Tuple { label_opt = None } -> ()
-            | Tuple { label_opt = Some label } -> pp_id_as_macro fmt label
+            | Tuple { label_opt = Some label } ->
+                SymbolMacros.pp_latex_command fmt label
             | Map { lhs } -> pp_expr fmt (lhs, layout)
             | _ -> assert false
           in
@@ -469,7 +541,7 @@ module Make (S : SPEC_VALUE) = struct
             args
       | Record { label_opt; fields } ->
           fprintf fmt "%a%a"
-            (pp_print_option pp_id_as_macro)
+            (pp_print_option SymbolMacros.pp_latex_command)
             label_opt
             (pp_fields pp_field_name pp_expr)
             (fields, layout)
@@ -521,7 +593,7 @@ module Make (S : SPEC_VALUE) = struct
         [op_name] applied to [args] with [fmt] and laid out according to
         [layout]. *)
     and pp_operator op_name layout fmt args =
-      let op_macro = get_or_gen_math_macro op_name in
+      let op_macro = SymbolMacros.latex_command op_name in
       let layout =
         if Spec.is_cond_operator_name S.spec op_name then
           (* Special case for the 'cond' operator, which is always vertical. *)
@@ -1164,21 +1236,21 @@ module Make (S : SPEC_VALUE) = struct
   let pp_constant_definition fmt
       ({ Constant.name; opt_value_and_attributes } as def) =
     match opt_value_and_attributes with
-    | None -> fprintf fmt "$%a$" pp_id_as_macro name
+    | None -> fprintf fmt "$%a$" SymbolMacros.pp_latex_command name
     | Some (value, _) ->
         let layout =
           match Constant.value_math_layout def with
           | Some layout -> layout
           | None -> Unspecified
         in
-        fprintf fmt {| \[ %a %a %a \] |} pp_id_as_macro name pp_macro
-          Macros.triangleq_macro_name RenderRule.pp_expr (value, layout)
+        fprintf fmt {| \[ %a %a %a \] |} SymbolMacros.pp_latex_command name
+          pp_macro Macros.triangleq_macro_name RenderRule.pp_expr (value, layout)
 
   (** [pp_constant_definition_macro fmt def] renders the LaTeX wrapper macro
       [\DefineConstant{name}{...}] around the rendering of a constant definition
       [def] with the formatter [fmt].*)
   let pp_constant_definition_macro fmt ({ Constant.name } as def) =
-    let hyperlink_target = hypertarget_for_id name in
+    let hyperlink_target = SymbolMacros.hypertarget name in
     fprintf fmt {|\DefineConstant{%s}{%a%a} %% EndDefineConstant|} name
       pp_texthypertarget hyperlink_target pp_constant_definition def
 
@@ -1232,39 +1304,6 @@ module Make (S : SPEC_VALUE) = struct
     let _print_footer = fprintf fmt {|@.\end{document}@.|} in
     ()
 
-  (** [pp_id_macro fmt id] renders the LaTeX macro corresponding to the element
-      defined for [id] with the formatter [fmt]. *)
-  let pp_id_macro fmt id =
-    let open Term in
-    let hyperlink_target = hypertarget_for_id id in
-    let node = Spec.defining_node_for_id S.spec id in
-    let font_for_type_kind = function
-      | TypeKind_Generic -> Latex.TextSF
-      | TypeKind_AST -> Latex.TextSC
-    in
-    let font_type =
-      match node with
-      | Node_Relation _ -> Latex.TextIT
-      | Node_Type _ -> Latex.TextSF
-      | Node_TypeVariant { TypeVariant.type_kind } ->
-          font_for_type_kind type_kind
-      | Node_Constant _ -> Latex.TextSF
-      | Node_RecordField _ -> Latex.TextSF
-    in
-    if Option.is_some (Spec.math_macro_opt_for_node node) then ()
-    else
-      let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
-      match get_type_parameter_name_opt id with
-      | Some _ ->
-          (* Types with parameters require unary macros. *)
-          fprintf fmt
-            {|\newcommand%a[1]{ \hyperlink{%s}{%s}(#1) } %% Generated from %s|}
-            pp_id_as_macro id hyperlink_target typeset_macro id
-      | None ->
-          fprintf fmt
-            {|\newcommand%a[0]{ \hyperlink{%s}{%s} } %% Generated from %s|}
-            pp_id_as_macro id hyperlink_target typeset_macro id
-
   (** [generate_latex_macros fmt] generates LaTeX macros for all of the elements
       defined in [S.spec] using the formatter [fmt]. *)
   let generate_latex_macros fmt =
@@ -1281,20 +1320,7 @@ module Make (S : SPEC_VALUE) = struct
 
 |}
     in
-    (* We filter the defined IDs to find those that do not have associated math macros
-       to avoid emitting blank lines. *)
-    let ids_needing_math_macros =
-      List.filter
-        (fun id ->
-          let node = Spec.defining_node_for_id S.spec id in
-          Option.is_none (Spec.math_macro_opt_for_node node))
-        (Spec.defined_ids S.spec)
-    in
-    let _generate_symbol_macros =
-      pp_print_list
-        ~pp_sep:(fun fmt () -> fprintf fmt "@.")
-        pp_id_macro fmt ids_needing_math_macros
-    in
+    let () = SymbolMacros.pp_definitions fmt in
     let _elements_header =
       fprintf fmt
         {|
