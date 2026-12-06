@@ -52,7 +52,6 @@ module Make (S : SPEC_VALUE) = struct
       LaTeX [\hypertarget{target}{}] for [id]. *)
   let hypertarget_for_id id =
     let open Spec in
-    let name_id = StringOps.remove_underscores id in
     let category =
       match defining_node_for_id S.spec id with
       | Node_Relation _ -> "relation"
@@ -67,7 +66,7 @@ module Make (S : SPEC_VALUE) = struct
       | Node_Constant _ -> "constant"
       | Node_RecordField _ -> "recordfield"
     in
-    sprintf "%s-%s" category name_id
+    sprintf "%s-%s" category id
 
   (** Renders the application of the type operator [op] to [arg] with [fmt].
       [arg] is rendered by [pp_arg fmt arg]. *)
