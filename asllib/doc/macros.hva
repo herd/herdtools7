@@ -223,8 +223,8 @@
 
 \newcommand\my@reverseeqdef{%
 \ifdisplay
-  \stackrel{\hyperlink{relation-reverseassign}{\mathsf{is}}}{=}\else
-\hyperlink{relation-reverseassign}{\stackrel{\mathsf{is}}{=}}\fi}
+  \stackrel{\hyperlink{relation-reverse_assign}{\mathsf{is}}}{=}\else
+\hyperlink{relation-reverse_assign}{\stackrel{\mathsf{is}}{=}}\fi}
 
 % Helper for macros where the PDF puts a hyperlink around an overline or
 % underline. In display mode, move the hyperlink inside that decoration to avoid
