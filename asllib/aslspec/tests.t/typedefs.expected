@@ -16,8 +16,8 @@
 \newcommand\Rec[0]{ \hyperlink{type-Rec}{\textsf{Rec}} } % Generated from Rec
 \newcommand\RefVariants[0]{ \hyperlink{type-RefVariants}{\textsf{RefVariants}} } % Generated from RefVariants
 \newcommand\Two[0]{ \hyperlink{constant-Two}{\textsf{Two}} } % Generated from Two
-\newcommand\FIELDanonf[0]{ \hyperlink{recordfield-anonf}{\textsf{anon\_f}} } % Generated from anon_f
-\newcommand\FIELDanong[0]{ \hyperlink{recordfield-anong}{\textsf{anon\_g}} } % Generated from anon_g
+\newcommand\FIELDanonf[0]{ \hyperlink{recordfield-anon_f}{\textsf{anon\_f}} } % Generated from anon_f
+\newcommand\FIELDanong[0]{ \hyperlink{recordfield-anon_g}{\textsf{anon\_g}} } % Generated from anon_g
 \newcommand\expr[0]{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
 \newcommand\FIELDf[0]{ \hyperlink{recordfield-f}{\textsf{f}} } % Generated from f
 \newcommand\FIELDg[0]{ \hyperlink{recordfield-g}{\textsf{g}} } % Generated from g
@@ -29,9 +29,9 @@
 
 \DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-emptyset}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\emptyset$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-emptylist}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\emptylist$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
@@ -65,7 +65,7 @@
 \cup\ & \{\One, \Two\}\\
 \cup\ & \left(\Int, \Int\right)\\
 \cup\ & \Rec\left(\Int, \Int\right)\mathhypertarget{type-Rec}\\
-\cup\ & \mathhypertarget{recordfield-anonf}\mathhypertarget{recordfield-anong}\left\{\begin{array}{lcl}
+\cup\ & \mathhypertarget{recordfield-anon_f}\mathhypertarget{recordfield-anon_g}\left\{\begin{array}{lcl}
                                                                     \FIELDanonf & : & \Int\\
                                                                     \FIELDanong & : & \left(\Int, \Int\right) \rightarrow \pow{\Int}
                                                                     \end{array}\right\}\\

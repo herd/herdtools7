@@ -11,13 +11,13 @@
 \newcommand\Number[0]{ \hyperlink{ast-Number}{\textsc{Number}} } % Generated from Number
 \newcommand\Plus[0]{ \hyperlink{ast-Plus}{\textsc{Plus}} } % Generated from Plus
 \newcommand\String[0]{ \hyperlink{ast-String}{\textsc{String}} } % Generated from String
-\newcommand\annotateexpr[0]{ \hyperlink{relation-annotateexpr}{\textit{annotate\_expr}} } % Generated from annotate_expr
-\newcommand\annotateplus[0]{ \hyperlink{relation-annotateplus}{\textit{annotate\_plus}} } % Generated from annotate_plus
-\newcommand\evalplus[0]{ \hyperlink{relation-evalplus}{\textit{eval\_plus}} } % Generated from eval_plus
+\newcommand\annotateexpr[0]{ \hyperlink{relation-annotate_expr}{\textit{annotate\_expr}} } % Generated from annotate_expr
+\newcommand\annotateplus[0]{ \hyperlink{relation-annotate_plus}{\textit{annotate\_plus}} } % Generated from annotate_plus
+\newcommand\evalplus[0]{ \hyperlink{relation-eval_plus}{\textit{eval\_plus}} } % Generated from eval_plus
 \newcommand\expr[0]{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
 \newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
 \newcommand\type[0]{ \hyperlink{ast-type}{\textsf{type}} } % Generated from type
-\newcommand\typeerror[0]{ \hyperlink{type-typeerror}{\textsf{type\_error}} } % Generated from type_error
+\newcommand\typeerror[0]{ \hyperlink{type-type_error}{\textsf{type\_error}} } % Generated from type_error
 
 % -------------------
 % Macros for elements
@@ -25,9 +25,9 @@
 
 \DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-emptyset}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\emptyset$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-emptylist}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\emptylist$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
@@ -54,12 +54,12 @@
 \expr\mathhypertarget{ast-expr} \derives\ & \Number\left(\overtext{\Num}{\texttt{v}}\right)\mathhypertarget{ast-Number}\\
 \PIPE\ & \Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)\mathhypertarget{ast-Plus}\end{flalign*}} % EndDefineType
 
-\DefineType{type_error}{\texthypertarget{type-typeerror}$\typeerror$} % EndDefineType
+\DefineType{type_error}{\texthypertarget{type-type_error}$\typeerror$} % EndDefineType
 
 \DefineRelation{annotate_expr}{
 The relation
 \[
-\mathhypertarget{relation-annotateexpr}\annotateexpr\left(\overtext{\expr}{\texttt{input}}\right) \bigtimes \left(\overtext{\type}{\texttt{inferred\_type}}\cup\overtext{\typeerror}{\TypeErrorConfig}\right)
+\mathhypertarget{relation-annotate_expr}\annotateexpr\left(\overtext{\expr}{\texttt{input}}\right) \bigtimes \left(\overtext{\type}{\texttt{inferred\_type}}\cup\overtext{\typeerror}{\TypeErrorConfig}\right)
 \]
 infers the type $\texttt{inferred\_type}$ for the expression
 $\texttt{input}$} % EndDefineRelation
@@ -67,7 +67,7 @@ $\texttt{input}$} % EndDefineRelation
 \DefineRelation{annotate_plus}{
 The function
 \[
-\mathhypertarget{relation-annotateplus}\annotateplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \longrightarrow \overtext{\type}{\texttt{inferred\_type}}
+\mathhypertarget{relation-annotate_plus}\annotateplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \longrightarrow \overtext{\type}{\texttt{inferred\_type}}
 \]
 infers the type $\texttt{inferred\_type}$ for the plus expression
 $\texttt{input}$} % EndDefineRelation
@@ -75,7 +75,7 @@ $\texttt{input}$} % EndDefineRelation
 \DefineRelation{eval_plus}{
 The relation
 \[
-\mathhypertarget{relation-evalplus}\evalplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \bigtimes \overtext{\Num}{\texttt{output\_val}}
+\mathhypertarget{relation-eval_plus}\evalplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \bigtimes \overtext{\Num}{\texttt{output\_val}}
 \]
 evaluates the expression $\texttt{input}$ and returns
 $\texttt{output\_val}$} % EndDefineRelation
