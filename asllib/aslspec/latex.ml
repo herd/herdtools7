@@ -67,9 +67,6 @@ let spec_var_to_latex_var ~font_type var_str =
       (pp_one_arg_macro font_macro_name pp_print_string)
       (StringOps.escape_underscores var_str)
 
-let elem_name_to_math_macro elem_name =
-  Format.asprintf "%a" pp_macro (StringOps.remove_underscores elem_name)
-
 let pp_comma = fun fmt () -> fprintf fmt ", "
 let pp_noop = fun _fmt () -> ()
 
@@ -225,10 +222,11 @@ let pp_aligned_elements_and_operators ~pp_sep ~alignment pp_elem layout fmt
 
 (** [pp_connect_pair ~alignment fmt pp_lhs_with_layout lhs connector_macro_name
      pp_rhs_with_layout rhs layout] formats a left-hand side [lhs] and a
-    right-hand side [rhs] connected by a LaTeX macro [connector_macro_name]
-    according to [layout]. The [alignment] string specifies the alignment of
-    each column and is copied directly to the array environment when the
-    [layout] is vertical. *)
+    right-hand side [rhs] connected by the complete LaTeX command
+    [connector_macro_name], such as [\longrightarrow] or
+    [\SpecSymbol{binary_1}], according to [layout]. The [alignment] string
+    specifies the alignment of each column and is copied directly to the array
+    environment when the [layout] is vertical. *)
 let pp_connect_pair ~alignment fmt pp_lhs_with_layout lhs connector_macro_name
     pp_rhs_with_layout rhs layout =
   let layout = horizontal_if_unspecified layout [ (); () ] in
@@ -245,11 +243,11 @@ let pp_connect_pair ~alignment fmt pp_lhs_with_layout lhs connector_macro_name
   in
   match layout with
   | Horizontal _ ->
-      fprintf fmt "%a %a %a" pp_lhs_with_layout lhs_with_layout pp_macro
+      fprintf fmt "%a %s %a" pp_lhs_with_layout lhs_with_layout
         connector_macro_name pp_rhs_with_layout rhs_with_layout
   | Vertical _ ->
-      fprintf fmt {|\begin{array}{%s}@.  %a %a\\@.  %a@.\end{array}|} alignment
-        pp_lhs_with_layout lhs_with_layout pp_macro connector_macro_name
+      fprintf fmt {|\begin{array}{%s}@.  %a %s\\@.  %a@.\end{array}|} alignment
+        pp_lhs_with_layout lhs_with_layout connector_macro_name
         pp_rhs_with_layout rhs_with_layout
   | Unspecified -> assert false
 

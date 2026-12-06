@@ -6,80 +6,139 @@
 % Macros for symbols
 % ------------------
 
-\newcommand\B[0]{ \hyperlink{type-B}{\textsf{B}} } % Generated from B
-\newcommand\C[0]{ \hyperlink{type-C}{\textsf{C}} } % Generated from C
-\newcommand\Int[0]{ \hyperlink{type-Int}{\textsf{Int}} } % Generated from Int
-\newcommand\LRec[0]{ \hyperlink{type-LRec}{\textsf{LRec}} } % Generated from LRec
-\newcommand\Number[0]{ \hyperlink{ast-Number}{\textsc{Number}} } % Generated from Number
-\newcommand\One[0]{ \hyperlink{constant-One}{\textsf{One}} } % Generated from One
-\newcommand\Plus[0]{ \hyperlink{ast-Plus}{\textsc{Plus}} } % Generated from Plus
-\newcommand\Rec[0]{ \hyperlink{type-Rec}{\textsf{Rec}} } % Generated from Rec
-\newcommand\RefVariants[0]{ \hyperlink{type-RefVariants}{\textsf{RefVariants}} } % Generated from RefVariants
-\newcommand\Two[0]{ \hyperlink{constant-Two}{\textsf{Two}} } % Generated from Two
-\newcommand\FIELDanonf[0]{ \hyperlink{recordfield-anon_f}{\textsf{anon\_f}} } % Generated from anon_f
-\newcommand\FIELDanong[0]{ \hyperlink{recordfield-anon_g}{\textsf{anon\_g}} } % Generated from anon_g
-\newcommand\expr[0]{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
-\newcommand\FIELDf[0]{ \hyperlink{recordfield-f}{\textsf{f}} } % Generated from f
-\newcommand\FIELDg[0]{ \hyperlink{recordfield-g}{\textsf{g}} } % Generated from g
-\newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\DefineSpecSymbol[0]{ASTLabels}{\ASTLabels} % Generated from ASTLabels
+\DefineSpecSymbol[0]{B}{ \hyperlink{type-B}{\textsf{B}} } % Generated from B
+\newcommand\B{\SpecSymbol{B}} % Keeping compatibility command from B
+\DefineSpecSymbol[0]{Bool}{\Bool} % Generated from Bool
+\DefineSpecSymbol[0]{C}{ \hyperlink{type-C}{\textsf{C}} } % Generated from C
+\newcommand\C{\SpecSymbol{C}} % Keeping compatibility command from C
+\DefineSpecSymbol[0]{False}{\False} % Generated from False
+\DefineSpecSymbol[0]{Int}{ \hyperlink{type-Int}{\textsf{Int}} } % Generated from Int
+\newcommand\Int{\SpecSymbol{Int}} % Keeping compatibility command from Int
+\DefineSpecSymbol[0]{LRec}{ \hyperlink{type-LRec}{\textsf{LRec}} } % Generated from LRec
+\newcommand\LRec{\SpecSymbol{LRec}} % Keeping compatibility command from LRec
+\DefineSpecSymbol[0]{N}{\N} % Generated from N
+\DefineSpecSymbol[0]{Number}{ \hyperlink{ast-Number}{\textsc{Number}} } % Generated from Number
+\newcommand\Number{\SpecSymbol{Number}} % Keeping compatibility command from Number
+\DefineSpecSymbol[0]{One}{ \hyperlink{constant-One}{\textsf{One}} } % Generated from One
+\newcommand\One{\SpecSymbol{One}} % Keeping compatibility command from One
+\DefineSpecSymbol[0]{Plus}{ \hyperlink{ast-Plus}{\textsc{Plus}} } % Generated from Plus
+\newcommand\Plus{\SpecSymbol{Plus}} % Keeping compatibility command from Plus
+\DefineSpecSymbol[0]{Q}{\Q} % Generated from Q
+\DefineSpecSymbol[0]{Rec}{ \hyperlink{type-Rec}{\textsf{Rec}} } % Generated from Rec
+\newcommand\Rec{\SpecSymbol{Rec}} % Keeping compatibility command from Rec
+\DefineSpecSymbol[0]{RefVariants}{ \hyperlink{type-RefVariants}{\textsf{RefVariants}} } % Generated from RefVariants
+\newcommand\RefVariants{\SpecSymbol{RefVariants}} % Keeping compatibility command from RefVariants
+\DefineSpecSymbol[0]{True}{\True} % Generated from True
+\DefineSpecSymbol[0]{Two}{ \hyperlink{constant-Two}{\textsf{Two}} } % Generated from Two
+\newcommand\Two{\SpecSymbol{Two}} % Keeping compatibility command from Two
+\DefineSpecSymbol[0]{Z}{\Z} % Generated from Z
+\DefineSpecSymbol[0]{and}{\land} % Generated from and
+\DefineSpecSymbol[0]{anon_f}{ \hyperlink{recordfield-anon_f}{\textsf{anon\_f}} } % Generated from anon_f
+\newcommand\FIELDanonf{\SpecSymbol{anon_f}} % Keeping compatibility command from anon_f
+\DefineSpecSymbol[0]{anon_g}{ \hyperlink{recordfield-anon_g}{\textsf{anon\_g}} } % Generated from anon_g
+\newcommand\FIELDanong{\SpecSymbol{anon_g}} % Keeping compatibility command from anon_g
+\DefineSpecSymbol[0]{assign}{\eqdef} % Generated from assign
+\DefineSpecSymbol[0]{binary_and}{\land} % Generated from binary_and
+\DefineSpecSymbol[0]{binary_or}{\lor} % Generated from binary_or
+\DefineSpecSymbol[0]{cond_case}{\condcase} % Generated from cond_case
+\DefineSpecSymbol[0]{cond_op}{\condop} % Generated from cond_op
+\DefineSpecSymbol[0]{empty_list}{\emptylist} % Generated from empty_list
+\DefineSpecSymbol[0]{empty_set}{\emptyset} % Generated from empty_set
+\DefineSpecSymbol[0]{equal}{\equal} % Generated from equal
+\DefineSpecSymbol[0]{exists}{\existsop} % Generated from exists
+\DefineSpecSymbol[0]{expr}{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
+\newcommand\expr{\SpecSymbol{expr}} % Keeping compatibility command from expr
+\DefineSpecSymbol[0]{f}{ \hyperlink{recordfield-f}{\textsf{f}} } % Generated from f
+\newcommand\FIELDf{\SpecSymbol{f}} % Keeping compatibility command from f
+\DefineSpecSymbol[0]{forall}{\forallop} % Generated from forall
+\DefineSpecSymbol[0]{g}{ \hyperlink{recordfield-g}{\textsf{g}} } % Generated from g
+\newcommand\FIELDg{\SpecSymbol{g}} % Keeping compatibility command from g
+\DefineSpecSymbol[0]{greater_or_equal}{\greaterorequal} % Generated from greater_or_equal
+\DefineSpecSymbol[0]{greater_than}{\greaterthan} % Generated from greater_than
+\DefineSpecSymbol[0]{if_then_else}{\ifthenelseop} % Generated from if_then_else
+\DefineSpecSymbol[0]{iff}{\IFF} % Generated from iff
+\DefineSpecSymbol[0]{implies}{\implies} % Generated from implies
+\DefineSpecSymbol[0]{is_integer}{\isintegerop} % Generated from is_integer
+\DefineSpecSymbol[0]{is_not_integer}{\isnotintegerop} % Generated from is_not_integer
+\DefineSpecSymbol[0]{less_or_equal}{\lessorequal} % Generated from less_or_equal
+\DefineSpecSymbol[0]{less_than}{\lessthan} % Generated from less_than
+\DefineSpecSymbol[0]{list_and}{\listand} % Generated from list_and
+\DefineSpecSymbol[0]{list_exists}{\listexists} % Generated from list_exists
+\DefineSpecSymbol[0]{list_forall}{\listforall} % Generated from list_forall
+\DefineSpecSymbol[0]{list_or}{\listor} % Generated from list_or
+\DefineSpecSymbol[0]{none}{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\newcommand\none{\SpecSymbol{none}} % Keeping compatibility command from none
+\DefineSpecSymbol[0]{not}{\opnot} % Generated from not
+\DefineSpecSymbol[0]{not_equal}{\notequal} % Generated from not_equal
+\DefineSpecSymbol[0]{not_single}{\opnotvar} % Generated from not_single
+\DefineSpecSymbol[0]{num_divide}{\numdivide} % Generated from num_divide
+\DefineSpecSymbol[0]{num_exponent}{\numexponent} % Generated from num_exponent
+\DefineSpecSymbol[0]{num_minus}{\numminus} % Generated from num_minus
+\DefineSpecSymbol[0]{num_negate}{\numnegate} % Generated from num_negate
+\DefineSpecSymbol[0]{num_plus}{\numplus} % Generated from num_plus
+\DefineSpecSymbol[0]{num_times}{\numtimes} % Generated from num_times
+\DefineSpecSymbol[0]{or}{\lor} % Generated from or
+\DefineSpecSymbol[0]{reverse_assign}{\reverseeqdef} % Generated from reverse_assign
+\DefineSpecSymbol[0]{some}{\some} % Generated from some
 
 % -------------------
 % Macros for elements
 % -------------------
 
-\DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
+\DefineConstant{none}{\texthypertarget{constant-none}$\SpecSymbol{none}$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\SpecSymbol{empty_set}$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\SpecSymbol{empty_list}$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
-\Bool\mathhypertarget{type-Bool} \triangleq\ & \True\mathhypertarget{type-True}\\
-\cup\ & \False\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
+\SpecSymbol{Bool}\mathhypertarget{type-Bool} \triangleq\ & \SpecSymbol{True}\mathhypertarget{type-True}\\
+\cup\ & \SpecSymbol{False}\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
 
-\DefineType{N}{\texthypertarget{type-N}$\N$} % EndDefineType
+\DefineType{N}{\texthypertarget{type-N}$\SpecSymbol{N}$} % EndDefineType
 
-\DefineType{Z}{\texthypertarget{type-Z}$\Z$} % EndDefineType
+\DefineType{Z}{\texthypertarget{type-Z}$\SpecSymbol{Z}$} % EndDefineType
 
-\DefineType{Q}{\texthypertarget{type-Q}$\Q$} % EndDefineType
+\DefineType{Q}{\texthypertarget{type-Q}$\SpecSymbol{Q}$} % EndDefineType
 
-\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\ASTLabels$} % EndDefineType
+\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\SpecSymbol{ASTLabels}$} % EndDefineType
 
-\DefineType{Int}{\texthypertarget{type-Int}$\Int$} % EndDefineType
+\DefineType{Int}{\texthypertarget{type-Int}$\SpecSymbol{Int}$} % EndDefineType
 
-\DefineConstant{One}{\texthypertarget{constant-One}$\One$} % EndDefineConstant
+\DefineConstant{One}{\texthypertarget{constant-One}$\SpecSymbol{One}$} % EndDefineConstant
 
-\DefineConstant{Two}{\texthypertarget{constant-Two}$\Two$} % EndDefineConstant
+\DefineConstant{Two}{\texthypertarget{constant-Two}$\SpecSymbol{Two}$} % EndDefineConstant
 
 \DefineType{B}{
 \begin{flalign*}
-\B\mathhypertarget{type-B} \triangleq\ & \C\mathhypertarget{type-C}\\
-\cup\ & \pow{\Int}\\
-\cup\ & \Option{\Int}\\
-\cup\ & \KleeneStar{\Int}\\
-\cup\ & \KleenePlus{\Int}\\
-\cup\ & \Int\\
-\cup\ & \Int \rightarrow \Int\\
-\cup\ & \Int \partialto \Int\\
-\cup\ & \{\One, \Two\}\\
-\cup\ & \left(\Int, \Int\right)\\
-\cup\ & \Rec\left(\Int, \Int\right)\mathhypertarget{type-Rec}\\
+\SpecSymbol{B}\mathhypertarget{type-B} \triangleq\ & \SpecSymbol{C}\mathhypertarget{type-C}\\
+\cup\ & \pow{\SpecSymbol{Int}}\\
+\cup\ & \Option{\SpecSymbol{Int}}\\
+\cup\ & \KleeneStar{\SpecSymbol{Int}}\\
+\cup\ & \KleenePlus{\SpecSymbol{Int}}\\
+\cup\ & \SpecSymbol{Int}\\
+\cup\ & \SpecSymbol{Int} \rightarrow \SpecSymbol{Int}\\
+\cup\ & \SpecSymbol{Int} \partialto \SpecSymbol{Int}\\
+\cup\ & \{\SpecSymbol{One}, \SpecSymbol{Two}\}\\
+\cup\ & \left(\SpecSymbol{Int}, \SpecSymbol{Int}\right)\\
+\cup\ & \SpecSymbol{Rec}\left(\SpecSymbol{Int}, \SpecSymbol{Int}\right)\mathhypertarget{type-Rec}\\
 \cup\ & \mathhypertarget{recordfield-anon_f}\mathhypertarget{recordfield-anon_g}\left\{\begin{array}{lcl}
-                                                                    \FIELDanonf & : & \Int\\
-                                                                    \FIELDanong & : & \left(\Int, \Int\right) \rightarrow \pow{\Int}
+                                                                    \SpecSymbol{anon_f} & : & \SpecSymbol{Int}\\
+                                                                    \SpecSymbol{anon_g} & : & \left(\SpecSymbol{Int}, \SpecSymbol{Int}\right) \rightarrow \pow{\SpecSymbol{Int}}
                                                                     \end{array}\right\}\\
-\cup\ & \mathhypertarget{type-LRec}\mathhypertarget{recordfield-f}\mathhypertarget{recordfield-g}\LRec\left\{\begin{array}{lcl}
-                                                                    \FIELDf & : & \Rec\left(\Int, \Int\right)\\
-                                                                    \FIELDg & : & \left(\Int, \Int\right) \rightarrow \pow{\Int}
+\cup\ & \mathhypertarget{type-LRec}\mathhypertarget{recordfield-f}\mathhypertarget{recordfield-g}\SpecSymbol{LRec}\left\{\begin{array}{lcl}
+                                                                    \SpecSymbol{f} & : & \SpecSymbol{Rec}\left(\SpecSymbol{Int}, \SpecSymbol{Int}\right)\\
+                                                                    \SpecSymbol{g} & : & \left(\SpecSymbol{Int}, \SpecSymbol{Int}\right) \rightarrow \pow{\SpecSymbol{Int}}
                                                                     \end{array}\right\}\end{flalign*}} % EndDefineType
 
 \DefineType{expr}{
 \begin{flalign*}
-\expr\mathhypertarget{ast-expr} \derives\ & \Number\left(\overtext{\Int}{\texttt{v}}\right)\mathhypertarget{ast-Number}\\
-\PIPE\ & \Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)\mathhypertarget{ast-Plus}\end{flalign*}} % EndDefineType
+\SpecSymbol{expr}\mathhypertarget{ast-expr} \derives\ & \SpecSymbol{Number}\left(\overtext{\SpecSymbol{Int}}{\texttt{v}}\right)\mathhypertarget{ast-Number}\\
+\PIPE\ & \SpecSymbol{Plus}\left(\overtext{\SpecSymbol{expr}}{\texttt{lhs}}, \overtext{\SpecSymbol{expr}}{\texttt{rhs}}\right)\mathhypertarget{ast-Plus}\end{flalign*}} % EndDefineType
 
 \DefineType{RefVariants}{
 \begin{flalign*}
-\RefVariants\mathhypertarget{type-RefVariants} \triangleq\ & \Number\left(\Int\right)
+\SpecSymbol{RefVariants}\mathhypertarget{type-RefVariants} \triangleq\ & \SpecSymbol{Number}\left(\SpecSymbol{Int}\right)
 \end{flalign*}} % EndDefineType
