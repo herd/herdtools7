@@ -434,14 +434,22 @@ let find_non_pseudo_prev m = find_edge_prev non_pseudo m
     0 ns
 
   let get_wide m =
-    fold
+    let widths = fold
       (fun n k ->
         match as_integers n with
         | Some (loc,sz) ->
            let sz0 = StringMap.safe_find 0 loc k in
            StringMap.add loc (max sz0 sz) k
         | None-> k)
-    m StringMap.empty
+    m StringMap.empty in
+    (* Fresh physical locations have the same extent as their virtual location. *)
+    fold
+      (fun n k -> match n.evt.loc,n.evt.pa with
+      | Data loc,Data pa when do_kvm && StringMap.mem loc widths ->
+          let sz = StringMap.find loc widths in
+          StringMap.add pa (max sz (StringMap.safe_find 0 pa k)) k
+      | _ -> k)
+      m widths
 
   (* Map a size annotation to the cell index.
      Return the residual annotation after selecting the cell,
