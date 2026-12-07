@@ -201,6 +201,7 @@ let pp_relation_definition fmt
        Relation.name;
        parameters;
        is_operator;
+       is_variadic;
        property;
        category;
        input;
@@ -208,7 +209,9 @@ let pp_relation_definition fmt
        rule_opt;
      } as relation) =
   let pp_relation_prefix fmt () =
-    if is_operator then pp_print_string fmt (tok_str OPERATOR)
+    if is_operator then (
+      if is_variadic then fprintf fmt "%s " (tok_str VARIADIC);
+      pp_print_string fmt (tok_str OPERATOR))
     else
       fprintf fmt "%a%s" pp_relation_category category
         (relation_keyword_to_string property)
@@ -269,12 +272,19 @@ let pp_render_definition fmt ({ TypesRender.name; pointers } as def) =
     (pp_sep_list ~sep:", " pp_type_subset_pointer)
     pointers
 
+(** [pp_rule_render_definition fmt def] pretty-prints the rule-rendering
+    declaration [def], including its name and case path. *)
+let pp_rule_render_definition fmt { RuleRender.name; relation_name; path } =
+  fprintf fmt "%s %s %s = %s(%s);" (tok_str RENDER) (tok_str RULE) name
+    relation_name
+    (if Utils.string_is_empty path then "-" else path)
+
 let pp_elem fmt = function
   | Elem_Type def -> pp_type_definition fmt def
   | Elem_Relation def -> pp_relation_definition fmt def
   | Elem_Constant def -> pp_constant_definition fmt def
   | Elem_RenderTypes def -> pp_render_definition fmt def
-  | Elem_RenderRule _def -> ()
+  | Elem_RenderRule def -> pp_rule_render_definition fmt def
 
 let pp_spec fmt spec =
   pp_set_margin fmt 120;
