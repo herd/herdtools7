@@ -1,0 +1,13 @@
+(* diyone7 -arch AArch64 -variant vmsa -metadata false -oneloc Pa PosRW PteOA Rfi *)
+AArch64 CoRW1+pospapteoa-rfipteoapa
+Variant=vmsa
+{
+ int x[2]={1,1};
+ int y[2]={5,5};
+ 0:X0=x; 0:X3=PTE(x); 0:X4=(oa:PA(y));
+}
+ P0             ;
+ LDP W1,W2,[X0] ;
+ STR X4,[X3]    ;
+
+exists (0:X1=5 /\ 0:X2=5)
