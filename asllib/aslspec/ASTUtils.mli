@@ -1,5 +1,9 @@
 open AST
 
+val ordinary_elements : AST.source -> AST.t
+(** [ordinary_elements source] unwraps ordinary source elements in source order.
+*)
+
 val elem_name : elem -> string
 (** [elem_name elem] returns the name of the top-level element [elem]. *)
 

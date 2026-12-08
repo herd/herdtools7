@@ -286,7 +286,10 @@ let pp_elem fmt = function
   | Elem_RenderTypes def -> pp_render_definition fmt def
   | Elem_RenderRule def -> pp_rule_render_definition fmt def
 
+(** [pp_source_elem fmt elem] pretty-prints a source element. *)
+let pp_source_elem fmt (Elem_Ordinary elem) = pp_elem fmt elem
+
 let pp_spec fmt spec =
   pp_set_margin fmt 120;
   (* Set margin in terms of number of characters. *)
-  fprintf fmt "@[<b>%a@]" (pp_sep_list ~sep:"@.@." pp_elem) spec
+  fprintf fmt "@[<b>%a@]" (pp_sep_list ~sep:"@.@." pp_source_elem) spec
