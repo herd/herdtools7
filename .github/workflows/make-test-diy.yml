@@ -5,9 +5,14 @@ on:
   pull_request:
     paths:
       - 'VERSION.txt'
-      - 'version-gen.sh'
+      - 'dune'
+      - 'dune-project'
+      - 'herdtools7*.opam'
+      - 'asllib/dune-project'
+      - 'Makefile*'
       - 'gen/**'
       - 'lib/**'
+      - '.github/actions/setup-opam/**'
       - '.github/workflows/make-test-diy.yml'
 
 permissions: read-all

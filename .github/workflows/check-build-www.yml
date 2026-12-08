@@ -4,11 +4,22 @@ on:
   pull_request:
     paths:
       - 'VERSION.txt'
-      - 'version-gen.sh'
-      - '.github/workflows/check-build-www.yml'
-      - 'asllib/aslref.ml'
+      - 'dune'
+      - 'dune-project'
+      - 'herdtools7*.opam'
+      - 'asllib/**'
       - 'asllib/asllib-www/**'
+      - 'lib/**'
+      - 'herd/**'
+      - 'tools/dune'
+      - 'tools/cat2html.ml'
       - 'herd-www/**'
+      - 'catalogue/aarch64*/**'
+      - 'catalogue/bpf/**'
+      - 'catalogue/linux/**'
+      - 'catalogue/x86/**'
+      - '.github/actions/setup-opam/**'
+      - '.github/workflows/check-build-www.yml'
   workflow_dispatch:
     inputs:
       pr_number:
