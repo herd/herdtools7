@@ -22,6 +22,7 @@ open Printf
 module ScopeGen = ScopeGen.NoGen
 (* Atoms *)
 open Code
+open Dir
 open MemOrder
 let bellatom = false
 

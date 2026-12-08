@@ -1,0 +1,16 @@
+AArch64 Asym-LDADD-ZR
+Variant=memtag,asym
+
+{
+  uint64_t x=1;
+  [tag(x)]=:green;
+  0:X0=3;
+  0:X1=x:red;
+  0:X2=y;
+}
+P0;
+  L0: LDADD X0,XZR,[X1];
+  MOV X3,#1;
+  STR X3,[X2];
+exists (y=1 /\ fault(P0,TagCheck))
+

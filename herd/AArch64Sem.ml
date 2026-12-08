@@ -232,17 +232,11 @@ module Make
         | Some _ -> true
         | None -> false
 
-      let is_mte_sync dir =
-        let open Precision in
-        match C.mte_precision,dir with
-        | (Synchronous,_)|(Asymmetric,(Dir.R)) -> true
-        | (Asynchronous,_)|(Asymmetric,Dir.W) -> false
-
-      let mk_fault a dir annot ii ft msg =
+      let mk_fault ?(sync = true) a dir annot ii ft msg =
         let open FaultType.AArch64 in
         let fh = has_handler ii in
         let is_sync_exc_entry, ii, loc =
-          match ft, is_mte_sync dir with
+          match ft, sync with
           | Some FaultType.AArch64.TagCheck, false ->
             assert (C.variant Variant.MemTag) ;
             false, { ii with A.labels = Label.Set.empty }, None
@@ -1571,6 +1565,15 @@ module Make
         module Tagcheck : sig
           type t = private B.reg -> bool
 
+          type access = Direction of Dir.dirn | ReadModifyWrite
+
+          val fault : access -> Dir.dirn * bool
+          (** A tag fault's direction and whether it is synchronous. *)
+
+          val permission_direction : access -> Dir.dirn
+          (** An RMW needs write-side translation checks, including dirty
+              state. *)
+
           val always : t
 
           val never : t
@@ -1578,6 +1581,22 @@ module Make
           val unless_sp : t
         end = struct
           type t = B.reg -> bool
+
+          type access = Direction of Dir.dirn | ReadModifyWrite
+
+          let fault access =
+            let dir = match access with
+              | Direction dir -> dir
+              | ReadModifyWrite -> if mte_check_loads then Dir.R else Dir.W in
+            let open Precision in
+            let sync = match C.mte_precision,dir with
+              | Synchronous,_ | Asymmetric,Dir.R -> true
+              | Asynchronous,_ | Asymmetric,Dir.W -> false in
+            dir,sync
+
+          let permission_direction = function
+            | Direction dir -> dir
+            | ReadModifyWrite -> Dir.W
 
           let always _rA = true
 
@@ -1601,7 +1620,8 @@ module Make
               else
                 fun ma -> ma >>*= mexc
 
-        let lift_phy rA dir mop ma an ii mphy =
+        let lift_phy rA access mop ma an ii mphy =
+          let dir,sync = Tagcheck.fault access in
           let checked_op mpte_d a_virt =
             (* mpte_d - the event structure contains the data op up to the
                 branching effect with the outcome of the translation *)
@@ -1610,7 +1630,7 @@ module Make
               (* mtag - the event structure contains the tag op up to the
                   branching effect with the outcome of the tag comparison *)
               let mtag =
-                if is_mte_sync dir then
+                if sync then
                   mtag
                 else
                   let noact = M.mk_singleton_es Act.NoAction ii in
@@ -1622,8 +1642,8 @@ module Make
               (* mtag - the event structure contains the tag op up to the
                   branching effect with the outcome of the tag comparison *)
               let ft = Some FaultType.AArch64.TagCheck in
-              let mfault = mk_fault (Some a_virt) dir an ii ft None in
-              if is_mte_sync dir then
+              let mfault = mk_fault ~sync (Some a_virt) dir an ii ft None in
+              if sync then
                 let ma = M.para_bind_output_right mtag (fun _ -> mpte_d) in
                 lift_fault_sync mfault ii ma
               else
@@ -1660,21 +1680,22 @@ module Make
             fun (_,ipte) mpte -> M.choiceT (ipte.tagged_v)
               (checked_op mpte a_virt) (mphy mpte a_virt)
 
-        let lift_virt mop ma dir an ii branch =
+        let lift_virt mop ma access an ii branch =
+          let dir,sync = Tagcheck.fault access in
           let do_lift_virt a_virt ma =
             let mm = mop Access.VIR in
             let mok ma =
               let noact = M.mk_singleton_es Act.NoAction ii in
               let ma =
-                if is_mte_sync dir then
+                if sync then
                   ma
                 else
                   ma >>*== (fun a -> noact >>! a) in
               mm ma |> branch
             and mno ma =
               let ft = Some FaultType.AArch64.TagCheck in
-              let mfault = mk_fault (Some a_virt) dir an ii ft None in
-              if is_mte_sync dir then
+              let mfault = mk_fault ~sync (Some a_virt) dir an ii ft None in
+              if sync then
                 lift_fault_sync mfault ii ma
               else
                 let mfault = lift_fault_async mfault ii in
@@ -1717,7 +1738,7 @@ module Make
 (*
 Arguments:
 - rA:         Base address register.
-- dir:        Access direction (Dir.R for reads, Dir.W for writes).
+- access:     Data access, including both sides of an atomic RMW.
 - updatedb:   If true, update the Dirty Bit in table descriptors.
 - checked:    If true, perform memory tagging checks.
 - mop:        Function defining the memory operation.
@@ -1732,7 +1753,8 @@ Arguments:
 - domain:     Whether the translation is for data or instruction access.
 *)
       let do_lift_memop ?tag rA (* Base address register *)
-            dir updatedb checked mop perms ma mv an ii branch domain =
+            access updatedb checked mop perms ma mv an ii branch domain =
+        let dir = MTE.Tagcheck.permission_direction access in
         if morello then
           lift_morello mop perms ma mv dir an ii branch
         else
@@ -1749,12 +1771,12 @@ Arguments:
               else
                 mop Access.PHY ma |> branch in
             let mphy =
-              if checked then MTE.lift_phy rA dir mop ma an ii mphy
+              if checked then MTE.lift_phy rA access mop ma an ii mphy
               else mphy
             in
             lift_kvm tag dir updatedb mop ma an ii mphy branch domain
           else if checked then
-            let mop ma = MTE.lift_virt mop ma dir an ii branch in
+            let mop ma = MTE.lift_virt mop ma access an ii branch in
             if pac then lift_pac_virt mop ma dir an ii Fun.id domain else mop ma
           else if pac then
             lift_pac_virt (mop Access.VIR) ma dir an ii branch domain
@@ -1762,9 +1784,9 @@ Arguments:
             mop Access.VIR ma |> branch
 
       let lift_memop ?(tag = "") rA (* Base address register *)
-            dir updatedb checked mop perms ma mv an ii =
+            access updatedb checked mop perms ma mv an ii =
         let domain = DISide.Data in
-        do_lift_memop ~tag rA dir updatedb checked mop perms ma mv an ii
+        do_lift_memop ~tag rA access updatedb checked mop perms ma mv an ii
           (fun a -> a >>= M.ignore >>= B.next1T) domain
 
       (* Address translation instruction *)
@@ -1803,9 +1825,10 @@ Arguments:
         let tagchecked = (tagchecked :> B.reg -> bool) rA in
         let checked = mte_check_load tagchecked in
         let ma = mte_untag_address checked ma in
-        lift_memop ~tag:"LD" rA Dir.R false checked
+        let access = MTE.Tagcheck.Direction Dir.R in
+        lift_memop ~tag:"LD" rA access false checked
           (fun ac ma _mv -> (* value fake here *)
-            let memtag_sync = checked && (is_mte_sync Dir.R) in
+            let memtag_sync = checked && snd (MTE.Tagcheck.fault access) in
             if memtag_sync || Access.is_physical ac || pac then
               M.bind_ctrldata ma (mop ac)
             else
@@ -1818,9 +1841,10 @@ Arguments:
         let tagchecked = (tagchecked :> B.reg -> bool) rA in
         let checked = mte_check_store tagchecked in
         let ma = mte_untag_address tagchecked ma in
-        lift_memop ~tag:"ST" rA Dir.W true checked
+        let access = MTE.Tagcheck.Direction Dir.W in
+        lift_memop ~tag:"ST" rA access true checked
           (fun ac ma mv ->
-            let memtag_sync = memtag && (is_mte_sync Dir.W) in
+            let memtag_sync = memtag && snd (MTE.Tagcheck.fault access) in
             if pac || memtag_sync || (is_branching && Access.is_physical ac) then begin
               (* additional ctrl dep on address *)
               M.bind_ctrldata_data ma mv
@@ -1835,12 +1859,12 @@ Arguments:
           (to_perms "w" sz) ma mv an ii
 
 (* Atomic store *)
-      let do_str_atomic rA updatedb mop perms ma mv an ii =
+      let do_str_atomic access rA updatedb mop perms ma mv an ii =
         (* STXR, SWP and LSE atomic ops *)
         let tagchecked = (MTE.Tagcheck.unless_sp :> B.reg -> bool) rA in
         let checked = mte_check_store tagchecked in
         let ma = mte_untag_address tagchecked ma in
-        lift_memop rA Dir.W updatedb checked mop perms ma mv an ii
+        lift_memop rA access updatedb checked mop perms ma mv an ii
 
 (***********************)
 (* Memory instructions *)
@@ -2227,7 +2251,7 @@ Arguments:
         let an = match t with
           | YY -> Annot.EX
           | LY -> Annot.EXL in
-        do_str_atomic rd true
+        do_str_atomic (MTE.Tagcheck.Direction Dir.W) rd true
           (fun ac ma mv ->
             let must_fail =
               begin
@@ -2300,7 +2324,8 @@ Arguments:
         | RMW_A | RMW_AL -> A
 
       let swp sz rmw r1 r2 r3 ii =
-        do_str_atomic r3 true (* swp is a write for the purpose of DB *)
+        (* swp is a write for the purpose of DB *)
+        do_str_atomic MTE.Tagcheck.ReadModifyWrite r3 true
           (fun ac ma mv ->
             let noret = match r2 with | AArch64.ZR -> true | _ -> false in
             let r2 = mv
@@ -2325,7 +2350,8 @@ Arguments:
               (* Dir.W would force check for dbm bit:                  *)
               (* - if set then either update or not db bit per R_TXGHB *)
               (* - if unset raise Permission fault                     *)
-              lift ~tag:"FAIL" rn Dir.W updatedb checked mop (to_perms "rw" sz) ma mv an ii
+              lift ~tag:"FAIL" rn MTE.Tagcheck.ReadModifyWrite
+                updatedb checked mop (to_perms "rw" sz) ma mv an ii
           in
           if do_wb then
             do_action true checked ma
@@ -2369,7 +2395,8 @@ Arguments:
         M.altT (
           (* CAS succeeds and generates an Explicit Write Effect *)
           (* there must be an update to the dirty bit of the TTD *)
-          lift ~tag:"CAS" rn Dir.W true tagchecked mop_success (to_perms "rw" sz) ma mv an ii
+          lift ~tag:"CAS" rn MTE.Tagcheck.ReadModifyWrite
+            true tagchecked mop_success (to_perms "rw" sz) ma mv an ii
         )( (* CAS fails *)
           M.altT (
             (* CAS generates an Explicit Write Effect *)
@@ -2528,7 +2555,7 @@ Arguments:
           |A_ADD|A_EOR|A_SET|A_CLR|A_UMAX|A_UMIN -> M.unitT in
 
         let an = rmw_to_read rmw in
-        do_str_atomic rn true
+        do_str_atomic MTE.Tagcheck.ReadModifyWrite rn true
           (fun ac ma mv ->
             let noret = match rt with | ZR -> true | _ -> false in
             let op = match op with
@@ -3524,7 +3551,7 @@ Arguments:
               | AArch64Base.DC.I -> Dir.W
               | _ -> Dir.R in
             (* CMO by VA other than DC ZVA are Tag Unchecked *)
-            lift_memop rd dir false false
+            lift_memop rd (MTE.Tagcheck.Direction dir) false false
               (fun ac ma _mv -> (* value fake here *)
                 if Access.is_physical ac then
                   M.bind_ctrldata ma (mop ac)
@@ -3561,7 +3588,8 @@ Arguments:
             M.bind_ctrldata (ma >>| mv) _do_ldg
           else
             ma >>| mv >>= _do_ldg in
-        lift_memop rn Dir.R false false (fun ac ma mv -> do_ldg ac ma mv)
+        lift_memop rn (MTE.Tagcheck.Direction Dir.R) false false
+          (fun ac ma mv -> do_ldg ac ma mv)
         (to_perms "w" MachSize.S128) ma mv Annot.N ii
 
       type double = Once|Twice
@@ -3584,7 +3612,7 @@ Arguments:
           else
             (ma >>| mv) >>= fun (a,v) -> store a v
         in
-        lift_memop rn Dir.W true false (* Unchecked *)
+        lift_memop rn (MTE.Tagcheck.Direction Dir.W)  true false (* Unchecked *)
           mop (to_perms "w" MachSize.granule) ma mv Annot.N ii
 
       (* Wraps a tag access function in a write-back, conditional on the success of the access & indexing mode *)
@@ -3830,7 +3858,7 @@ Arguments:
       let gcsstr r1 r2 ii =
         let an = Annot.N in
         let mop ac a v = GCSSem.write ac an a v ii in
-        lift_memop r2 Dir.W true false
+        lift_memop r2 (MTE.Tagcheck.Direction Dir.W) true false
         (fun ac ma mv ->
           if is_branching && Access.is_physical ac then
             M.bind_ctrldata_data ma mv (fun a v -> mop ac a v)
@@ -3872,7 +3900,8 @@ Arguments:
             and* v = mv in
             let* () = do_gcs_write a v in
             B.nextSetT rA a_virt in
-        let m = lift_memop rA Dir.W true false mop (to_perms "w" quad) ma
+        let m = lift_memop rA (MTE.Tagcheck.Direction Dir.W) true false
+            mop (to_perms "w" quad) ma
           mv an ii in
         GCSSem.bind_data_gcspr m ii
 
@@ -3912,7 +3941,8 @@ Arguments:
             M.bind_ctrldata ma (do_gcs_read ac)
           else
             ma >>= do_gcs_read ac in
-        let m = do_lift_memop rA Dir.R false false mop (to_perms "r" quad) ma
+        let m = do_lift_memop rA (MTE.Tagcheck.Direction Dir.R) false false
+            mop (to_perms "r" quad) ma
           mzero an ii Fun.id DISide.Data in
         GCSSem.bind_data_gcspr m ii
 
@@ -3949,7 +3979,7 @@ Arguments:
               and* () = write_gcs_mem a in
               M.unitT () in
             M.unitT b in
-        let m = do_lift_memop rA Dir.W true false check_branch
+        let m = do_lift_memop rA (MTE.Tagcheck.Direction Dir.W) true false check_branch
             (to_perms "w" quad) ma mzero an ii Fun.id DISide.Data in
         (* Value writen to GCSPR depends on previous read *)
         let m = GCSSem.bind_data_gcspr m ii in
@@ -3989,7 +4019,7 @@ Arguments:
           else
             ma >>= do_gcs_read ac
         in
-        let m = do_lift_memop rA Dir.R false false mop
+        let m = do_lift_memop rA (MTE.Tagcheck.Direction Dir.R) false false mop
           (to_perms "r" quad) ma mv an ii Fun.id DISide.Data in
         let m = GCSSem.bind_data_gcspr m ii in
         let is_reg_read r e =
@@ -4084,14 +4114,15 @@ Arguments:
             )
           in
           let mv = read_reg_data rA ii in
-          let lift_memop ~tag rA dir updatedb checked mop perms ma mv an ii =
-            do_lift_memop ~tag rA dir updatedb checked mop perms ma mv an ii Fun.id DISide.Data in
+          let lift_memop ~tag rA access updatedb checked mop perms ma mv an ii =
+            do_lift_memop ~tag rA access updatedb checked mop perms ma mv an ii
+              Fun.id DISide.Data in
           do_cas_with MTE.Tagcheck.never lift_memop quad Annot.N r ma mv
             mop_success mop_fail_with_wb mop_fail_no_wb ii)
 
       let lift_gcs_access ii dir ma mop =
         let perm, updatedb = match dir with Dir.R -> "r", false | Dir.W -> "w", true in
-        do_lift_memop AArch64Base.ZR dir updatedb false
+        do_lift_memop AArch64Base.ZR (MTE.Tagcheck.Direction dir) updatedb false
           (fun ac ma _ ->
             let* v, ma = M.delay ma in
             mop (v, ac, ma))
@@ -5297,7 +5328,8 @@ Arguments:
             mop
             perms ma mv an ii =
         let domain = DISide.Instr in
-        do_lift_memop rA dir updatedb false mop perms ma mv an ii Fun.id domain
+        do_lift_memop rA (MTE.Tagcheck.Direction dir) updatedb false
+          mop perms ma mv an ii Fun.id domain
 
 (* Test all possible instructions, when appropriate *)
       let mk_mop_fetch exposed_page exposed_label test ii =

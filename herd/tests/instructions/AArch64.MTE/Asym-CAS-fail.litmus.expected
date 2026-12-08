@@ -1,0 +1,10 @@
+Test Asym-CAS-fail Allowed
+States 1
+[y]=0; Fault(P0:L0,x:red,TagCheck);
+No
+Witnesses
+Positive: 0 Negative: 3
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-CAS-fail Never 0 3
+Hash=8123ae8ef624a451533bb69a044e079e
+

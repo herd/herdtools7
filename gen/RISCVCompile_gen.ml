@@ -370,28 +370,28 @@ module Make(Cfg:Config) : XXXCompile_gen.S  =
         (* collapse the value `v` in event `e` to integer *)
         let value = Value.to_int e.v in
         begin match d,e.atom with
-        | Code.R,None ->
+        | Dir.R,None ->
             let r,init,cs,st = LOAD.emit_load AV.Rlx st p init loc in
             Some r,init,cs,st
-        | Code.R,Some (MO mo) ->
+        | Dir.R,Some (MO mo) ->
             let r,init,cs,st = LOAD.emit_load mo st p init loc  in
             Some r,init,cs,st
-        | Code.R,Some (Atomic (mo1,mo2)) ->
+        | Dir.R,Some (Atomic (mo1,mo2)) ->
             let r,init,cs,st = emit_lda mo1 mo2 st p init loc  in
             Some r,init,cs,st
-        | Code.R,Some (Mixed (sz,o)) ->
+        | Dir.R,Some (Mixed (sz,o)) ->
             let r,init,cs,st = emit_load_mixed sz o st p init loc in
             Some r,init,cs,st
-        | Code.W,None ->
+        | Dir.W,None ->
             let init,cs,st = STORE.emit_store AV.Rlx st p init loc value in
             None,init,cs,st
-        | Code.W,(Some (MO mo)) ->
+        | Dir.W,(Some (MO mo)) ->
             let init,cs,st = STORE.emit_store mo st p init loc value in
             None,init,cs,st
-        | Code.W,Some (Atomic (mo1,mo2)) ->
+        | Dir.W,Some (Atomic (mo1,mo2)) ->
             let r,init,cs,st = emit_sta mo1 mo2 st p init loc value in
             Some r,init,cs,st
-        | Code.W,Some (Mixed (sz,o)) ->
+        | Dir.W,Some (Mixed (sz,o)) ->
             let init,cs,st = emit_store_mixed sz o st p init loc value in
             None,init,cs,st
         end
@@ -459,23 +459,23 @@ module Make(Cfg:Config) : XXXCompile_gen.S  =
       | None,_ -> Warn.fatal "TODO"
       | Some d,Data loc ->
           begin match d,e.atom with
-          | Code.R,None ->
+          | Dir.R,None ->
               let r,init,cs,st = LOAD.emit_load_idx AV.Rlx st p init loc r2 in
               Some r,init, Instruction c::cs,st
-          | Code.R,Some (MO mo) ->
+          | Dir.R,Some (MO mo) ->
               let r,init,cs,st = LOAD.emit_load_idx mo st p init loc r2 in
               Some r,init, Instruction c::cs,st
-          | Code.R,Some (Atomic (mo1,mo2)) ->
+          | Dir.R,Some (Atomic (mo1,mo2)) ->
               let r,init,cs,st = emit_lda_idx mo1 mo2  st p init loc r2 in
               Some r,init, Instruction c::cs,st
-          | Code.W,None ->
+          | Dir.W,None ->
               let init,cs,st =
                 STORE.emit_store_idx AV.Rlx st p init loc r2 value in
               None,init,Instruction c::cs,st
-          | Code.W,Some (MO mo) ->
+          | Dir.W,Some (MO mo) ->
               let init,cs,st = STORE.emit_store_idx mo st p init loc r2 value in
               None,init,Instruction c::cs,st
-          | Code.W,Some (Atomic (mo1,mo2)) ->
+          | Dir.W,Some (Atomic (mo1,mo2)) ->
               let r,init,cs,st = emit_sta_idx mo1 mo2 st p init loc r2 value in
               Some r,init,Instruction c::cs,st
           | _,Some (Mixed _) ->
@@ -497,8 +497,8 @@ module Make(Cfg:Config) : XXXCompile_gen.S  =
     let emit_access_dep_data st p init e  r1 =
       match e.dir,e.loc with
       | None,_ -> Warn.fatal "TODO"
-      | Some Code.R,_ -> Warn.fatal "data dependency to load"
-      | Some Code.W,Data loc ->
+      | Some Dir.R,_ -> Warn.fatal "data dependency to load"
+      | Some Dir.W,Data loc ->
           let r2,st = next_reg st in
           let cs2 =
             [Instruction (calc0 r2 r1) ;

@@ -14,6 +14,6 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
-type dirn = R | W
+type dirn = W | R
 
 let pp_dirn d = match d with R -> "R" | W -> "W"

@@ -31,7 +31,7 @@ module type S = sig
 
   open Code
 
-  val orders : fence -> dir -> dir -> bool
+  val orders : fence -> Dir.dirn -> Dir.dirn -> bool
   val var_fence : (fence -> 'a -> 'a) -> 'a -> 'a
 
 (* Dependencies *)

@@ -17,6 +17,7 @@
 open Gen_common
 
 open Code
+open Dir
 
 module type Config = sig
   include XXXCompile_gen.Config

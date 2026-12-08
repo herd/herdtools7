@@ -1,0 +1,10 @@
+Test Asym-LDADD-ZR-store-only Allowed
+States 1
+[y]=1; Fault(P0,TagCheck);
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition exists ([y]=1 /\ fault(P0,TagCheck))
+Observation Asym-LDADD-ZR-store-only Always 1 0
+Hash=102d1939db4f8db0622908abf483b753
+

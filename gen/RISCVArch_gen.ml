@@ -57,8 +57,8 @@ module Make
    let applies_atom a d = match a with
    | MO mo ->
        begin match mo,d with
-       | (Acq,Code.W)|(Rel,Code.R) -> false
-       | (Rel, Code.W)|(Acq, Code.R)
+       | (Acq,Dir.W)|(Rel,Dir.R) -> false
+       | (Rel, Dir.W)|(Acq, Dir.R)
        | ((Rlx|AcqRel), _) -> true
        | Sc,_ -> assert false
        end
@@ -177,18 +177,18 @@ module Make
 
    let applies r d = match r,d with
    | (IORW|RW),_
-   | (IR|R),Code.R
-   | (OW|W),Code.W
+   | (IR|R),Dir.R
+   | (OW|W),Dir.W
      -> true
-   | (W|OW),Code.R
-   | (R|IR),Code.W
+   | (W|OW),Dir.R
+   | (R|IR),Dir.W
      -> false
 
    let orders f d1 d2 = match f with
    | FenceI -> false
    | FenceTSO ->
        begin match d1,d2 with
-       | Code.W,Code.R -> false
+       | Dir.W,Dir.R -> false
        | _,_ -> true
        end
    | Fence (r1,r2) -> applies r1 d1 && applies r2 d2
