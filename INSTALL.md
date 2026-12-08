@@ -10,6 +10,10 @@ Then, to get the newest version:
     % opam update
     % opam upgrade
 
+By default, the ASL feature is not available, to install it:
+
+    % opam install herdtools7-asl-pseudocode herdtools7
+
 Source build
 ============
 
@@ -21,6 +25,7 @@ Requirements
 - menhir (version >= 20231231)
 - zarith
 - logs
+- Python (version >= 3.9)
 
 We strongly recommend to have this base software installed through the opam
 package manager. This means an opam switch needs to be prepared before
