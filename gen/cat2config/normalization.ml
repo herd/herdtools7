@@ -106,7 +106,9 @@ module Make (NF : S) : sig
 
          [ (nf1, exp1); (nf2, exp2); ...; (nfn; expn) ]
 
-     where nf_i is the normal form of exp_i for all i.
+     where nf_i is the normal form of exp_i for all i. Explicit unions within
+     sequences, intersections and identity sets are also distributed into
+     separate components; named bindings are unfolded within each component.
    *)
   val find_opt : string -> nf_map -> (NF.rel_nf * AST.exp) list option
 end = struct
@@ -154,10 +156,7 @@ end = struct
           else set_union_l nfs
       | Op (_, Inter, expl) -> set_inter_l (List.map go expl)
       | Op (_, Diff, [ e1; e2 ]) -> set_diff (go e1) (go e2)
-      | Op1 (_, Comp, exp) ->
-          let nf = go exp in
-          let res = set_comp nf in
-          res
+      | Op1 (_, Comp, exp) -> set_comp (go exp)
       | App (_, fn, e) -> (
           match fn with
           | Var (_, v) when v = "domain" ->
@@ -213,6 +212,11 @@ end = struct
       | Op1 (_, ToId, exp) ->
           to_id (normalize_set ~config ~env ~name ~is_recursive exp)
       | Op1 (_, Inv, exp) -> inv (go exp)
+      | Op1 (_, Comp, App (_, Var (_, "intervening"), _)) -> begin
+          match parse_rel_id "intervening" with
+          | Some nf -> nf
+          | None -> assert false
+        end
       | Op1 (_, Comp, _) -> raise (NormalizationError (Exp_not_supported e))
       | Op1 (_, Plus, exp) -> unroll config.unroll_depth (go exp)
       | Op1 (_, Star, exp) ->
@@ -267,6 +271,26 @@ end = struct
 
   let find_opt = StringMap.find_opt
 
+  (* Split explicit source choices without unfolding named relations such as ca.
+     Each combination is translated and folded as a separate component. *)
+  let rec source_clauses = function
+    | AST.Op (_, AST.Union, expl) -> List.concat_map source_clauses expl
+    | AST.Op (loc, ((AST.Seq | AST.Inter) as op), expl) ->
+        let combinations =
+          List.fold_right
+            (fun e rest ->
+              List.concat_map (fun e -> List.map (fun rest -> e :: rest) rest)
+                (source_clauses e))
+            expl [[]] in
+        List.map (fun items ->
+          let loc = if items = expl then loc else { loc with TxtLoc.loc_ghost = true } in
+          AST.Op (loc, op, items)) combinations
+    | AST.Op1 (loc, AST.ToId, e) ->
+        List.map (fun item ->
+          let loc = if item = e then loc else { loc with TxtLoc.loc_ghost = true } in
+          AST.Op1 (loc, AST.ToId, item)) (source_clauses e)
+    | e -> [e]
+
   (* Assumes that the order of let-definitions in `bindings` is that of
      the source cat file. This is important to properly scope bindings in
      the presence of shadowing. *)
@@ -294,11 +318,7 @@ end = struct
           match parse_rel_id name with
           | Some nf -> [ (nf, b.body) ]
           | None ->
-              let expl =
-                match b.body with
-                | AST.Op (_, AST.Union, expl) -> expl
-                | e -> [ e ]
-              in
+              let expl = source_clauses b.body in
               List.filter_map
                 (fun e ->
                   try
