@@ -22,7 +22,7 @@ end
 type t
 (** A processed and validated specification. *)
 
-val from_ast : AST.t -> t
+val from_ast : AST.source -> t
 (** [from_ast ast] converts an AST into a validated specification. Performs all
     correctness checks, and raises [SpecError] if any fail. *)
 

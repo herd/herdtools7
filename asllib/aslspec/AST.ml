@@ -919,3 +919,9 @@ type elem =
 
 type t = elem list
 (** A specification is a list of top-level elements. *)
+
+(** Parsed source elements before preprocessing. *)
+type source_elem = Elem_Ordinary of elem
+
+type source = source_elem list
+(** Parsed source before preprocessing. *)

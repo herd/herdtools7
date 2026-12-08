@@ -3764,7 +3764,9 @@ let prepend_ast_with_builtins ast id_to_defining_node =
     Parsing.parse_spec_from_string ~spec:Builtins.builtin_spec_str
       ~filename:"builtins.ml"
   in
-  let builtin_ast = SubstituteTypeParameters.resolve builtin_ast in
+  let builtin_ast =
+    ordinary_elements builtin_ast |> SubstituteTypeParameters.resolve
+  in
   List.fold_right
     (fun elem acc_elems ->
       let elem_name = ASTUtils.elem_name elem in
@@ -3816,6 +3818,7 @@ let remove_bottom_constant spec =
   { spec with ast }
 
 let from_ast ast =
+  let ast = ordinary_elements ast in
   let spec = make_spec_with_builtins ast in
   let () = Check.check_no_undefined_ids spec in
   let () = Check.check_relation_outputs spec in
