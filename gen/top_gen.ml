@@ -779,6 +779,21 @@ let opt_coherence = function
               if A.LocMap.mem location type_env then type_env
               else A.LocMap.add location global_typ type_env)
             type_env globals in
+        let type_env =
+          if do_kvm then
+            (* Physical backing locations inherit the complete virtual layout. *)
+            C.fold
+              (fun n env -> match n.C.evt.C.loc,n.C.evt.C.pa with
+              | Data loc,Data pa when loc <> pa ->
+                  let source = A.Location.Location_global loc
+                  and target = A.Location.Location_global pa in
+                  begin match A.LocMap.find_opt source type_env with
+                  | Some typ -> A.LocMap.add target typ env
+                  | None -> env
+                  end
+              | _ -> env)
+              cycle type_env
+          else type_env in
         (* Collect positive [Fault] and negative [~Fault] conditions. *)
         let faults =
           let get_faults nodes =
