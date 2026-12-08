@@ -5,10 +5,6 @@ open ASTUtils
     location [loc]. *)
 let spec_error loc msg = raise (SpecError { loc; msg })
 
-(** [spec_error loc msg] raises a [SpecError] with a message [msg] and source
-    location [loc]. *)
-let spec_error loc msg = spec_error loc msg
-
 (** [spec_error_loc_of_expr expr msg] raises a [SpecError] with a message [msg]
     and the source location of [expr]. *)
 let spec_error_loc_of_expr expr msg =
