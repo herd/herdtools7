@@ -109,7 +109,7 @@ let pp_sd_macro = function
 
 let pp_dir_macro = function
 | None -> "*"
-| Some d -> pp_dir d
+| Some d -> Dir.pp_dirn d
 
 let is_same_loc = function
   | Same -> true
@@ -135,7 +135,7 @@ let expand_sd_macro sd f r = match sd with
 | Some sd -> f sd r
 
 let expand_dir_macro d f r = match d with
-| None -> f W (f R r)
+| None -> f Dir.W (f Dir.R r)
 | Some d -> f d r
 
 (* Macro components for location: `None` represents any Same/Diff location. *)
@@ -144,7 +144,7 @@ let fold_sd_macro_component f r =
 
 (* Macro components for direction: `None` represents any R/W direction. *)
 let fold_dir_macro_component f r =
-  f None (f (Some W) (f (Some R) r))
+  f None (f (Some Dir.W) (f (Some Dir.R) r))
 
 (* Fold over Same/Diff and direction macro forms, keeping only names with at
    least one wildcard component.  The `choices` argument passed to `f` is the

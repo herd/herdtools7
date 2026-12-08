@@ -828,7 +828,7 @@ let fold_tedges f r =
       k
 
   let add_strong_fence_alias sd d1 d2 f k =
-    let name = sprintf "Fence%s%s%s" (pp_sd sd) (pp_dir d1) (pp_dir d2) in
+    let name = sprintf "Fence%s%s%s" (pp_sd sd) (Dir.pp_dirn d1) (Dir.pp_dirn d2) in
     let edge = plain_edge (Fenced (F.strong,sd,Dir d1,Dir d2)) in
     f name [[edge]] k
 
@@ -879,7 +879,7 @@ let fold_tedges f r =
   let add_default_dp_alias tag dpo sd d f k = match dpo with
   | None -> k
   | Some dp ->
-      let name = sprintf "%s%s%s" tag (pp_sd sd) (pp_dir d) in
+      let name = sprintf "%s%s%s" tag (pp_sd sd) (Dir.pp_dirn d) in
       f name [[plain_edge (Dp (dp,sd,Dir d))]] k
 
   let fold_edge_legacy_aliases f k =

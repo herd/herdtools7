@@ -219,7 +219,7 @@ and type edge = E.edge
             let add_fence_cumulativity_alias tag make_relax fe sd d1 d2 =
               let name =
                 sprintf "%s%s%s%s%s"
-                  tag (F.pp_fence fe) (pp_sd sd) (pp_dir d1) (pp_dir d2) in
+                  tag (F.pp_fence fe) (pp_sd sd) (Dir.pp_dirn d1) (Dir.pp_dirn d2) in
               add_legacy_syntax name [make_relax fe sd (Dir d1) (Dir d2)] in
             fold_sd
               (fun sd () ->
