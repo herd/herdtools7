@@ -47,22 +47,18 @@ jobs:
       - name: Set up OCaml
         uses: ./.github/actions/setup-opam
         with:
-          ocaml-compiler: dune,zarith,menhir,conf-which,feat,qcheck,re,logs,cmdliner
+          ocaml-compiler: "5"
           install-dependencies: "false"
 
       - name: Install BNFC
-        run: sudo apt-get install --quiet --yes bnfc
+        run: sudo apt-get install bnfc
 
-      - name: Install herdtools and carpenter dependencies
-        run: opam install dune dune-site zarith menhir feat qcheck re logs cmdliner
+      - name: Install OCaml dependencies
+        run: |
+          # dune generates asllib/aslref.opam
+          opam install dune
+          opam install ./asllib/aslref.opam --deps-only
+          opam install feat
 
-      - run: opam exec -- make build DUNE_PROFILE=dev
-
-      - run: opam exec -- make test DUNE_PROFILE=dev
-
-      - run: opam exec -- make test-bnfc DUNE_PROFILE=dev
-
-      - run: |
-          opam exec -- dune build asllib/aslref.opam
-          opam pin asllib
-          opam install aslref .
+      - name: Run BNFC tests
+        run: opam exec -- dune runtest asllib/menhir2bnfc
