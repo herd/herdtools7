@@ -28,7 +28,7 @@ let check_balanced_braces loc s =
     raise (SpecError {loc; msg })
 %}
 
-%type <AST.t> spec
+%type <AST.source> spec
 %start spec
 
 %token EOF
@@ -192,7 +192,9 @@ let list1(x) :=
 (* Actual AST rules                         *)
 (* ---------------------------------------- *)
 
-let spec := elems=terminated(list(terminated(elem, SEMI)), EOF); { elems }
+let spec := elems=terminated(list(terminated(source_elem, SEMI)), EOF); { elems }
+
+let source_elem := definition=elem; { Elem_Ordinary definition }
 
 let elem :=
     | type_definition

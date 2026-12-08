@@ -108,7 +108,8 @@ let execute config =
   in
   if config.pp then pp_std ast;
   let spec = Spec.from_ast ast in
-  if config.pp_spec then pp_std (Spec.elements spec);
+  if config.pp_spec then
+    pp_std (List.map (fun elem -> AST.Elem_Ordinary elem) (Spec.elements spec));
   let _render =
     if config.render then (
       let generated_macros_filename = !arg_render_filename in

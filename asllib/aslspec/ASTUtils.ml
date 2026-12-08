@@ -1,5 +1,10 @@
 open AST
 
+(** [ordinary_elements source] returns the ordinary elements of [source] in
+    source order. *)
+let ordinary_elements source =
+  List.map (fun (Elem_Ordinary elem) -> elem) source
+
 let elem_name = function
   | Elem_Type { Type.name }
   | Elem_Relation { Relation.name }
