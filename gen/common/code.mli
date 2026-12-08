@@ -53,7 +53,7 @@ val equal_extr : extr -> extr -> bool
 val pp_ie : ie -> string
 val pp_extr : extr -> string
 val pp_sd : sd -> string
-val pp_dir_macro : dir option -> string
+val pp_dir_macro : Dir.dirn option -> string
 val pp_sd_macro : sd option -> string
 val seq_sd : sd -> sd -> sd
 val is_same_loc : sd -> bool
@@ -62,11 +62,11 @@ val fold_ie : (ie -> 'a -> 'a) -> 'a -> 'a
 val fold_sd : (sd -> 'a -> 'a) -> 'a -> 'a
 val fold_sd_extr_extr : (sd -> extr -> extr -> 'a -> 'a) -> 'a -> 'a
 val expand_sd_macro : sd option -> (sd -> 'a -> 'a) -> 'a -> 'a
-val expand_dir_macro : dir option -> (dir -> 'a -> 'a) -> 'a -> 'a
+val expand_dir_macro : Dir.dirn option -> (Dir.dirn -> 'a -> 'a) -> 'a -> 'a
 val fold_sd_extr_macros :
-  (sd option -> dir option -> (sd * dir) list -> 'a -> 'a) -> 'a -> 'a
+  (sd option -> Dir.dirn option -> (sd * Dir.dirn) list -> 'a -> 'a) -> 'a -> 'a
 val fold_sd_extr_extr_macros :
-  (sd option -> dir option -> dir option -> (sd * dir * dir) list -> 'a -> 'a) -> 'a -> 'a
+  (sd option -> Dir.dirn option -> Dir.dirn option -> (sd * Dir.dirn * Dir.dirn) list -> 'a -> 'a) -> 'a -> 'a
 
 type check =
   | Default | Sc | Uni | Thin | Critical | Free
