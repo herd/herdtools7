@@ -3,14 +3,21 @@ name: Run BNFC dependent tests
 on:
   pull_request:
     paths:
-      - 'VERSION.txt'
-      - 'version-gen.sh'
-      - '.github/workflows/menhir2bnfc.yml'
+      - 'asllib/VERSION.txt'
+      - 'asllib/aslref.opam'
+      - 'asllib/dune'
+      - 'asllib/dune-project'
       - 'asllib/menhir2bnfc/**'
-      - 'asllib/Parser.mly'
-      - 'asllib/Lexer.mll'
-      - 'asllib/Tokens.mly'
+      - 'asllib/*.ml'
+      - 'asllib/*.mli'
+      - 'asllib/*.mll'
+      - 'asllib/*.mly'
+      - 'asllib/parser_errors.messages'
       - 'asllib/**.asl'
+      - 'dune'
+      - 'dune-project'
+      - '.github/actions/setup-opam/**'
+      - '.github/workflows/menhir2bnfc.yml'
   # push:
   workflow_dispatch:
   schedule:

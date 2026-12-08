@@ -4,9 +4,21 @@ on:
   pull_request:
     paths:
       - 'VERSION.txt'
-      - 'version-gen.sh'
-      - "Makefile.aarch64"
+      - 'dune'
+      - 'dune-project'
+      - 'herdtools7*.opam'
+      - 'Makefile*'
+      - 'catalogue/aarch64/tests/**'
+      - 'catalogue/aarch64-cas/tests/**'
+      - 'catalogue/aarch64-faults/tests/**'
+      - 'catalogue/aarch64-ifetch/tests/**'
+      - 'catalogue/aarch64-MTE/tests/**'
+      - 'catalogue/aarch64-VMSA/tests/**'
+      - 'catalogue/x86_64/tests/**'
+      - '.github/actions/setup-opam/**'
       - ".github/workflows/run-litmus.yml"
+      - 'internal/**'
+      - 'lib/**'
       - "litmus/**"
       - "herd/tests/instructions/AArch64.kvm/**"
   schedule:
