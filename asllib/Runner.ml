@@ -25,7 +25,7 @@
 
 open Typing
 
-type file_type = NormalV1 | NormalV0 | PatchV1 | PatchV0
+type file_type = NormalV1 | NormalV0 | PatchV1 | PatchV0 | PrimitivesV1
 type lisp_format = Readable | Compact
 
 type args = {
@@ -104,12 +104,23 @@ let run (args : args) : int =
       let version =
         match ft with
         | NormalV0 | PatchV0 -> `ASLv0
-        | NormalV1 | PatchV1 -> `ASLv1
+        | NormalV1 | PatchV1 | PrimitivesV1 -> `ASLv1
       in
       let this_ast = Builder.from_file ~parser_config version fname in
       match ft with
       | NormalV0 | NormalV1 -> List.rev_append this_ast ast
       | PatchV1 | PatchV0 -> ASTUtils.patch ~src:ast ~patches:this_ast
+      | PrimitivesV1 ->
+          let to_primitive (decl : AST.decl) =
+            match decl.desc with
+            | D_Func ({ body = SB_ASL _; _ } as func) ->
+                {
+                  decl with
+                  desc = AST.D_Func (ASTUtils.func_to_primitive func);
+                }
+            | _ -> decl
+          in
+          List.rev_append (List.map to_primitive this_ast) ast
     in
     List.fold_right folder args.files []
   in
