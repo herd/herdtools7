@@ -3,7 +3,9 @@ open AST
 (** [ordinary_elements source] returns the ordinary elements of [source] in
     source order. *)
 let ordinary_elements source =
-  List.map (fun (Elem_Ordinary elem) -> elem) source
+  List.filter_map
+    (function Elem_Ordinary elem -> Some elem | Elem_Grammar _ -> None)
+    source
 
 let elem_name = function
   | Elem_Type { Type.name }

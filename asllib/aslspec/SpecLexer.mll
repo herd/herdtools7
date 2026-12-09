@@ -3,6 +3,19 @@ open SpecParser (* The type token is defined in SpecParser.mli *)
 
 exception Error of string
 
+(** [check_reserved_identifier lexbuf id] raises [AST.SpecError] at the lexeme's
+    location if [id] starts with [AST.reserved_prefix]. *)
+let check_reserved_identifier lexbuf id =
+  let prefix = AST.reserved_prefix in
+  if String.starts_with ~prefix id then
+    let loc =
+      {
+        AST.start_pos = Lexing.lexeme_start_p lexbuf;
+        end_pos = Lexing.lexeme_end_p lexbuf;
+      }
+    in
+    Error.reserved_identifier loc ~prefix id
+
 let count_new_lines str =
   let count = ref 0 in
   String.iter (fun c -> if c = '\n' then incr count) str;
@@ -37,9 +50,11 @@ rule token = parse
     | "constant"            { CONSTANT }
     | "constants_set"       { CONSTANTS_SET }
     | "function"            { FUNCTION }
+    | "grammar"             { GRAMMAR }
     | "if"                  { IF }
     | "in"                  { IN }
     | "INDEX"               { INDEX }
+    | "let"                 { LET }
     | "else"                { ELSE }
     | "list0"               { LIST0 }
     | "list1"               { LIST1 }
@@ -60,6 +75,7 @@ rule token = parse
     | "variadic"            { VARIADIC }
     (* attributes *)
     | "@associative"         { ASSOCIATIVE }
+    | "@case"                { AT_CASE }
     | "@custom"              { CUSTOM }
     | "@math_macro"          { MATH_MACRO }
     | "@math_layout"         { MATH_LAYOUT }
@@ -69,6 +85,11 @@ rule token = parse
     | "@short_circuit_macro" { SHORT_CIRCUIT_MACRO }
     | "@typecast"            { TYPECAST }
     | "@no_lhs_hypertargets" { NO_LHS_HYPERTARGETS }
+
+    (* Grammar declarations and Menhir-style inline definitions/bindings. *)
+    | "%token"              { PERCENT_TOKEN }
+    | "=="                  { EQ_EQ }
+    | '~'                   { TILDE }
 
     (* Punctuation and operators *)
     | '.'            { DOT }
@@ -104,7 +125,10 @@ rule token = parse
     | ">"            { GT }
     | "!="           { NEQ }
 
-    | identifier as lxm { IDENTIFIER(lxm) }
+    | identifier as lxm {
+        check_reserved_identifier lexbuf lxm;
+        IDENTIFIER(lxm)
+      }
     | latex_macro as lxm { LATEX_MACRO(lxm) }
 
     | eof            { EOF }

@@ -8,6 +8,54 @@
   $ aslspec expressions_correct.spec
   $ aslspec symbol_names.spec --render
 
+# Identifiers beginning with Spec_ are reserved.
+  $ aslspec reserved_identifier.bad
+  Syntax Error: reserved_identifier.bad:1:9: Identifier Spec_Custom uses the reserved prefix Spec_.
+  [1]
+
+# Undeclared nonterminals remain errors.
+  $ aslspec grammar_undefined_symbol.bad
+  Specification Error: grammar_undefined_symbol.bad:2:20: Undefined reference to missing in use
+  [1]
+
+# Parameterised nonterminals require arguments, including nested ones and forward references.
+  $ aslspec grammar_missing_argument.bad
+  Specification Error: grammar_missing_argument.bad:2:20: Parameterised nonterminal wrapped requires an argument.
+  [1]
+  $ aslspec grammar_missing_nested_argument.bad
+  Specification Error: grammar_missing_nested_argument.bad:3:28: Parameterised nonterminal wrapped requires an argument.
+  [1]
+
+# Non-parameterised nonterminals do not accept arguments.
+  $ aslspec grammar_unexpected_argument.bad
+  Specification Error: grammar_unexpected_argument.bad:3:23: Type Spec_Nonterminal_plain is not a parameterized type, but is used as one
+  [1]
+
+# Tokens and nonterminals share the grammar namespace.
+  $ aslspec grammar_duplicate_symbol.bad
+  Specification Error: grammar_duplicate_symbol.bad:3:3: Duplicate definition of value
+  [1]
+
+# Result types are required, including on temporary placeholders.
+  $ aslspec grammar_missing_result_type.bad
+  Syntax Error: grammar_missing_result_type.bad:2:13: Syntax error at grammar_missing_result_type.bad line 2 column 13
+  [1]
+
+# Payload tokens require bindings.
+  $ aslspec grammar_missing_binding.bad
+  Specification Error: grammar_missing_binding.bad:3:23: Grammar symbol INT_LIT requires a binding.
+  [1]
+
+# Payload-free tokens must be unbound.
+  $ aslspec grammar_unexpected_binding.bad
+  Specification Error: grammar_unexpected_binding.bad:3:23: Token LPAR has no payload and cannot be bound.
+  [1]
+
+# Production binding names are unique, including implicit names.
+  $ aslspec grammar_duplicate_binding.bad
+  Specification Error: grammar_duplicate_binding.bad:3:37: Duplicate binding of INT_LIT
+  [1]
+
 # With --debug, rendering reports the generated files.
   $ aslspec hello.spec --render-debug debug.tex --debug
   Generated LaTeX macros into generated_macros.tex
@@ -19,6 +67,7 @@
   $ aslspec pretty_print.spec --pp > tmp.spec && aslspec tmp.spec
   $ aslspec symbol_names.spec --pp > tmp.spec && aslspec tmp.spec
   $ aslspec symbol_registrations.spec --pp > tmp.spec && aslspec tmp.spec
+  $ aslspec grammar.spec --pp > tmp.spec && aslspec tmp.spec
 
 # Test that --pp is idempotent
   $ aslspec typedefs.spec --pp > tmp1.spec; aslspec tmp1.spec --pp > tmp2.spec; diff --ignore-all-space tmp1.spec tmp2.spec
@@ -26,6 +75,7 @@
   $ aslspec pretty_print.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
   $ aslspec symbol_names.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
   $ aslspec symbol_registrations.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
+  $ aslspec grammar.spec --pp > tmp1.spec && aslspec tmp1.spec --pp > tmp2.spec && diff --ignore-all-space tmp1.spec tmp2.spec
 
 # Attribute syntax, round trips, and the negated hyperlink-target flag
   $ aslspec attributes.spec --render-out attributes.tex
@@ -34,9 +84,8 @@
   $ diff -w attributes.tex roundtrip.tex
 
 # A constant initializer accepts at most one layout attribute.
-  $ printf 'constant c = True @math_layout _ @math_layout _;\n' > invalid.spec
-  $ aslspec invalid.spec
-  Syntax Error: invalid.spec:1:34: Syntax error at invalid.spec line 1 column 34
+  $ aslspec constant_duplicate_layout.bad
+  Syntax Error: constant_duplicate_layout.bad:1:34: Syntax error at constant_duplicate_layout.bad line 1 column 34
   [1]
 
   $ aslspec unmatched_prose_var.spec
