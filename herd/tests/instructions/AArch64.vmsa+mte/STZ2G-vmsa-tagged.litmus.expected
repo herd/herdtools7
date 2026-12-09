@@ -1,0 +1,11 @@
+Test STZ2G-vmsa-tagged Required
+States 1
+x={0,0,0,0}; [tag(x)]=:red; [tag(x+16)]=:red; ~Fault(P0:L0,x);
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Flag combining-vmsa-and-memtag-is-not-supported
+Condition forall (x={0,0,0,0} /\ [tag(x)]=:red /\ [tag(x+16)]=:red /\ not (fault(P0:L0,x)))
+Observation STZ2G-vmsa-tagged Always 1 0
+Hash=5ec6b5d2ef3f35546bcd6984ce6c74e5
+
