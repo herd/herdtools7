@@ -39,6 +39,34 @@ let undefined_element loc id =
 let duplicate_definition loc id =
   spec_error loc @@ Format.asprintf "Duplicate definition of %s" id
 
+(** [missing_grammar_argument loc name] reports an application of the
+    parameterised nonterminal [name] without its argument at [loc]. *)
+let missing_grammar_argument loc name =
+  spec_error loc
+  @@ Format.asprintf "Parameterised nonterminal %s requires an argument." name
+
+(** [missing_grammar_binding loc name] reports an unbound payload token or
+    nonterminal [name] at [loc]. *)
+let missing_grammar_binding loc name =
+  spec_error loc @@ Format.asprintf "Grammar symbol %s requires a binding." name
+
+(** [unexpected_grammar_binding loc name] reports a binding on a payload-free
+    token [name] at [loc]. *)
+let unexpected_grammar_binding loc name =
+  spec_error loc
+  @@ Format.asprintf "Token %s has no payload and cannot be bound." name
+
+(** [duplicate_grammar_binding loc name] reports a repeated production binding
+    [name] at [loc]. *)
+let duplicate_grammar_binding loc name =
+  spec_error loc @@ Format.asprintf "Duplicate binding of %s" name
+
+(** [reserved_identifier loc ~prefix name] reports that [name] starts with a
+    reserved [prefix] at source location [loc]. *)
+let reserved_identifier loc ~prefix name =
+  spec_error loc
+  @@ Format.asprintf "Identifier %s uses the reserved prefix %s." name prefix
+
 let unmatched_variables_in_template loc template unmatched_vars =
   spec_error loc
   @@ Format.asprintf

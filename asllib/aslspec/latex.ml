@@ -30,7 +30,7 @@ let to_math_mode str = Printf.sprintf "$%s$" str
 let spec_var_to_template_var var_str = "{" ^ var_str ^ "}"
 let ignore_macro = "\\Ignore"
 
-type font_type = Text | TextTT | TextSF | TextSC | TextIT
+type font_type = Text | TextTT | TextSF | TextSC | TextIT | TextBF
 
 (** [pp_one_arg_macro macro_name pp_arg fmt arg] renders a LaTeX macro named
     [macro_name] with one argument [arg], which is formatted using [pp_arg]. *)
@@ -62,6 +62,7 @@ let spec_var_to_latex_var ~font_type var_str =
       | TextSF -> "textsf"
       | TextSC -> "textsc"
       | TextIT -> "textit"
+      | TextBF -> "textbf"
     in
     Format.asprintf "%a"
       (pp_one_arg_macro font_macro_name pp_print_string)

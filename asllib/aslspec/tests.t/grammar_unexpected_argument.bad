@@ -1,0 +1,4 @@
+grammar {
+  let plain : Bool := { True }
+  let use : Bool := x=plain(plain); { x }
+}

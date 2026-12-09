@@ -3,11 +3,13 @@ a [tool](README.md) for checking a given specification and for rendering the spe
 to be included in the ASL Reference.
 
 aslspec allows specifying the following kinds of elements:
-- Types
-- Constants
-- Relations with or without inference rules
-- Operators
-- Rendering elements
+
+1. Types
+2. Constants
+3. Relations with or without inference rules
+4. Operators
+5. Grammar definitions
+6. Rendering elements
 
 # Type definitions
 Types definitions define mathematical types (like Booleans) and AST node types.
@@ -276,6 +278,133 @@ the signature of the relation they apply, including tuple-shaped outputs.
 Judgment attributes currently support `@math_layout`, which is checked against
 the resolved judgment shape before rendering.
 
+# Grammar definitions
+
+Grammar definitions use Menhir-style syntax inside `grammar { ... }` blocks.
+They can appear alongside other definitions in the same `.spec` files.
+Before processing, ASLSpec merges all grammar blocks from the input files into
+one grammar. Productions can therefore refer to tokens and nonterminals declared
+in any block.
+
+ASLSpec currently renders syntax. Result annotations and construction actions
+are parsed and pretty-printed, but are not yet checked.
+
+## Tokens and nonterminals
+
+```
+ast literal = L_Int(value: Z);
+
+grammar {
+  %token <Z> INT_LIT @math_macro \Tintlit
+  %token LPAR @math_macro \Tlpar
+  %token RPAR @math_macro \Trpar
+
+  let literal : literal := value=INT_LIT; < L_Int > @case integer
+
+  let atom : literal :=
+    | value=literal; { value }
+    | LPAR; ~=atom; RPAR; { atom }
+}
+```
+
+`INT_LIT` carries a payload of type `Z`; `LPAR` and `RPAR` have no payload.
+Every nonterminal specifies the type of the value produced by its actions:
+both `literal` and `atom` above produce values of type `literal`.
+
+Use `==` for the inline derivation arrow:
+
+```
+grammar {
+  let parenthesised : literal == LPAR; ~=literal; RPAR; { literal }
+}
+```
+
+During migration, a commented empty definition can serve as a temporary
+placeholder. This differs from a production that consumes no input:
+
+```
+grammar {
+  let pattern : pattern := // Temporary: productions not yet migrated.
+  let empty : Bool := { True } // One production consuming no input.
+}
+```
+
+## Names and namespaces
+
+Grammar symbols live in a different namespace from ordinary ASLSpec definitions.
+For example, the AST type `literal` and the grammar nonterminal `literal` above
+have the same spelling. Tokens and nonterminals share the grammar namespace
+across all grammar blocks.
+
+Identifiers starting with `Spec_` are reserved, including variable names.
+
+## Bindings and actions
+
+A binding holds a token's payload or the value produced by a child
+nonterminal's action. These three definitions are equivalent:
+
+```
+grammar {
+  let literal_explicit : literal := value=INT_LIT; { L_Int(value) }
+  let literal_implicit : literal := ~=INT_LIT; { L_Int(INT_LIT) }
+  let literal_shorthand : literal := value=INT_LIT; < L_Int >
+}
+```
+
+The same binding shorthand works for nonterminals. These production fragments
+are equivalent:
+
+```
+atom=atom; { atom }
+~=atom; { atom }
+```
+
+Payload tokens and nonterminals require bindings; payload-free tokens such as
+`LPAR` and `RPAR` must be unbound. Binding names must be unique within a
+production.
+
+Use a rule body when an action needs premises:
+
+```
+grammar {
+  let checked_literal : literal := value=INT_LIT; {
+    check_literal(value) -> True;
+    --
+    L_Int(value);
+  } @case checked
+}
+```
+
+Here `check_literal` is an ordinary relation defined elsewhere, and
+`@case checked` names the production.
+
+## Parameterised nonterminals
+
+A nonterminal can have one grammar-symbol parameter. The following examples
+use a nonterminal, a token, and a nested list as arguments:
+
+```
+grammar {
+  let list(X : T) : list0(T) @math_macro \maybeemptylist :=
+    | { empty_list }
+    | head=X; tail=list(X); { cons(head, tail) }
+
+  let literals : list0(literal) := values=list(literal); { values }
+  let integers : list0(Z) := values=list(INT_LIT); { values }
+  let nested_literals : list0(list0(literal)) :=
+    values=list(list(literal)); { values }
+  let implicit_literals : list0(literal) :=
+    ~=list(literal); { list } // Same binding as list=list(literal).
+}
+```
+
+In `(X : T)`, `X` names the grammar-symbol parameter and `T` names its value
+type. `@math_macro` selects the symbol's LaTeX notation; here it follows the
+result type.
+A `@math_macro` on a parameterised nonterminal should accept one argument.
+Binding checks for formal parameters are deferred until full support for
+parameterised productions is added.
+
 # Type rendering definitions
 Type rendering controls how types and their variants are displayed.
 They allow rendering several types together,
@@ -485,6 +614,17 @@ definitions:
 aslspec asl.spec --pp-spec > processed.txt
 ```
 
+For grammar inputs, `--pp-spec` also shows the generated token and parse-tree
+types. Their names use these prefixes:
+
+1. `Spec_Nonterminal_` names generated parse-tree types, such as
+   `Spec_Nonterminal_literal`.
+2. `Spec_Token_` names generated token types and labels, such as
+   `Spec_Token_Type_INT_LIT` and `Spec_Token_Value_INT_LIT`.
+3. `Spec_Production_` names generated production labels, such as
+   `Spec_Production_literal_1`. Productions are numbered from one within each
+   nonterminal definition.
+
 # Using definitions in LaTeX
 Running aslspec with `--render` writes a generated LaTeX file, named
 `generated_macros.tex` by default. Generated filenames are reported only with
@@ -510,6 +650,9 @@ Each kind of definition produces a render command:
 - A rule rendering definition `rr` produces `\RenderRule{rr}` and
   `\RenderProse{rr}`.
 
+For a grammar nonterminal, use `\RenderNonterminal{literal}`. Construction
+actions, production subsets, and grouped nonterminals are not yet rendered.
+
 For example, a `.tex` file that has loaded the generated macros can use:
 
 ```
@@ -519,6 +662,8 @@ For example, a `.tex` file that has loaded the generated macros can use:
 \RenderRelation{annotate_expr}
 \RenderRule{annotate_expr_ELit}
 \RenderProse{annotate_expr_ELit}
+\RenderNonterminal{literal}
+\RenderNonterminal[remove_hypertargets]{literal}
 ```
 
 When the ASL document macros are also loaded,
@@ -530,5 +675,6 @@ inference rule for the same rule-rendering name:
 ```
 
 The optional argument `[remove_hypertargets]` is supported by `\RenderType`,
-`\RenderTypes`, and `\RenderConstant`. It is not supported by `\RenderRule`,
+`\RenderTypes`, `\RenderConstant`, and `\RenderNonterminal`.
+It is not supported by `\RenderRule`,
 `\RenderProse`, or `\RenderRelation`.

@@ -198,64 +198,48 @@ We define the following parametric productions for various types of lists and op
 
 \paragraph{Optional Symbol}
 \hypertarget{def-option}{}
-\begin{flalign*}
-\option{x}   \derives\ & \emptysentence \;|\; x &\\
-\end{flalign*}
+\RenderNonterminal{syntax_option}
 
 \paragraph{Possibly-empty List}
 \hypertarget{def-maybeemptylist}{}
-\begin{flalign*}
-\maybeemptylist{x}   \derives\ & \emptysentence \;|\; x \parsesep \maybeemptylist{x} &\\
-\end{flalign*}
+\RenderNonterminal{list}
 
 \paragraph{Non-empty List}
 \hypertarget{def-listone}{}
-\begin{flalign*}
-\ListOne{x}   \derives\ & x \;|\; x \parsesep \ListOne{x}&\\
-\end{flalign*}
+\RenderNonterminal{syntax_list1}
 
 \paragraph{Non-empty Comma-separated List}
 \hypertarget{def-clistone}{}
-\begin{flalign*}
-\ClistOne{x}   \derives\ & x \;|\; x \parsesep \Tcomma \parsesep \ClistOne{x} &\\
-\end{flalign*}
+\RenderNonterminal{clist1}
 
 \paragraph{Possibly-empty Comma-separated List}
 \hypertarget{def-clistzero}{}
-\begin{flalign*}
-\ClistZero{x}   \derives \ & \emptysentence \;|\; \ClistOne{x} &\\
-\end{flalign*}
+\RenderNonterminal{clist0}
 
 \paragraph{Comma-separated List With At Least Two Elements}
 \hypertarget{def-clisttwo}{}
-\begin{flalign*}
-\Clisttwo{x}   \derives \ & x \parsesep \Tcomma \parsesep \ClistOne{x} &\\
-\end{flalign*}
+\RenderNonterminal{clist2}
 
 \paragraph{Possibly-empty Parenthesised, Comma-separated List}
 \hypertarget{def-plistzero}{}
-\begin{flalign*}
-\PlistZero{x}   \derivesinline \ & \Tlpar \parsesep \ClistZero{x} \parsesep \Trpar &\\
-\end{flalign*}
+\RenderNonterminal{plist0}
 
 \paragraph{Parenthesised Comma-separated List With At Least Two Elements}
 \hypertarget{def-plisttwo}{}
-\begin{flalign*}
-\Plisttwo{x}   \derivesinline \ & \Tlpar \parsesep \Clisttwo{x} \parsesep \Trpar &\\
-\end{flalign*}
+\RenderNonterminal{plist2}
 
 \paragraph{Non-empty Comma-separated Trailing List}
 \hypertarget{def-tclistone}{}
-\begin{flalign*}
-\TClistOne{x}   \derives\ & x \parsesep \option{\Tcomma} &\\
-                          |\  & x \parsesep \Tcomma \parsesep \TClistOne{x}
-\end{flalign*}
+\RenderNonterminal{tclist1}
 
 \paragraph{Possibly-empty Comma-separated Trailing List}
 \hypertarget{def-tclistzero}{}
-\begin{flalign*}
-\TClistZero{x}   \derives \ & \option{\TClistOne{x}} &\\
-\end{flalign*}
+\RenderNonterminal{tclist0}
+
+\paragraph{Bracket Forms}
+\RenderNonterminal{pared}
+\RenderNonterminal{braced}
+\RenderNonterminal{bracketed}
 
 \SectionDef[defines the ASL grammar]
   {ASLGrammar}{ASL Grammar}
@@ -389,14 +373,10 @@ For example, instead of $\Tidentifier(\id)$, we simply write $\Tidentifier$.
 \end{flalign*}
 
 \hypertarget{def-nglobaldeclkeywordnonconfig}{}
-\begin{flalign*}
-\Nglobaldeclkeywordnonconfig \derives \ & \Tlet \;|\; \Tconstant \;|\; \Tvar &
-\end{flalign*}
+\RenderNonterminal{global_keyword_non_config}
 
 \hypertarget{def-nglobaldeclkeyword}{}
-\begin{flalign*}
-\Nglobaldeclkeyword \derives \ & \Nglobaldeclkeywordnonconfig \;|\; \Tconfig &
-\end{flalign*}
+\RenderNonterminal{global_keyword}
 
 \hypertarget{def-ndirection}{}
 \begin{flalign*}
@@ -508,6 +488,8 @@ For example, instead of $\Tidentifier(\id)$, we simply write $\Tidentifier$.
 \Ndiscardoridentifier \derives \ & \Tminus \;|\; \Tidentifier &
 \end{flalign*}
 
+\RenderNonterminal{discard_or_field}
+
 \hypertarget{def-nsetteraccess}{}
 \begin{flalign*}
 \Nsetteraccess \derives \
@@ -550,11 +532,11 @@ it must declare a new variable.
 \end{flalign*}
 
 \hypertarget{def-npatternlist}{}
-\begin{flalign*}
-\Npatternlist \derives \ & \ClistOne{\Npattern} &
-\end{flalign*}
+\RenderNonterminal{pattern_list}
 
 \hypertarget{def-npattern}{}
+% Target for the partial pattern declaration in syntax.spec.
+\hypertarget{type-Spec_Nonterminal_pattern}{}
 \begin{flalign*}
 \Npattern \derives\ & \Nexpr &\\
                 |\  & \Nexpr \parsesep \Tslicing \parsesep \Nexpr &\\
@@ -657,25 +639,13 @@ it must declare a new variable.
 \end{flalign*}
 
 \hypertarget{def-nvalue}{}
-\begin{flalign*}
-\Nvalue \derives      \ & \Tintlit &\\
-                     |\ & \Tboollit &\\
-                     |\ & \Treallit &\\
-                     |\ & \Tbitvectorlit &\\
-                     |\ & \Tstringlit &
-\end{flalign*}
+\RenderNonterminal{value}
 
 \hypertarget{def-nunop}{}
-\begin{flalign*}
-\Nunop \derivesinline\ & \Tbnot \;|\; \Tminus \;|\; \Tnot &
-\end{flalign*}
+\RenderNonterminal{unop}
 
 \hypertarget{def-nbinop}{}
-\begin{flalign*}
-\Nbinop \derivesinline\ & \Tand \;|\; \Tband \;|\; \Tbor \;|\; \Tbeq \;|\; \Tdiv \;|\; \Tdivrm \;|\; \Txor \;|\; \Teqop \;|\; \Tneq &\\
-                     |\ & \Tgt \;|\; \Tgeq \;|\; \Tbimpl \;|\; \Tlt \;|\; \Tleq \;|\; \Tplus \;|\; \Tminus \;|\; \Tmod \;|\; \Tmul &\\
-                     |\ & \Tor \;|\; \Trdiv \;|\; \Tshl \;|\; \Tshr \;|\; \Tpow \;|\; \Tcoloncolon \;|\; \Tplusplus
-\end{flalign*}
+\RenderNonterminal{binop}
 
 \SectionDef[defines parse trees]
   {ParseTrees}{Parse Trees}
