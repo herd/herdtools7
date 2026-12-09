@@ -97,25 +97,27 @@ module Make (S : SPEC_VALUE) = struct
       in
       sprintf "%s-%s" category id
 
-    (** [pp_generated_macro fmt id node] writes the [\DefineSpecSymbol]
-        definition for [id], using [node] to choose the font. *)
-    let pp_generated_macro fmt id node =
+    (** [default_notation node id] returns the display name and font for [id]
+        defined by [node]. The display name is [id]. For example, [E_Literal]
+        uses [TextSC], while [expr] uses [TextSF]. *)
+    let default_notation node id =
       let open Term in
+      match node with
+      | Node_Type { Type.type_kind = TypeKind_Generic | TypeKind_AST } ->
+          (id, Latex.TextSF)
+      | Node_TypeVariant { TypeVariant.type_kind = TypeKind_AST } ->
+          (id, Latex.TextSC)
+      | Node_TypeVariant { TypeVariant.type_kind = TypeKind_Generic }
+      | Node_Constant _ | Node_RecordField _ ->
+          (id, Latex.TextSF)
+      | Node_Relation _ -> (id, Latex.TextIT)
+
+    (** [pp_generated_macro fmt id node] writes the [\DefineSpecSymbol]
+        definition for [id], using [node] to choose its default notation. *)
+    let pp_generated_macro fmt id node =
       let hyperlink_target = hypertarget id in
-      let font_for_type_kind = function
-        | TypeKind_Generic -> Latex.TextSF
-        | TypeKind_AST -> Latex.TextSC
-      in
-      let font_type =
-        match node with
-        | Node_Relation _ -> Latex.TextIT
-        | Node_Type _ -> Latex.TextSF
-        | Node_TypeVariant { TypeVariant.type_kind } ->
-            font_for_type_kind type_kind
-        | Node_Constant _ -> Latex.TextSF
-        | Node_RecordField _ -> Latex.TextSF
-      in
-      let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
+      let display_name, font_type = default_notation node id in
+      let typeset_macro = Latex.spec_var_to_latex_var ~font_type display_name in
       match Spec.type_parameter_name_opt S.spec id with
       | Some _ ->
           (* A parameterised type needs one macro argument. For example,
