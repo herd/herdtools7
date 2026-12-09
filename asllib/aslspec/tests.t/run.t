@@ -1,18 +1,17 @@
 # Basic tests
   $ aslspec hello.spec --render; diff -w generated_macros.tex hello.expected; rm -f generated_macros.tex
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec relations.spec --render; diff -w generated_macros.tex relations.expected; rm -f generated_macros.tex
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec rule.spec --render; diff -w generated_macros.tex rule.expected; rm -f generated_macros.tex
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec operators.spec --render; diff -w generated_macros.tex operators.expected; rm -f generated_macros.tex
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec symbol_registrations.spec --render
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec layout_correct.spec
   $ aslspec expressions_correct.spec
   $ aslspec symbol_names.spec --render
+
+# With --debug, rendering reports the generated files.
+  $ aslspec hello.spec --render-debug debug.tex --debug
   Generated LaTeX macros into generated_macros.tex
+  Generated stand-alone LaTeX file into debug.tex
 
 # Test that --pp generates legal output
   $ aslspec typedefs.spec --pp > tmp.spec; aslspec tmp.spec
@@ -30,9 +29,7 @@
 
 # Attribute syntax, round trips, and the negated hyperlink-target flag
   $ aslspec attributes.spec --render-out attributes.tex
-  Generated LaTeX macros into attributes.tex
   $ aslspec attributes.spec --pp > tmp.spec; aslspec tmp.spec --render-out roundtrip.tex
-  Generated LaTeX macros into roundtrip.tex
 # Pretty-printing preserves rendering.
   $ diff -w attributes.tex roundtrip.tex
 
@@ -48,9 +45,7 @@
 
 # Check that all type terms are well-formed
   $ aslspec --render instantiation_expansion.spec
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec --render instantiation_expansion_depth.spec
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec instantiation_labelled_tuple2.bad
   Specification Error: instantiation_labelled_tuple2.bad:9:8: The type term `L(O, A, B)` cannot be instantiated since it has 3 type terms and `L` requires 2 type terms
   [1]
@@ -115,6 +110,4 @@
   Specification Error: rule_layout.bad:5:5: layout (_,_,_) is inconsistent with expression r(a) -> (a, a). Here's a consistent layout: ((_),(_,_))
   [1]
   $ aslspec --render constants.spec
-  Generated LaTeX macros into generated_macros.tex
   $ aslspec --render parameterized_types.spec
-  Generated LaTeX macros into generated_macros.tex
