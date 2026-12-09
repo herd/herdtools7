@@ -897,9 +897,13 @@ module Value = struct
       | Some loc -> loc
       | None -> Warn.user_error "No physical address."
 
-    let can_fault dir pte_val =
+    let fault_type dir pte_val =
       let open AArch64PteVal in
-      pte_val.valid = 0 || pte_val.af = 0 || (dir = Dir.W && pte_val.db = 0)
+      let open FaultType.AArch64 in
+      if pte_val.valid = 0 then Some (MMU (DISide.Data, Translation))
+      else if pte_val.af = 0 then Some (MMU (DISide.Data, AccessFlag))
+      else if dir = Dir.W && pte_val.db = 0 then Some (MMU (DISide.Data, Permission))
+      else None
 
     (* check if an pte annotation `pte` will affect a pte `field` *)
     let affect_pte_field field pte =

@@ -29,7 +29,7 @@ module type PteType = sig
      when certain machine features present `StringSet.t`, might update
      the `Pte(x)` implicitly. *)
   val implicitly_set_pteval : Dir.dirn -> StringSet.t -> pte -> (Code.extr *  pte) option
-  val can_fault : Dir.dirn -> pte -> bool
+  val fault_type : Dir.dirn -> pte -> FaultType.AArch64.t option
   val refers_virtual : pte -> string option
   (* check if the `pte_atom` trigger fault check for further access,
      Dir W and Dir R for write and read, respectively.
@@ -98,7 +98,7 @@ module NoPte(A:sig type arch_atom end) = struct
     let set_pteval _ p _ = p
     let get_physical_address _ = "[nopte]"
     let implicitly_set_pteval _ _ _ = None
-    let can_fault _dir _t = false
+    let fault_type _dir _t = None
     let refers_virtual _ = None
     let need_check_fault _ = Code.NoDir
   end)

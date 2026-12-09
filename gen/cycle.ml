@@ -630,7 +630,8 @@ module CoSt = struct
 
   (* Check if `pte_val` might fault *)
   let label_pte_fault dir pte_val =
-    Some {label=Label.next_label "L"; expected=Value.can_fault dir pte_val; fault_type=None}
+    let fault_type = Value.fault_type dir pte_val in
+    Some {label=Label.next_label "L"; expected=Option.is_some fault_type; fault_type}
 
   (* Return a fresh label and the expected fault outcome if a fault check is
      needed. Otherwise return `None`. *)
@@ -1414,7 +1415,7 @@ let finish n =
      reads. A faulting read does not produce a value to check. *)
   iter (fun n ->
     match n.evt.dir,n.evt.check_fault with
-    | Some R,Some (_,true) -> n.evt <- {n.evt with check_value=Some false}
+    | Some R,Some {expected=true;_} -> n.evt <- {n.evt with check_value=Some false}
     | _ -> ()) start_node;
 (* Set dependency values *)
   (if do_morello then set_dep_v by_loc) ;

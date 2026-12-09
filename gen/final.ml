@@ -117,7 +117,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
     let show_in_cond n =
       match n.C.C.evt.C.C.dir,n.C.C.evt.C.C.check_fault with
       (* A faulting read produces no value, even with -nooptcond. *)
-      | Some Dir.R,Some (_,true) -> false
+      | Some Dir.R,Some {C.C.expected=true;_} -> false
       | _ ->
       if O.optcond then
         let valid_edge m =
