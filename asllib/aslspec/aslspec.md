@@ -475,9 +475,20 @@ The flags `@associative`, `@custom`, `@typecast`, and `@no_lhs_hypertargets`
 take no value. Their presence enables the named behavior; omitting them disables
 it. In particular, omitting `@no_lhs_hypertargets` keeps hyperlink targets enabled.
 
+# Inspecting the specification
+
+Use `--pp` to pretty-print the input, or `--pp-spec` to pretty-print the finished
+specification after checking and processing, including built-ins and generated
+definitions:
+
+```
+aslspec asl.spec --pp-spec > processed.txt
+```
+
 # Using definitions in LaTeX
 Running aslspec with `--render` writes a generated LaTeX file, named
-`generated_macros.tex` by default. The generated file contains `\Define...`
+`generated_macros.tex` by default. Generated filenames are reported only with
+`--debug`. The generated file contains `\Define...`
 commands for the checked specification. The wrapper macros in
 [rendering_macros.sty](../doc/rendering_macros.sty) expose those definitions
 through `\Render...` commands.
