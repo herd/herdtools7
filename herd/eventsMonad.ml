@@ -1602,9 +1602,6 @@ Monad type:
           Printf.eprintf "Initial env for init_writes: {%s}\nsize_env={%s}\n%!"
             (debug_env env)
             (A.debug_size_env size_env) ;
-        let env =
-          if kvm then (if dbg then debug_add_initpte else add_initpte) env
-          else env in
         fun eiid ->
           let eiid,es =
             List.fold_left
@@ -1662,13 +1659,11 @@ Monad type:
                 let open Constant in
                 match loc with
                 | A.Location_global
-                  (V.Val
-                     (Symbolic
-                        (Virtual
-                           {name=s;offset=_;_})) as a)
-                      when not (Misc.check_atag (Symbol.pp s)) ->
+                    (V.Val (Symbolic ((Virtual _ | Physical (_,_)) as sym)) as a)
+                  when not (Misc.check_atag (A.get_symbol_name sym)) ->
                     (* Suffix encoding of tag addresses, sufficient for now *)
-                    let sz = A.look_size size_env (Symbol.pp s) in
+                    let s = A.get_symbol_name sym in
+                    let sz = A.look_size size_env s in
                     let ds = AM.explode sz v
                     and eas = AM.byte_eas sz a in
                     let eiid,ews =
@@ -1685,7 +1680,7 @@ Monad type:
                       if morello then
                         let eiid,em =
                           morello_init_tag
-                            (Symbol.pp s) (V.op1 Op.CapaGetTag v)
+                            s (V.op1 Op.CapaGetTag v)
                             eiid in
                         eiid,em::ews
                       else eiid,ews in
@@ -1713,6 +1708,9 @@ Monad type:
           Printf.eprintf
             "Env before additions: %s\n" (debug_env env) ;
         let env = if memtag then add_inittags env else env in
+        let env =
+          if kvm then (if dbg then debug_add_initpte else add_initpte) env
+          else env in
         (if A.is_mixed then initwrites_mixed
         else initwrites_non_mixed madd) env
 

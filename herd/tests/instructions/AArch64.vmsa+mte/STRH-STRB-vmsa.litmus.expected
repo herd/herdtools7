@@ -1,0 +1,11 @@
+Test STRH-STRB-vmsa Required
+States 1
+[x]=66052;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Flag combining-vmsa-and-memtag-is-not-supported
+Condition forall ([x]=66052)
+Observation STRH-STRB-vmsa Always 1 0
+Hash=7dbedf0580c4c01a6555b0d44ce78ddc
+
