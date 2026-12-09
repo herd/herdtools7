@@ -3818,7 +3818,7 @@ let remove_bottom_constant spec =
   { spec with ast }
 
 let from_ast ast =
-  let ast = ordinary_elements ast in
+  let ast = Grammar.lower ast in
   let spec = make_spec_with_builtins ast in
   let () = Check.check_no_undefined_ids spec in
   let () = Check.check_relation_outputs spec in

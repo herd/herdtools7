@@ -1,0 +1,4 @@
+grammar {
+  %token value
+  let value : Z :=
+}

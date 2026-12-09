@@ -76,6 +76,16 @@ let string_list_difference lst1 lst2 =
  String-related utilities.
 ***************************************)
 
+(** [string_remove_prefix ~prefix s] removes [prefix] from the start of [s]. For
+    example, [string_remove_prefix ~prefix:"hello_" "hello_world"] returns
+    ["world"]. Raises [Invalid_argument] if [s] does not start with [prefix]. *)
+let string_remove_prefix ~prefix s =
+  if not (String.starts_with ~prefix s) then
+    invalid_arg
+      (Printf.sprintf "string_remove_prefix: %S does not start with %S" s prefix);
+  let prefix_length = String.length prefix in
+  String.sub s prefix_length (String.length s - prefix_length)
+
 (** [string_replace_all regexp f s] replaces all matches of [regexp] in [s] by
     the result of applying [f] to each matched substring. *)
 let string_replace_all regexp f s =

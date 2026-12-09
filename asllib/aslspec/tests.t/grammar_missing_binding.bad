@@ -1,0 +1,4 @@
+grammar {
+  %token <Z> INT_LIT
+  let value : Bool := INT_LIT; { True }
+}

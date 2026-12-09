@@ -1,0 +1,4 @@
+grammar {
+  let use : Z := x=wrapped; { x }
+  let wrapped(X : T) : T := x=X; { x }
+}
