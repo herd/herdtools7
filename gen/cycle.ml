@@ -650,7 +650,9 @@ module CoSt = struct
         None,st
     | _,R when do_store_only ->
         None,st
-    | _,_ when do_memtag || do_morello ->
+    | _,_ when do_memtag ->
+      Some {label=Label.next_label "L"; expected=false; fault_type=None},st
+    | _,_ when do_morello ->
       Some {label=Label.next_label "L"; expected=false; fault_type=None},st
     | _,_ -> None,unset_check_fault st
 
@@ -1343,12 +1345,12 @@ let set_dep_v nss =
       iter_with_tail ( fun node tail ->
         match node.evt.check_fault with
           | None -> ()
-          | Some {expected; _} ->
+          | Some {expected; fault_type; _} ->
             (* circulate `tail` back to `node_list` *)
             match find_fault_com (node :: tail @ node_list) with
             | Some n ->
               if n.evt.check_fault = None then
-                let check_fault = Some {label=Label.next_label "L"; expected; fault_type=None} in
+                let check_fault = Some {label=Label.next_label "L"; expected; fault_type} in
                 n.evt <- { n.evt with check_fault }
             | None -> ()
         ) node_list
