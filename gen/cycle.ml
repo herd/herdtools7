@@ -31,6 +31,12 @@ module type S = sig
   module SIMD : Simd.S
   module RMW : Rmw.S with type atom = atom
 
+  type fault_check = {
+    label : Label.t;
+    expected : bool;
+    fault_type : FaultType.AArch64.t option;
+  }
+
   (* TODO can be parametric by dir *)
   type event =
       { loc : loc ; pa : loc; ord : int;
@@ -53,7 +59,7 @@ module type S = sig
         idx : int ;
         (* If need to check this operation can fault.
            Label the instruction with `Label.t`. *)
-        check_fault : (Label.t * bool) option;
+        check_fault : fault_check option;
         (* If the effect of this event should be check in the postcondition.
            E.g., if the value changes since last time,
            therefore, any read event should lead to a postcondition
@@ -170,6 +176,12 @@ module Make (O:Config) (E:Edge.S) :
   module Value = E.Value
   module RMW = E.RMW
 
+  type fault_check = {
+    label : Label.t;
+    expected : bool;
+    fault_type : FaultType.AArch64.t option;
+  }
+
   type event =
       { loc : loc ; pa : loc; ord : int; tag : int;
         ctag : int; cseal : int; dep : int;
@@ -183,7 +195,7 @@ module Make (O:Config) (E:Edge.S) :
         tcell : Value.v array ; (* value of tag cell at node exit *)
         bank : SIMD.atom Code.bank ;
         idx : int ;
-        check_fault : (Label.t * bool) option;
+        check_fault : fault_check option;
         check_value : bool option }
 
   let pte_default = Value.default_pte "*"
@@ -255,6 +267,8 @@ module Make (O:Config) (E:Edge.S) :
   let debug_vec v =
     String.concat ", " @@ List.map debug_val @@ Array.to_list v
 
+  let pp_fault_check {label; expected; _} = sprintf "%s:%b" label expected
+
   let debug_evt e =
     sprintf "#[%d] %s%s %s(%s) %s %s%s%s%s%s fault_check:%s value_check:%s"
       e.idx
@@ -265,7 +279,7 @@ module Make (O:Config) (E:Edge.S) :
       ( if e.rmw then "rmw" else "" )
       ( match debug_vec e.cell with | "" -> "" | s -> "cell=[" ^ s ^"] ")
       (debug_val e.v) (debug_tag e) (debug_morello e) (debug_vector e)
-      ( match e.check_fault with | Some (n,b) -> sprintf "%s:%b" n b | None -> "none" )
+      ( match e.check_fault with | Some fault -> pp_fault_check fault | None -> "none" )
       ( match e.check_value with | Some b -> sprintf "%b" b | None -> "none" )
 
   let debug_edge = E.pp_edge
@@ -616,10 +630,10 @@ module CoSt = struct
 
   (* Check if `pte_val` might fault *)
   let label_pte_fault dir pte_val =
-    Some ( (Label.next_label "L"), (Value.can_fault dir pte_val) )
+    Some {label=Label.next_label "L"; expected=Value.can_fault dir pte_val; fault_type=None}
 
-  (* Helper function returns a fresh label and a boolean for if it should fault,
-     if a fault check is needed. Otherwise return `None`. *)
+  (* Return a fresh label and the expected fault outcome if a fault check is
+     needed. Otherwise return `None`. *)
   let fault_update st dir =
     let unset_check_fault st = {st with check_fault = NoDir } in
     let pte_val = get_pte_value st in
@@ -637,7 +651,7 @@ module CoSt = struct
     | _,R when do_store_only ->
         None,st
     | _,_ when do_memtag || do_morello ->
-      Some ((Label.next_label "L"), false),st
+      Some {label=Label.next_label "L"; expected=false; fault_type=None},st
     | _,_ -> None,unset_check_fault st
 
   let implicit_pte_update st dir =
@@ -1113,7 +1127,7 @@ let check_cycle c =
            if it is followed by a depend address edge *)
         let check_fault =
           if E.is_dp_addr n.prev.edge.E.edge then
-            Some (Label.next_label "L", false)
+            Some {label=Label.next_label "L"; expected=false; fault_type=None}
           else None in
         let st = CoSt.next_co st bank in
         let v = CoSt.get_co st bank in
@@ -1190,7 +1204,7 @@ let check_cycle c =
            if it is followed by a depend address edge *)
         let check_fault =
           if E.is_dp_addr n.prev.edge.E.edge then
-            Some (Label.next_label "L", false)
+            Some {label=Label.next_label "L"; expected=false; fault_type=None}
           else None in
         n.evt <- { n.evt with v = CoSt.get_co st bank; check_value; check_fault };
         (next_x_ok, st)
@@ -1329,12 +1343,12 @@ let set_dep_v nss =
       iter_with_tail ( fun node tail ->
         match node.evt.check_fault with
           | None -> ()
-          | Some (_label, fault_bool) ->
+          | Some {expected; _} ->
             (* circulate `tail` back to `node_list` *)
             match find_fault_com (node :: tail @ node_list) with
             | Some n ->
               if n.evt.check_fault = None then
-                let check_fault = Some ((Label.next_label "L", fault_bool)) in
+                let check_fault = Some {label=Label.next_label "L"; expected; fault_type=None} in
                 n.evt <- { n.evt with check_fault }
             | None -> ()
         ) node_list
