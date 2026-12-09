@@ -23,6 +23,8 @@
 \ifx\@render@opt\@render@remove
 \@render@notgt{\csname RenderType@#2\endcsname}\else
 \csname RenderType@#2\endcsname\fi}
+% Render nonterminals by their grammar names.
+\newcommand{\RenderNonterminal}[2][]{\RenderType[#1]{Spec_Nonterminal_#2}}
 % Types
 \newcommand{\DefineRenderTypes}[2]{\def\csname RenderTypes@#1\endcsname{#2}}
 \newcommand{\RenderTypes}[2][]{%
