@@ -1,0 +1,19 @@
+AArch64 ST2G-vmsa
+Variant=vmsa,mte,mixed
+
+(* VMSA applied to MTE for the 2-granule variant of STG *)
+
+{
+  [PTE(x)]=(oa:PA(x), attrs:(TaggedNormal), valid:1, af:1, db:1);
+
+  [tag(x)]=:green;
+
+  0:X0=x:green; 0:X1=x:red;
+}
+
+P0                ;
+L0: ST2G X1, [X0] ;
+
+(* Currently, no condition as mixed mode + VMSA is broken for inspecting tags *)
+(* We really just want this test here to assert against the dot graph, so not *)
+(* too bothered about the lack of a check, though it'd be nice...             *)
