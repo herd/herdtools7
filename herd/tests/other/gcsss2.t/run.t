@@ -2,8 +2,8 @@ Successful switch
 
   $ herd7 -set-libdir ../libdir -show all -showevents all -showinitwrites false -o . GCSSS2-success.litmus > /dev/null
   $ grep eiid GCSSS2-success.dot
-  eiid0 [label="a: R[x]AcqGCSq=y+13\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
-  eiid1 [label="b: W[y]RelGCSq=y+1\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
+  eiid0 [label="a: R[x]AcqGCSq=SSCap(y+8,in-progress)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
+  eiid1 [label="b: W[y]RelGCSq=SSCap(y,valid)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid4 [label="e: R0:GCSPR_EL1q=x (addr)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid5 [label="f: Branching(pred)(InProgress([x]))\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid6 [label="g: W0:X0q=y\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
@@ -24,9 +24,9 @@ Successful switch under kvm.
   $ herd7 -set-libdir ../libdir -show all -showevents all -showinitwrites false -o . -variant kvm -suffix .kvm GCSSS2-success.litmus > /dev/null
   $ grep eiid GCSSS2-success.kvm.dot
   eiid0 [label="a: R[PTE(x)]NExpq=(oa:PA(x))\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
-  eiid1 [label="b: R[PA(x)]AcqGCSq=y+13\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
+  eiid1 [label="b: R[PA(x)]AcqGCSq=SSCap(y+8,in-progress)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid2 [label="c: R[PTE(y)]NExpq=(oa:PA(y))\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
-  eiid3 [label="d: W[PA(y)]RelGCSq=y+1\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
+  eiid3 [label="d: W[PA(y)]RelGCSq=SSCap(y,valid)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid8 [label="i: R0:GCSPR_EL1q=x (addr)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid9 [label="j: Branching(pred)(valid:1 && af:1)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid10 [label="k: Branching(pred)(InProgress([S9]))\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
@@ -69,7 +69,7 @@ Translation fault on write to outgoing stack.
   $ herd7 -set-libdir ../libdir -show all -showevents all -showinitwrites false -o . GCSSS2-write-translation-fault.litmus > /dev/null
   $ grep eiid GCSSS2-write-translation-fault.dot
   eiid0 [label="a: R[PTE(x)]NExpq=(oa:PA(x))\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
-  eiid1 [label="b: R[PA(x)]AcqGCSq=y+13\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
+  eiid1 [label="b: R[PA(x)]AcqGCSq=SSCap(y+8,in-progress)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid2 [label="c: R[PTE(y)]NExpq=(oa:PA(y), valid:0)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid7 [label="h: R0:GCSPR_EL1q=x (addr)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];
   eiid8 [label="i: Branching(pred)(valid:1 && af:1)\lproc:P0 poi:0\lGCSSS2 X0", shape="box", color="blue"];

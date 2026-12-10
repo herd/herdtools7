@@ -36,6 +36,10 @@ let mk_sym_tagloc s o =
 
 let mk_sym_tagloc_zero s = do_mk_sym_tagloc s 0
 
+let mk_sscap base (offset,token) =
+  let symbol = Virtual { default_symbolic_data with name = Symbol.Data base; offset } in
+  SSCap (SSCap.make token symbol)
+
 let mk_lab (p,s) = mk_sym_virtual_label p s
 
 let mk_tag_mask t =
@@ -227,11 +231,23 @@ maybev_notag:
 (* TODO: restrict to something like "NUM COLON BOOL"? *)
 | NUM COLON NUM { Concrete ($1 ^ ":" ^ $3) }
 | NAME LBRK NUM RBRK { Constant.mk_sym_with_index $1 (Base.Misc.string_as_int $3) }
-| TOK_SSCAP LPAR NAME COMMA sscap_state RPAR { Constant.mk_sym_with_index $3 $5 }
+| TOK_SSCAP LPAR NAME COMMA sscap_token RPAR { mk_sscap $3 $5 }
 
-sscap_state:
-| NUM { let n = Base.Misc.string_as_int $1 in if n >= 0 && (n mod 8 = 1 || n mod 8 = 5) then n else Warn.user_error "Invalid SSCap state %s: expected \"valid\", \"in-progress\", or an integer congruent to 1 (valid) or 5 (in-progress) modulo 8" $1 }
-| NAME { match $1 with "valid" -> 1 | "in-progress" -> 5 | state -> Warn.user_error "Invalid SSCap state %S: expected \"valid\", \"in-progress\", or an integer congruent to 1 (valid) or 5 (in-progress) modulo 8" state }
+sscap_token:
+| name_or_num
+  {
+    match $1 with
+    | "valid" -> 0, SSCap.Valid
+    | "in-progress" -> 0, SSCap.In_progress
+    | state ->
+        match int_of_string_opt state with
+        | Some n when n mod 8 = 1 -> n - 1, SSCap.Valid
+        | Some n when n mod 8 = 5 -> n - 5, SSCap.In_progress
+        | _ ->
+            Warn.user_error
+              "Invalid SSCap state %S: expected \"valid\", \"in-progress\", or an \
+               integer congruent to 1 (valid) or 5 (in-progress) modulo 8" state
+  }
 
 maybev_amper:
 | AMPER NAME { Constant.mk_sym $2 }

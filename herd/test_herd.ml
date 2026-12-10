@@ -70,24 +70,23 @@ module Make(A:Arch_herd.S) =
       | OutputAddress.PTE s
       | OutputAddress.PHY s -> StringSet.add s acc
 
+    let add_symbol acc =
+      let open Constant in
+      function
+      | Virtual { name = base; _ } ->
+          begin match base with
+          | Symbol.Label full -> StringSet.add (Label.Full.pp full) acc
+          | Symbol.Data _ -> StringSet.add (Symbol.pp base) acc
+          end
+      | Physical (name, _)
+      | TagAddr (_, name, _)
+      | System (_, name) -> StringSet.add name acc
+
     let add_constant_symbols acc c =
       let open Constant in
       match c with
-      | Symbolic sym ->
-        begin
-          match sym with
-          | Virtual { name = base; _ } ->
-            begin
-                match base with
-                | Symbol.Label full ->
-                   StringSet.add (Label.Full.pp full) acc
-                | Symbol.Data _ ->
-                    StringSet.add (Symbol.pp base) acc
-            end
-          | Physical (name, _) -> StringSet.add name acc
-          | TagAddr (_, name, _) -> StringSet.add name acc
-          | System (_, name) -> StringSet.add name acc
-        end
+      | Symbolic sym -> add_symbol acc sym
+      | SSCap cap -> add_symbol acc (SSCap.uncap cap)
       | PteVal p ->
           let open ParsedPteVal in
           (match p.p_oa with
