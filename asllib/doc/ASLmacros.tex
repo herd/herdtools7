@@ -515,14 +515,14 @@
 \usepackage{relsize}
 \let\OldTriangleq\triangleq
 \let\OldEmptyset\emptyset
-\renewcommand\emptyset[0]{\hyperlink{constant-emptyset}{\OldEmptyset}}
+\renewcommand\emptyset[0]{\hyperlink{constant-empty_set}{\OldEmptyset}}
 \renewcommand\triangleq[0]{\hyperlink{def-triangleq}{\OldTriangleq}}
 \newcommand\cartimes[0]{\hyperlink{def-cartimes}{\times}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Operator macros
 \newcommand\eqdef[0]{\hyperlink{relation-assign}{:=}}
-\newcommand\reverseeqdef[0]{\hyperlink{relation-reverseassign}{=:}}
+\newcommand\reverseeqdef[0]{\hyperlink{relation-reverse_assign}{=:}}
 \newcommand\freshidentifier[0]{\text{fresh from }\Identifier}
 \newcommand\astlabelop[1]{\astlabel(#1)}
 \newcommand\makestructured[3][H]{
@@ -547,7 +547,7 @@
     \right)
   }
 }
-\newcommand\sortmonomialbindings[1]{\hyperlink{relation-sortmonomialbindings}{\textfunc{sort\_monomial\_bindings}}\left(#1\right)} % SPECIFICATION_DEFERRED
+\newcommand\sortmonomialbindings[1]{\hyperlink{relation-sort_monomial_bindings}{\textfunc{sort\_monomial\_bindings}}\left(#1\right)} % SPECIFICATION_DEFERRED
 
 \newcommand\equal[0]{\mathrel{=}}
 \newcommand\notequal[0]{\mathrel{\neq}}
@@ -620,7 +620,7 @@
   }
 }
 
-\newcommand\filteroptionlist[1]{\hyperlink{relation-filteroptionlist}{\textfunc{filter\_option\_list}}\left(#1\right)}
+\newcommand\filteroptionlist[1]{\hyperlink{relation-filter_option_list}{\textfunc{filter\_option\_list}}\left(#1\right)}
 
 \newcommand\listprefixname[0]{\hyperlink{def-listprefix}{\textfunc{list\_prefix}}}
 \newcommand\listprefix[3][H]{%
@@ -755,8 +755,8 @@
 \newcommand\intersectionlistop[1]{\intersectionlist\left({#1}\right)} % An intersection of a list of sets
 \newcommand\assocopt[3][H]{
   \ifthenelse{\equal{#1}{H}}
-    {\hyperlink{relation-assocopt}{\textfunc{assoc\_opt}}({#2}, {#3})}
-    {\hyperlink{relation-assocopt}{\textfunc{assoc\_opt}}
+    {\hyperlink{relation-assoc_opt}{\textfunc{assoc\_opt}}({#2}, {#3})}
+    {\hyperlink{relation-assoc_opt}{\textfunc{assoc\_opt}}
     \left(\begin{array}{l}
     ({#2},\\
     {#3})\\
@@ -786,8 +786,8 @@
 \newcommand\absvalueop[1]{\left| {#1} \right|}
 
 \newcommand\makelist[1]{\left[{#1}\right]} % A list of expressions
-\newcommand\listlen[1]{\hyperlink{relation-listlen}{|}#1\hyperlink{relation-listlen}{|}}
-\newcommand\samelengthname[0]{\hyperlink{relation-samelength}{\textfunc{same\_length}}}
+\newcommand\listlen[1]{\hyperlink{relation-list_len}{|}#1\hyperlink{relation-list_len}{|}}
+\newcommand\samelengthname[0]{\hyperlink{relation-same_length}{\textfunc{same\_length}}}
 \newcommand\samelengthop[3][H]{
   \ifthenelse{\equal{#1}{H}}{
     \samelengthname\left({#2}, {#3}\right)
@@ -812,30 +812,30 @@
   }
 }
 \newcommand\cons[0]{\hyperlink{relation-cons}{\mathbin{{+}{+}}}}
-\newcommand\listfstname[0]{\hyperlink{relation-listfst}{\textfunc{list\_fst}}}
+\newcommand\listfstname[0]{\hyperlink{relation-list_fst}{\textfunc{list\_fst}}}
 \newcommand\listfst[1]{\listfstname(#1)}
 \newcommand\listcombine[3][H]{
   \ifthenelse{\equal{#1}{H}}
-    {{#2} \mathbin{\hyperlink{relation-listcombine}{\otimes}} {#3}}
+    {{#2} \mathbin{\hyperlink{relation-list_combine}{\otimes}} {#3}}
     {
     \left(\begin{array}{l}
-    {#2} \hyperlink{relation-listcombine}{\otimes}\\
+    {#2} \hyperlink{relation-list_combine}{\otimes}\\
     {#3}\\
     \end{array}\right)}
 }
 \newcommand\listcombinethree[4][H]{
   \ifthenelse{\equal{#1}{H}}{
-    {#2} \mathbin{\hyperlink{relation-listcombinethree}{\otimes_3}} {#3} \mathbin{\hyperlink{relation-listcombinethree}{\otimes_3}} {#4}
+    {#2} \mathbin{\hyperlink{relation-list_combine_three}{\otimes_3}} {#3} \mathbin{\hyperlink{relation-list_combine_three}{\otimes_3}} {#4}
   }{
-    \hyperlink{relation-listcombinethree}{\textfunc{list\_combine\_3}}
+    \hyperlink{relation-list_combine_three}{\textfunc{list\_combine\_3}}
     \left(\begin{array}{l}
-    {#2} \hyperlink{relation-listcombinethree}{\otimes_3}\\
-    {#3} \hyperlink{relation-listcombinethree}{\otimes_3}\\
+    {#2} \hyperlink{relation-list_combine_three}{\otimes_3}\\
+    {#3} \hyperlink{relation-list_combine_three}{\otimes_3}\\
     {#4}\\
     \end{array}\right)
   }
 }
-\newcommand\listcrossop[0]{\hyperlink{relation-listcross}{\times}}
+\newcommand\listcrossop[0]{\hyperlink{relation-list_cross}{\times}}
 
 \newcommand\parallelcomp[0]{\hyperlink{def-parallel}{\mathbin{\parallel}}}
 \newcommand\parallelgraphs[1]{\hyperlink{def-parallellist}{\mathbin{\mathchoice{\Big\|}{\big\|}{\|}{\|}}}{#1}}
@@ -843,12 +843,12 @@
 \newcommand\orderedctrl[0]{\hyperlink{def-ordered}{\xrightarrow{\aslctrl}}}
 \newcommand\ordereddata[0]{\hyperlink{def-ordered}{\xrightarrow{\asldata}}}
 \newcommand\orderedpo[0]{\hyperlink{def-ordered}{\xrightarrow{\aslpo}}}
-\newcommand\graphof[1]{\hyperlink{relation-graphof}{\textfunc{graph}}({#1})} % NO_SPECIFICATION_REQUIRED
-\newcommand\environof[1]{\hyperlink{relation-environof}{\textfunc{environ}}({#1})} % NO_SPECIFICATION_REQUIRED
+\newcommand\graphof[1]{\hyperlink{relation-graph_of}{\textfunc{graph}}({#1})} % NO_SPECIFICATION_REQUIRED
+\newcommand\environof[1]{\hyperlink{relation-environ_of}{\textfunc{environ}}({#1})} % NO_SPECIFICATION_REQUIRED
 \newcommand\WriteEffectop[1]{\WriteEffect\langle{#1}\rangle}
 \newcommand\ReadEffectop[1]{\ReadEffect\langle{#1}\rangle}
 
-\newcommand\withgraph[3][H]{ {#2}(\hyperlink{relation-withgraph}{\textfunc{graph}}\mapsto{#3}) } % NO_SPECIFICATION_REQUIRED
+\newcommand\withgraph[3][H]{ {#2}(\hyperlink{relation-with_graph}{\textfunc{graph}}\mapsto{#3}) } % NO_SPECIFICATION_REQUIRED
 \newcommand\withenviron[3][H]{ {#2}(\hyperlink{def-withenviron}{\textfunc{environ}}\mapsto{#3}) } % NO_SPECIFICATION_REQUIRED
 
 \newcommand\concatstrings[0]{\hyperlink{relation-stringconcat}{\mathbin{+}}}
@@ -871,9 +871,9 @@
 }
 \newcommand\topologicalorderingcomps[3][H]{
   \ifthenelse{\equal{#1}{H}}{
-    \hyperlink{relation-topologicalorderingcomps}{\textfunc{topological\_ordering\_comps}}\left({#2}, {#3}\right)
+    \hyperlink{relation-topological_ordering_comps}{\textfunc{topological\_ordering\_comps}}\left({#2}, {#3}\right)
   }{
-    \hyperlink{relation-topologicalorderingcomps}{\textfunc{topological\_ordering\_comps}}
+    \hyperlink{relation-topological_ordering_comps}{\textfunc{topological\_ordering\_comps}}
     \left(\begin{array}{l}
     {#2},\\
     {#3}\\
@@ -890,7 +890,7 @@
 \newcommand\COLON[0]{:}
 \newcommand\PIPE[0]{|}
 
-\newcommand\emptylist[0]{\hyperlink{constant-emptylist}{[\ ]}}
+\newcommand\emptylist[0]{\hyperlink{constant-empty_list}{[\ ]}}
 \newcommand\equallength[0]{\hyperlink{def-equallength}{\textfunc{equal\_length}}}
 \newcommand\listrange[0]{\hyperlink{def-listrange}{\textfunc{indices}}}
 \newcommand\indicesop[1]{\hyperlink{def-listrange}{\textfunc{indices}}(#1)}
@@ -918,7 +918,7 @@
 
 % General types
 \newcommand\N[0]{\hyperlink{type-N}{\mathbb{N}}}
-\newcommand\Npos[0]{\hyperlink{type-Npos}{\mathbb{N}^{\text{pos}}}}
+\newcommand\Npos[0]{\hyperlink{type-N_pos}{\mathbb{N}^{\text{pos}}}}
 \newcommand\Q[0]{\hyperlink{type-Q}{\mathbb{Q}}}
 \newcommand\Z[0]{\hyperlink{type-Z}{\mathbb{Z}}}
 \newcommand\Bool[0]{\hyperlink{type-Bool}{\mathbb{B}}}
@@ -937,14 +937,14 @@
 \newcommand\domop[1]{\dom\left({#1}\right)}
 \newcommand\sign[0]{\hyperlink{def-sign}{\texttt{sign}}}
 \newcommand\signop[1]{\sign\left({#1}\right)}
-\newcommand\positivesign[0]{\hyperlink{constant-positivesign}{\texttt{1}}}
-\newcommand\negativesign[0]{\hyperlink{constant-negativesign}{\texttt{-1}}}
-\newcommand\equalsign[0]{\hyperlink{constant-equalsign}{\texttt{0}}}
+\newcommand\positivesign[0]{\hyperlink{constant-positive_sign}{\texttt{1}}}
+\newcommand\negativesign[0]{\hyperlink{constant-negative_sign}{\texttt{-1}}}
+\newcommand\equalsign[0]{\hyperlink{constant-equal_sign}{\texttt{0}}}
 \newcommand\graphtransitive[1]{#1^{\hyperlink{def-graphtransitive}{+}}}
 \newcommand\graphtransitivereflexive[1]{#1^{\hyperlink{def-graphtransitivereflexive}{*}}}
 
 \newcommand\terminateas[0]{\hyperlink{def-terminateas}{\textbf{|}}}
-\newcommand\booltrans[0]{\hyperlink{relation-booltransition}{\textfunc{bool\_transition}}} % SPECIFIED
+\newcommand\booltrans[0]{\hyperlink{relation-bool_transition}{\textfunc{bool\_transition}}} % SPECIFIED
 \newcommand\booltransarrow[0]{\longrightarrow}
 \newcommand\Prosebecheck[2]{\hyperlink{relation-becheck}{checking} #1 yields $\True$\ProseTerminateAs{#2}}
 \newcommand\becheck[0]{\hyperlink{relation-becheck}{\textfunc{be\_check}}} % SPECIFICATION_DEFERRED
@@ -1194,23 +1194,23 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% AST macros with hyperlinks
 
-\newcommand\zerobit[0]{\hyperlink{constant-zerobit}{\texttt{0}}}
-\newcommand\onebit[0]{\hyperlink{constant-onebit}{\texttt{1}}}
-\newcommand\xbit[0]{\hyperlink{constant-xbit}{\texttt{x}}}
+\newcommand\zerobit[0]{\hyperlink{constant-zero_bit}{\texttt{0}}}
+\newcommand\onebit[0]{\hyperlink{constant-one_bit}{\texttt{1}}}
+\newcommand\xbit[0]{\hyperlink{constant-x_bit}{\texttt{x}}}
 
-\newcommand\ARBITRARY[0]{\hyperlink{ast-EArbitrary}{\textastlabel{ARBITRARY}}}
+\newcommand\ARBITRARY[0]{\hyperlink{ast-E_Arbitrary}{\textastlabel{ARBITRARY}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Special macros for the typed AST:
 % We currently do not distinguish between untyped expressions and typed
 % expressions and so we typeset them both with the same symbol.
-\newcommand\typedSThrow[0]{\hyperlink{ast-typedSThrow}{\SThrow}}
-\newcommand\typedSliceLength[0]{\hyperlink{ast-typedSliceLength}{\SliceLength}}
-\newcommand\typedWellConstrained[0]{\hyperlink{ast-typedWellConstrained}{\WellConstrained}}
-\newcommand\typedLESetFields[0]{\hyperlink{ast-typedLESetFields}{\textsc{LE\_Set\_Fields}}}
+\newcommand\typedSThrow[0]{\hyperlink{ast-typed_S_Throw}{\SThrow}}
+\newcommand\typedSliceLength[0]{\hyperlink{ast-typed_Slice_Length}{\SliceLength}}
+\newcommand\typedWellConstrained[0]{\hyperlink{ast-typed_WellConstrained}{\WellConstrained}}
+\newcommand\typedLESetFields[0]{\hyperlink{ast-typed_LE_SetFields}{\textsc{LE\_Set\_Fields}}}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand\precisionlossindicatorterm[0]{\hyperlink{ast-precisionlossindicator}{precision loss indicator}}
+\newcommand\precisionlossindicatorterm[0]{\hyperlink{ast-precision_loss_indicator}{precision loss indicator}}
 \newcommand\lhsaccess[0]{\hyperlink{ast-lhsaccess}{\textsf{lhs\_access}}}
 \newcommand\fieldorarrayaccess[0]{\hyperlink{ast-fieldorarrayaccess}{\textsf{field\_or\_array\_access}}}
 \newcommand\FieldAccess[0]{\hyperlink{ast-fieldaccess}{\textsf{FieldAccess}}}
@@ -1218,7 +1218,7 @@
 \newcommand\accessorpair[0]{\hyperlink{ast-accessorpair}{\textsf{accessor\_pair}}}
 
 % Left-hand-side expression labels
-\newcommand\ProseLESlice{\hyperlink{ast-LESlice}{left-hand-side slicing expression}}
+\newcommand\ProseLESlice{\hyperlink{ast-LE_Slice}{left-hand-side slicing expression}}
 
 \newcommand\Proseimpdefsubprogram[0]{implementation-defined subprogram}
 \newcommand\Proseimpdefsubprograms[0]{implementation-defined subprograms}
@@ -1401,20 +1401,20 @@
 
 % Fields
 % Macros for uniquely-named record fields
-\newcommand\staticenvsG[0]{\hyperlink{recordfield-staticenvsG}{\textsf{G}}}
-\newcommand\staticenvsL[0]{\hyperlink{recordfield-staticenvsL}{\textsf{L}}}
-\newcommand\dynamicenvsG[0]{\hyperlink{recordfield-dynamicenvsG}{\textsf{G}}}
-\newcommand\dynamicenvsL[0]{\hyperlink{recordfield-dynamicenvsL}{\textsf{L}}}
-\newcommand\arrayvalue[0]{\hyperlink{recordfield-arrayvalue}{\textsf{value}}}
-\newcommand\casealtpattern[0]{\hyperlink{recordfield-casealtpattern}{\textsf{pattern}}}
-\newcommand\casealtstmt[0]{\hyperlink{recordfield-casealtstmt}{\textsf{stmt}}}
-\newcommand\globaldeclname[0]{\hyperlink{recordfield-globaldeclname}{\textsf{name}}}
-\newcommand\globaldeclty[0]{\hyperlink{recordfield-globaldeclty}{\textsf{ty}}}
-\newcommand\globalstaticenvsexprequiv[0]{\hyperlink{recordfield-globalexprequiv}{\textsf{expr\_equiv}}}
-\newcommand\localstaticenvsexprequiv[0]{\hyperlink{recordfield-localexprequiv}{\textsf{expr\_equiv}}}
-\newcommand\localstaticenvsreturntype[0]{\hyperlink{recordfield-localreturntype}{\textsf{return\_type}}}
-\newcommand\funcbody[0]{\hyperlink{recordfield-funcbody}{\textsf{body}}}
-\newcommand\funcsubprogramtype[0]{\hyperlink{recordfield-funcsubprogramtype}{\textsf{subprogram\_type}}}
+\newcommand\staticenvsG[0]{\hyperlink{recordfield-static_envs_G}{\textsf{G}}}
+\newcommand\staticenvsL[0]{\hyperlink{recordfield-static_envs_L}{\textsf{L}}}
+\newcommand\dynamicenvsG[0]{\hyperlink{recordfield-dynamic_envs_G}{\textsf{G}}}
+\newcommand\dynamicenvsL[0]{\hyperlink{recordfield-dynamic_envs_L}{\textsf{L}}}
+\newcommand\arrayvalue[0]{\hyperlink{recordfield-array_value}{\textsf{value}}}
+\newcommand\casealtpattern[0]{\hyperlink{recordfield-case_alt_pattern}{\textsf{pattern}}}
+\newcommand\casealtstmt[0]{\hyperlink{recordfield-case_alt_stmt}{\textsf{stmt}}}
+\newcommand\globaldeclname[0]{\hyperlink{recordfield-global_decl_name}{\textsf{name}}}
+\newcommand\globaldeclty[0]{\hyperlink{recordfield-global_decl_ty}{\textsf{ty}}}
+\newcommand\globalstaticenvsexprequiv[0]{\hyperlink{recordfield-global_expr_equiv}{\textsf{expr\_equiv}}}
+\newcommand\localstaticenvsexprequiv[0]{\hyperlink{recordfield-local_expr_equiv}{\textsf{expr\_equiv}}}
+\newcommand\localstaticenvsreturntype[0]{\hyperlink{recordfield-local_return_type}{\textsf{return\_type}}}
+\newcommand\funcbody[0]{\hyperlink{recordfield-func_body}{\textsf{body}}}
+\newcommand\funcsubprogramtype[0]{\hyperlink{recordfield-func_subprogram_type}{\textsf{subprogram\_type}}}
 \newcommand\funcbuiltin[0]{\textsf{builtin}}
 \newcommand\funcqualifierfield[0]{\textsf{qualifier}}
 \newcommand\funcoverride[0]{\textsf{override}}
@@ -1434,9 +1434,9 @@
 \newcommand\Forlimit[0]{\textsf{limit}}
 \newcommand\EArrayLength[0]{\textsf{length}}
 \newcommand\EArrayValue[0]{\textsf{value}}
-\newcommand\callname[0]{\hyperlink{recordfield-callname}{\textsf{name}}}
+\newcommand\callname[0]{\hyperlink{recordfield-call_name}{\textsf{name}}}
 \newcommand\callparams[0]{\textsf{params}}
-\newcommand\callargs[0]{\hyperlink{recordfield-callargs}{\textsf{args}}}
+\newcommand\callargs[0]{\hyperlink{recordfield-call_args}{\textsf{args}}}
 \newcommand\callcalltype[0]{\textsf{call\_type}}
 \newcommand\lhsaccessaccess[0]{\textsf{access}}
 \newcommand\lhsaccessslices[0]{\textsf{slices}}
@@ -1462,13 +1462,13 @@
 
 \newcommand\aslto[0]{\longrightarrow}
 
-\newcommand\staticenvs[0]{\hyperlink{type-staticenvs}{\mathbb{SE}}}
-\newcommand\staticenvironmentterm[0]{\hyperlink{type-staticenvs}{static environment}}
-\newcommand\localstaticenvs[0]{\hyperlink{type-localstaticenvs}{\mathbb{LSE}}}
-\newcommand\localstaticenvironmentterm[0]{\hyperlink{type-localstaticenvs}{local static environment}}
-\newcommand\globalstaticenvs[0]{\hyperlink{type-globalstaticenvs}{\mathbb{GSE}}}
-\newcommand\globalstaticenvironmentterm[0]{\hyperlink{type-globalstaticenvs}{global static environment}}
-\newcommand\emptytenv[0]{\hyperlink{constant-emptytenv}{\OldEmptyset_{\mathbb{SE}}}}
+\newcommand\staticenvs[0]{\hyperlink{type-static_envs}{\mathbb{SE}}}
+\newcommand\staticenvironmentterm[0]{\hyperlink{type-static_envs}{static environment}}
+\newcommand\localstaticenvs[0]{\hyperlink{type-local_static_envs}{\mathbb{LSE}}}
+\newcommand\localstaticenvironmentterm[0]{\hyperlink{type-local_static_envs}{local static environment}}
+\newcommand\globalstaticenvs[0]{\hyperlink{type-global_static_envs}{\mathbb{GSE}}}
+\newcommand\globalstaticenvironmentterm[0]{\hyperlink{type-global_static_envs}{global static environment}}
+\newcommand\emptytenv[0]{\hyperlink{constant-empty_tenv}{\OldEmptyset_{\mathbb{SE}}}}
 \newcommand\tstruct[0]{\hyperlink{def-tstruct}{\textfunc{get\_structure}}} % SPECIFIED
 \newcommand\astlabel[0]{\hyperlink{def-astlabel}{\textfunc{ast\_label}}} % NO_SPECIFICATION_REQUIRED
 
@@ -1487,12 +1487,12 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Semantics macros
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand\dynamicenvironmentterm[0]{\hyperlink{type-dynamicenvs}{dynamic environment}}
-\newcommand\globaldynamicenvironmentterm[0]{\hyperlink{type-globaldynamicenvs}{global dynamic environment}}
-\newcommand\localdynamicenvironmentterm[0]{\hyperlink{type-localdynamicenvs}{local dynamic environment}}
+\newcommand\dynamicenvironmentterm[0]{\hyperlink{type-dynamic_envs}{dynamic environment}}
+\newcommand\globaldynamicenvironmentterm[0]{\hyperlink{type-global_dynamic_envs}{global dynamic environment}}
+\newcommand\localdynamicenvironmentterm[0]{\hyperlink{type-local_dynamic_envs}{local dynamic environment}}
 \newcommand\environmentterm[0]{\hyperlink{type-envs}{environment}}
 \newcommand\aslrel[0]{\bigtimes}
-\newcommand\nativevalue[0]{\hyperlink{type-nativevalue}{\mathbb{V}}}
+\newcommand\nativevalue[0]{\hyperlink{type-native_value}{\mathbb{V}}}
 \newcommand\nvint[0]{\hyperlink{def-nvint}{\texttt{Int}}}
 \newcommand\nvbool[0]{\hyperlink{def-nvbool}{\texttt{Bool}}}
 \newcommand\nvreal[0]{\hyperlink{def-nvreal}{\texttt{Real}}}
@@ -1508,9 +1508,9 @@
 \newcommand\tvector[0]{\hyperlink{type-tvector}{\mathcal{V}\mathcal{E}\mathcal{C}}}
 \newcommand\trecord[0]{\hyperlink{type-trecord}{\mathcal{R}\mathcal{E}\mathcal{C}}}
 \newcommand\tlabel[0]{\hyperlink{type-tlabel}{\mathcal{L}\mathcal{A}\mathcal{B}\mathcal{E}\mathcal{L}}}
-\newcommand\bitvectordomainop[1]{\hyperlink{relation-bitvectordomain}{\mathsf{BitvectorDomain}}\left(#1\right)}
-\newcommand\vectordomainop[1]{\hyperlink{relation-vectordomain}{\mathsf{VectorDomain}}\left(#1\right)}
-\newcommand\arraydomainname[0]{\hyperlink{relation-arraydomain}{\mathsf{ArrayDomain}}}
+\newcommand\bitvectordomainop[1]{\hyperlink{relation-bitvector_domain}{\mathsf{BitvectorDomain}}\left(#1\right)}
+\newcommand\vectordomainop[1]{\hyperlink{relation-vector_domain}{\mathsf{VectorDomain}}\left(#1\right)}
+\newcommand\arraydomainname[0]{\hyperlink{relation-array_domain}{\mathsf{ArrayDomain}}}
 \newcommand\arraydomainop[3][H]{
   \ifthenelse{\equal{#1}{H}}{
     \arraydomainname\left({#2}, {#3}\right)
@@ -1522,7 +1522,7 @@
     \end{array}\right)
   }
 }
-\newcommand\recorddomainname[0]{\hyperlink{relation-recorddomain}{\mathsf{RecordDomain}}}
+\newcommand\recorddomainname[0]{\hyperlink{relation-record_domain}{\mathsf{RecordDomain}}}
 \newcommand\recorddomainop[3][H]{
   \ifthenelse{\equal{#1}{H}}{
     \recorddomainname\left({#2}, {#3}\right)
@@ -1538,14 +1538,14 @@
 \newcommand\evalrel[0]{\hyperlink{def-evalrel}{\textsf{eval}}}
 \newcommand\evalarrow[0]{\xrightarrow{\evalrel}}
 \newcommand\envs[0]{\hyperlink{type-envs}{\mathbb{E}}}
-\newcommand\dynamicenvs[0]{\hyperlink{type-dynamicenvs}{\mathbb{DE}}}
-\newcommand\localdynamicenvs[0]{\hyperlink{type-localdynamicenvs}{\mathbb{LDE}}}
-\newcommand\globaldynamicenvs[0]{\hyperlink{type-globaldynamicenvs}{\mathbb{GDE}}}
-\newcommand\emptydenv[0]{\hyperlink{constant-emptydenv}{\OldEmptyset_{\mathbb{DE}}}}
+\newcommand\dynamicenvs[0]{\hyperlink{type-dynamic_envs}{\mathbb{DE}}}
+\newcommand\localdynamicenvs[0]{\hyperlink{type-local_dynamic_envs}{\mathbb{LDE}}}
+\newcommand\globaldynamicenvs[0]{\hyperlink{type-global_dynamic_envs}{\mathbb{GDE}}}
+\newcommand\emptydenv[0]{\hyperlink{constant-empty_denv}{\OldEmptyset_{\mathbb{DE}}}}
 \newcommand\storage[0]{\hyperlink{def-storage}{\textsf{storage}}}
 \newcommand\pendingcalls[0]{\hyperlink{def-pending-calls}{\textsf{pending\_calls}}}
 \newcommand\xgraph[0]{\textsf{g}}
-\newcommand\emptygraph[0]{{\hyperlink{constant-emptygraph}{\OldEmptyset_\xgraph}}}
+\newcommand\emptygraph[0]{{\hyperlink{constant-empty_graph}{\OldEmptyset_\xgraph}}}
 \newcommand\asldata[0]{\hyperlink{type-asldata}{\mathtt{asl\_data}}}
 \newcommand\aslctrl[0]{\hyperlink{type-aslctrl}{\mathtt{asl\_ctrl}}}
 \newcommand\aslpo[0]{\hyperlink{type-aslpo}{\mathtt{asl\_po}}}
@@ -1575,7 +1575,7 @@
 \newcommand\ProseOrError[0]{\ProseTerminateAs{\DynErrorConfig}}
 \newcommand\ProseOrDynErrorDiverging[0]{\ProseTerminateAs{\DynErrorConfig, \DivergingConfig}}
 
-\newcommand\Proseevalspec[3]{\hyperlink{relation-evalspec}{evaluating} the typed AST #1 in the static environment #2 yields #3}
+\newcommand\Proseevalspec[3]{\hyperlink{relation-eval_spec}{evaluating} the typed AST #1 in the static environment #2 yields #3}
 \newcommand\desugarcasestmt[0]{\hyperlink{def-desugarcasestmt}{\textfunc{desugar\_case\_stmt}}} % SPECIFICATION_DEFERRED
 \newcommand\casestocond[0]{\hyperlink{def-casestocond}{\textfunc{cases\_to\_cond}}} % SPECIFICATION_DEFERRED
 \newcommand\casetocond[0]{\hyperlink{def-casetocond}{\textfunc{case\_to\_cond}}} % SPECIFICATION_DEFERRED
@@ -1599,36 +1599,36 @@
 \newcommand\unconstrainedinteger[0]{\hyperlink{def-unconstrainedinteger}{\textsf{unconstrained\_integer}}}
 
 
-\newcommand\checktypesatisfies[0]{\hyperlink{relation-checktypesatisfies}{\textfunc{check\_type\_satisfies}}} % SPECIFIED
-\newcommand\Prosetypeclashes[0]{\hyperlink{relation-typeclashes}{type-clashes}}
-\newcommand\Prosetypeclash[0]{\hyperlink{relation-typeclashes}{type-clash}}
-\newcommand\Prosetypeclashing[0]{\hyperlink{relation-typeclashes}{type-clashing}}
-\newcommand\lca[0]{\hyperlink{relation-lowestcommonancestor}{\textfunc{lowest\_common\_ancestor}}} % SPECIFIED
-\newcommand\Proselca[0]{\hyperlink{relation-lowestcommonancestor}{lowest common ancestor}}
+\newcommand\checktypesatisfies[0]{\hyperlink{relation-check_type_satisfies}{\textfunc{check\_type\_satisfies}}} % SPECIFIED
+\newcommand\Prosetypeclashes[0]{\hyperlink{relation-type_clashes}{type-clashes}}
+\newcommand\Prosetypeclash[0]{\hyperlink{relation-type_clashes}{type-clash}}
+\newcommand\Prosetypeclashing[0]{\hyperlink{relation-type_clashes}{type-clashing}}
+\newcommand\lca[0]{\hyperlink{relation-lowest_common_ancestor}{\textfunc{lowest\_common\_ancestor}}} % SPECIFIED
+\newcommand\Proselca[0]{\hyperlink{relation-lowest_common_ancestor}{lowest common ancestor}}
 \newcommand\Supers{\textsf{Supers}}
-\newcommand\Prosecheckisnotcollection[2]{\hyperlink{relation-checkisnotcollection}{determining}
+\newcommand\Prosecheckisnotcollection[2]{\hyperlink{relation-check_is_not_collection}{determining}
   whether #2 is not a \collectiontypeterm{} in #1 yields $\True$\ProseOrTypeError}
-\newcommand\checkstructurelabel[0]{\hyperlink{relation-checkstructurelabel}{\textfunc{check\_structure}}} % SPECIFIED
-\newcommand\getforconstraints[0]{\hyperlink{relation-getforconstraints}{\textfunc{for\_constraints}}} % SPECIFIED
+\newcommand\checkstructurelabel[0]{\hyperlink{relation-check_structure_label}{\textfunc{check\_structure}}} % SPECIFIED
+\newcommand\getforconstraints[0]{\hyperlink{relation-get_for_constraints}{\textfunc{for\_constraints}}} % SPECIFIED
 \newcommand\paramsofty[0]{\hyperlink{relation-paramsofty}{\textfunc{parameters\_of\_ty}}} % SPECIFIED
-\newcommand\paramsofexpr[0]{\hyperlink{relation-paramsofexpr}{\textfunc{parameters\_of\_expr}}} % SPECIFIED
-\newcommand\paramsofconstraint[0]{\hyperlink{relation-paramsofconstraint}{\textfunc{parameters\_of\_constraint}}} % SPECIFIED
-\newcommand\addimmutableexpression[0]{\hyperlink{relation-addimmutableexpression}{\textfunc{add\_immutable\_expr}}} % SPECIFIED
-\newcommand\useexpr[0]{\hyperlink{relation-useexpr}{\textfunc{use\_e}}} % SPECIFICATION_DEFERRED
-\newcommand\uselexpr[0]{\hyperlink{relation-uselexpr}{\textfunc{use\_le}}} % SPECIFICATION_DEFERRED
-\newcommand\usestmt[0]{\hyperlink{relation-usestmt}{\textfunc{use\_s}}} % SPECIFICATION_DEFERRED
+\newcommand\paramsofexpr[0]{\hyperlink{relation-params_of_expr}{\textfunc{parameters\_of\_expr}}} % SPECIFIED
+\newcommand\paramsofconstraint[0]{\hyperlink{relation-params_of_constraint}{\textfunc{parameters\_of\_constraint}}} % SPECIFIED
+\newcommand\addimmutableexpression[0]{\hyperlink{relation-add_immutable_expression}{\textfunc{add\_immutable\_expr}}} % SPECIFIED
+\newcommand\useexpr[0]{\hyperlink{relation-use_expr}{\textfunc{use\_e}}} % SPECIFICATION_DEFERRED
+\newcommand\uselexpr[0]{\hyperlink{relation-use_lexpr}{\textfunc{use\_le}}} % SPECIFICATION_DEFERRED
+\newcommand\usestmt[0]{\hyperlink{relation-use_stmt}{\textfunc{use\_s}}} % SPECIFICATION_DEFERRED
 
 % Macros related to side effects
 
 \newcommand\purity[0]{\hyperlink{type-TPurity}{purity}}
 \newcommand\purities[0]{\hyperlink{type-TPurity}{purities}}
 \newcommand\purityless[0]{\hyperlink{def-purityless}{<_{\text{pure}}}}
-\newcommand\puritygeq[0]{\hyperlink{relation-gepure}{\geq_{\text{pure}}}}
+\newcommand\puritygeq[0]{\hyperlink{relation-ge_pure}{\geq_{\text{pure}}}}
 
 % Symbolic equivalence testing macros
 \newcommand\domainsubset[0]{\hyperlink{def-domainsubset}{\textfunc{domain\_subset}}} % NO_SPECIFICATION_REQUIRED
 
-\newcommand\Qnonzero[0]{\hyperlink{type-Qnonzero}{\Q{} \setminus \{0\}}}
+\newcommand\Qnonzero[0]{\hyperlink{type-Q_nonzero}{\Q{} \setminus \{0\}}}
 
 \newcommand\eliteral[1]{\ELiteral(#1)}
 
@@ -1813,10 +1813,10 @@
 \newcommand\desugared[0]{\hyperlink{def-syntacticsugar}{desugared}}
 \newcommand\desugaring[0]{\hyperlink{def-syntacticsugar}{desugaring}}
 
-\newcommand\anonymoustype[0]{\hyperlink{relation-isanonymous}{anonymous type}}
-\newcommand\Anonymoustypes[0]{\hyperlink{relation-isanonymous}{Anonymous types}}
-\newcommand\namedtype[0]{\hyperlink{relation-isnamed}{named type}}
-\newcommand\namedtypes[0]{\hyperlink{relation-isnamed}{named types}}
+\newcommand\anonymoustype[0]{\hyperlink{relation-is_anonymous}{anonymous type}}
+\newcommand\Anonymoustypes[0]{\hyperlink{relation-is_anonymous}{Anonymous types}}
+\newcommand\namedtype[0]{\hyperlink{relation-is_named}{named type}}
+\newcommand\namedtypes[0]{\hyperlink{relation-is_named}{named types}}
 \newcommand\normalizedexpressionterm[0]{\hyperlink{def-normalizedterm}{normalized expression}}
 \newcommand\symbolicexpressionterm[0]{\hyperlink{def-symbolicexpressionterm}{symbolic expression}}
 \newcommand\symbolicexpressionsterm[0]{\hyperlink{def-symbolicexpressionterm}{symbolic expressions}}
@@ -1858,23 +1858,23 @@
 \newcommand\pendingconstrainedintegertypeterm[0]{\hyperlink{def-pendingconstrainedintegertype}{pending constrained integer type}}
 \newcommand\pendingconstrainedintegertypesterm[0]{\hyperlink{def-pendingconstrainedintegertype}{pending constrained integer types}}
 \newcommand\structuredtypeterm[0]{\hyperlink{def-structuredtype}{structured type}}
-\newcommand\structureterm[0]{\hyperlink{relation-getstructure}{structure}}
-\newcommand\underlyingtypeterm[0]{\hyperlink{relation-makeanonymous}{underlying type}}
-\newcommand\underlyingtypesterm[0]{\hyperlink{relation-makeanonymous}{underlying types}}
+\newcommand\structureterm[0]{\hyperlink{relation-get_structure}{structure}}
+\newcommand\underlyingtypeterm[0]{\hyperlink{relation-make_anonymous}{underlying type}}
+\newcommand\underlyingtypesterm[0]{\hyperlink{relation-make_anonymous}{underlying types}}
 \newcommand\symbolicdomainterm[0]{\hyperlink{def-symbolicdomain}{symbolic domain}}
-\newcommand\typesatisfiesterm[0]{\hyperlink{relation-typesatisfies}{type-satisfies}}
-\newcommand\typesatisfyterm[0]{\hyperlink{relation-typesatisfies}{type-satisfy}}
-\newcommand\subtypesatisfiesterm[0]{\hyperlink{relation-subtypesatisfies}{subtype-satisfies}}
-\newcommand\subtypesatisfyterm[0]{\hyperlink{relation-subtypesatisfies}{subtype-satisfy}}
-\newcommand\typeequivalentterm[0]{\hyperlink{relation-typeequal}{type-equivalent}}
-\newcommand\constrainedintegerterm[0]{\hyperlink{relation-checkconstrainedinteger}{constrained integer}}
-\newcommand\constrainedintegersterm[0]{\hyperlink{relation-checkconstrainedinteger}{constrained integers}}
-\newcommand\wellconstrainedstructureterm[0]{\hyperlink{relation-getwellconstrainedstructure}{well-constrained structure}}
-\newcommand\wellconstrainedversionterm[0]{\hyperlink{relation-towellconstrained}{well-constrained version}}
+\newcommand\typesatisfiesterm[0]{\hyperlink{relation-type_satisfies}{type-satisfies}}
+\newcommand\typesatisfyterm[0]{\hyperlink{relation-type_satisfies}{type-satisfy}}
+\newcommand\subtypesatisfiesterm[0]{\hyperlink{relation-subtype_satisfies}{subtype-satisfies}}
+\newcommand\subtypesatisfyterm[0]{\hyperlink{relation-subtype_satisfies}{subtype-satisfy}}
+\newcommand\typeequivalentterm[0]{\hyperlink{relation-type_equal}{type-equivalent}}
+\newcommand\constrainedintegerterm[0]{\hyperlink{relation-check_constrained_integer}{constrained integer}}
+\newcommand\constrainedintegersterm[0]{\hyperlink{relation-check_constrained_integer}{constrained integers}}
+\newcommand\wellconstrainedstructureterm[0]{\hyperlink{relation-get_well_constrained_structure}{well-constrained structure}}
+\newcommand\wellconstrainedversionterm[0]{\hyperlink{relation-to_well_constrained}{well-constrained version}}
 \newcommand\arrayaccessterm[0]{\hyperlink{def-arrayaccess}{array access}}
 \newcommand\symbolicallysimplifiesterm[0]{\hyperlink{def-symbolicallysimplifies}{symbolically simplifies}}
 \newcommand\symbolicallysimplifyingterm[0]{\hyperlink{def-symbolicallysimplifies}{symbolically simplifying}}
-\newcommand\singulartypeterm[0]{\hyperlink{relation-issingular}{singular type}}
+\newcommand\singulartypeterm[0]{\hyperlink{relation-is_singular}{singular type}}
 
 \newcommand\nativevalueterm[0]{\hyperlink{def-nativevalue}{native value}}
 \newcommand\executiongraphterm[0]{\hyperlink{def-executiongraph}{execution graph}}
@@ -1897,9 +1897,9 @@
 
 \newcommand\basevalueterm[0]{\hyperlink{def-basevalueterm}{base value}}
 
-\newcommand\defusedependencyterm[0]{\hyperlink{relation-builddependencies}{def-use dependency}}
-\newcommand\defusedependenciesterm[0]{\hyperlink{relation-builddependencies}{def-use dependencies}}
-\newcommand\dependencygraphterm[0]{\hyperlink{relation-builddependencies}{def-use dependency graph}}
+\newcommand\defusedependencyterm[0]{\hyperlink{relation-build_dependencies}{def-use dependency}}
+\newcommand\defusedependenciesterm[0]{\hyperlink{relation-build_dependencies}{def-use dependencies}}
+\newcommand\dependencygraphterm[0]{\hyperlink{relation-build_dependencies}{def-use dependency graph}}
 
 \newcommand\catcherterm[0]{\hyperlink{def-catcherterm}{catcher}}
 \newcommand\catchersterm[0]{\hyperlink{def-catcherterm}{catchers}}
@@ -2017,16 +2017,16 @@
 \newcommand\ImmutabilityTerm[0]{\hyperlink{def-term-Immutability}{immutability side effect descriptor}}
 
 \newcommand\staticallyevaluableterm[0]{\hyperlink{def-staticallyevaluable}{statically evaluable}}
-\newcommand\pureterm[0]{\hyperlink{relation-sesispure}{pure}}
-\newcommand\readonlyterm[0]{\hyperlink{relation-sesisreadonly}{read-only}}
-\newcommand\symbolicallyevaluableterm[0]{\hyperlink{relation-issymbolicallyevaluable}{symbolically evaluable}}
+\newcommand\pureterm[0]{\hyperlink{relation-ses_is_pure}{pure}}
+\newcommand\readonlyterm[0]{\hyperlink{relation-ses_is_readonly}{read-only}}
+\newcommand\symbolicallyevaluableterm[0]{\hyperlink{relation-is_symbolically_evaluable}{symbolically evaluable}}
 \newcommand\sideeffectdescriptorterm[0]{\hyperlink{def-sideeffectdescriptorterm}{side effect descriptor}}
 \newcommand\sideeffectdescriptorsterm[0]{\hyperlink{def-sideeffectdescriptorterm}{side effect descriptors}}
 \newcommand\sideeffectsetterm[0]{\hyperlink{def-sideeffectdescriptorterm}{set of side effect descriptors}}
 \newcommand\sideeffectdescriptorsetsterm[0]{\hyperlink{def-sideeffectdescriptorterm}{sets of side effect descriptors}}
 \newcommand\sideeffectfreeterm[0]{\hyperlink{def-sideeffectfreeexpressionterm}{side-effect-free}}
 \newcommand\sideeffectfreeexpressionsterm[0]{\hyperlink{def-sideeffectfreeexpressionterm}{side-effect-free expressions}}
-\newcommand\sideeffectfreeevaluationterm[0]{\hyperlink{relation-evalexprsef}{side-effect-free evaluation}}
+\newcommand\sideeffectfreeevaluationterm[0]{\hyperlink{relation-eval_expr_sef}{side-effect-free evaluation}}
 
 \newcommand\approximationdirectionterm[0]{\hyperlink{def-approximationdirectionterm}{approximation direction}}
 
@@ -2037,11 +2037,11 @@
 \newcommand\Prosenoprecisionloss[1]{determining whether #1 has been computed with no precision loss via\\
     $\checknoprecisionloss$ yields $\True$\ProseOrTypeError}
 
-\newcommand\Proseabstractconfiguration{\hyperlink{type-abstractconfiguration}{abstract configuration}}
-\newcommand\Proseabstractconfigurations{\hyperlink{type-abstractconfiguration}{abstract configurations}}
-\newcommand\AbsConfig{\hyperlink{type-abstractconfiguration}{\textsf{AbsConfig}}}
+\newcommand\Proseabstractconfiguration{\hyperlink{type-abstract_configuration}{abstract configuration}}
+\newcommand\Proseabstractconfigurations{\hyperlink{type-abstract_configuration}{abstract configurations}}
+\newcommand\AbsConfig{\hyperlink{type-abstract_configuration}{\textsf{AbsConfig}}}
 
-\newcommand\Prosetypecheckast[4]{\hyperlink{relation-typecheckast}{typechecking} #1 in #2 yields the typed AST #3 and static environment #4}
+\newcommand\Prosetypecheckast[4]{\hyperlink{relation-type_check_ast}{typechecking} #1 in #2 yields the typed AST #3 and static environment #4}
 \newcommand\TAbsField[0]{\hyperlink{type-TAbsField}{\mathbb{A}\mathbb{B}\mathbb{F}}}
 
 % Symbolic domain subsumption

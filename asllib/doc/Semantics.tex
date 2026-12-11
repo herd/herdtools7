@@ -172,7 +172,7 @@ are mutually exclusive.
 In the rest of this reference, we assume all dynamic environments
 are well-formed.
 
-\texthypertarget{constant-emptydenv}
+\texthypertarget{constant-empty_denv}
 An empty dynamic environment $\emptydenv$ is defined as follows:
 \[
 \emptydenv \triangleq ([\storage \mapsto \emptyfunc, \pendingcalls \mapsto \emptyfunc], \emptyfunc) \enspace.
@@ -180,7 +180,7 @@ An empty dynamic environment $\emptydenv$ is defined as follows:
 
 \hypertarget{def-envs}{}
 \begin{definition}[Environments]
-Environments pair \hyperlink{type-staticenvs}{static environments} with dynamic environments:
+Environments pair \hyperlink{type-static_envs}{static environments} with dynamic environments:
 \RenderType{envs}
 
 
@@ -236,7 +236,7 @@ and the output nodes are contained in the set of nodes:
   & & O^\xgraph \subseteq N^\xgraph \enspace.
   \end{array}
 \]
-\hypertarget{constant-emptygraph}{}
+\hypertarget{constant-empty_graph}{}
 
 We denote the empty execution graph $\emptygraph \triangleq (\emptyset, \emptyset, \emptyset)$.
 %
@@ -367,8 +367,8 @@ appearing are \hyperlink{def-freshvariables}{fresh}:
 
 \subsection{Extracting and Substituting Elements of Semantics Configurations}
 
-\hypertarget{relation-graphof}{}
-\hypertarget{relation-environof}{}
+\hypertarget{relation-graph_of}{}
+\hypertarget{relation-environ_of}{}
 Given a \semanticsconfigurationterm{} $C$, we define the graph component of the \semanticsconfigurationterm{},
 $\graphof{C}$, and the environment of the \semanticsconfigurationterm{}, $\environof{C}$, as follows:
 \[
@@ -392,7 +392,7 @@ $\graphof{C}$, and the environment of the \semanticsconfigurationterm{}, $\envir
 \end{array}
 \]
 
-\hypertarget{relation-withgraph}{}
+\hypertarget{relation-with_graph}{}
 Given a \semanticsconfigurationterm{} $C$, we define $\withgraph{C}{\vgp}$ to be a \semanticsconfigurationterm{}
 like $C$ where the graph component is substituted with $\vgp$:
 \begin{small}

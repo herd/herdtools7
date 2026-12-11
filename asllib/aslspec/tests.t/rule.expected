@@ -6,70 +6,120 @@
 % Macros for symbols
 % ------------------
 
-\newcommand\Num[0]{ \hyperlink{type-Num}{\textsf{Num}} } % Generated from Num
-\newcommand\FIELDf[0]{ \hyperlink{recordfield-f}{\textsf{f}} } % Generated from f
-\newcommand\FIELDg[0]{ \hyperlink{recordfield-g}{\textsf{g}} } % Generated from g
-\newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
-\newcommand\r[0]{ \hyperlink{relation-r}{\textit{r}} } % Generated from r
-\newcommand\rec[0]{ \hyperlink{type-rec}{\textsf{rec}} } % Generated from rec
+\DefineSpecSymbol{ASTLabels}{\ASTLabels}
+\DefineSpecSymbol{Bool}{\Bool}
+\DefineSpecSymbol{False}{\False}
+\DefineSpecSymbol{N}{\N}
+\DefineSpecSymbol[0]{Num}{ \hyperlink{type-Num}{\textsf{Num}} } % Generated from Num
+\newcommand\Num{\SpecSymbol{Num}}
+\DefineSpecSymbol{Q}{\Q}
+\DefineSpecSymbol{True}{\True}
+\DefineSpecSymbol{Z}{\Z}
+\DefineSpecSymbol{and}{\land}
+\DefineSpecSymbol{assign}{\eqdef}
+\DefineSpecSymbol{binary_and}{\land}
+\DefineSpecSymbol{binary_or}{\lor}
+\DefineSpecSymbol{cond_case}{\condcase}
+\DefineSpecSymbol{cond_op}{\condop}
+\DefineSpecSymbol{empty_list}{\emptylist}
+\DefineSpecSymbol{empty_set}{\emptyset}
+\DefineSpecSymbol{equal}{\equal}
+\DefineSpecSymbol{exists}{\existsop}
+\DefineSpecSymbol[0]{f}{ \hyperlink{recordfield-f}{\textsf{f}} } % Generated from f
+\newcommand\FIELDf{\SpecSymbol{f}}
+\DefineSpecSymbol{forall}{\forallop}
+\DefineSpecSymbol[0]{g}{ \hyperlink{recordfield-g}{\textsf{g}} } % Generated from g
+\newcommand\FIELDg{\SpecSymbol{g}}
+\DefineSpecSymbol{greater_or_equal}{\greaterorequal}
+\DefineSpecSymbol{greater_than}{\greaterthan}
+\DefineSpecSymbol{if_then_else}{\ifthenelseop}
+\DefineSpecSymbol{iff}{\IFF}
+\DefineSpecSymbol{implies}{\implies}
+\DefineSpecSymbol{is_integer}{\isintegerop}
+\DefineSpecSymbol{is_not_integer}{\isnotintegerop}
+\DefineSpecSymbol{less_or_equal}{\lessorequal}
+\DefineSpecSymbol{less_than}{\lessthan}
+\DefineSpecSymbol{list_and}{\listand}
+\DefineSpecSymbol{list_exists}{\listexists}
+\DefineSpecSymbol{list_forall}{\listforall}
+\DefineSpecSymbol{list_or}{\listor}
+\DefineSpecSymbol[0]{none}{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\newcommand\none{\SpecSymbol{none}}
+\DefineSpecSymbol{not}{\opnot}
+\DefineSpecSymbol{not_equal}{\notequal}
+\DefineSpecSymbol{not_single}{\opnotvar}
+\DefineSpecSymbol{num_divide}{\numdivide}
+\DefineSpecSymbol{num_exponent}{\numexponent}
+\DefineSpecSymbol{num_minus}{\numminus}
+\DefineSpecSymbol{num_negate}{\numnegate}
+\DefineSpecSymbol{num_plus}{\numplus}
+\DefineSpecSymbol{num_times}{\numtimes}
+\DefineSpecSymbol{or}{\lor}
+\DefineSpecSymbol[0]{r}{ \hyperlink{relation-r}{\textit{r}} } % Generated from r
+\newcommand\r{\SpecSymbol{r}}
+\DefineSpecSymbol[0]{rec}{ \hyperlink{type-rec}{\textsf{rec}} } % Generated from rec
+\newcommand\rec{\SpecSymbol{rec}}
+\DefineSpecSymbol{reverse_assign}{\reverseeqdef}
+\DefineSpecSymbol{some}{\some}
 
 % -------------------
 % Macros for elements
 % -------------------
 
-\DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
+\DefineConstant{none}{\texthypertarget{constant-none}$\SpecSymbol{none}$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-emptyset}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\SpecSymbol{empty_set}$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-emptylist}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\SpecSymbol{empty_list}$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
-\Bool\mathhypertarget{type-Bool} \triangleq\ & \True\mathhypertarget{type-True}\\
-\cup\ & \False\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
+\SpecSymbol{Bool}\mathhypertarget{type-Bool} \triangleq\ & \SpecSymbol{True}\mathhypertarget{type-True}\\
+\cup\ & \SpecSymbol{False}\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
 
-\DefineType{N}{\texthypertarget{type-N}$\N$} % EndDefineType
+\DefineType{N}{\texthypertarget{type-N}$\SpecSymbol{N}$} % EndDefineType
 
-\DefineType{Z}{\texthypertarget{type-Z}$\Z$} % EndDefineType
+\DefineType{Z}{\texthypertarget{type-Z}$\SpecSymbol{Z}$} % EndDefineType
 
-\DefineType{Q}{\texthypertarget{type-Q}$\Q$} % EndDefineType
+\DefineType{Q}{\texthypertarget{type-Q}$\SpecSymbol{Q}$} % EndDefineType
 
-\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\ASTLabels$} % EndDefineType
+\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\SpecSymbol{ASTLabels}$} % EndDefineType
 
-\DefineType{Num}{\texthypertarget{type-Num}$\Num$} % EndDefineType
+\DefineType{Num}{\texthypertarget{type-Num}$\SpecSymbol{Num}$} % EndDefineType
 
 \DefineType{rec}{
 \begin{flalign*}
-\rec\mathhypertarget{type-rec} \triangleq\ & \mathhypertarget{recordfield-f}\mathhypertarget{recordfield-g}\left\{
+\SpecSymbol{rec}\mathhypertarget{type-rec} \triangleq\ & \mathhypertarget{recordfield-f}\mathhypertarget{recordfield-g}\left\{
 \begin{array}{lcl}
-\FIELDf & : & \Num\\
-\FIELDg & : & \Num
+\SpecSymbol{f} & : & \SpecSymbol{Num}\\
+\SpecSymbol{g} & : & \SpecSymbol{Num}
 \end{array}\right\}
 \end{flalign*}} % EndDefineType
 
 \DefineRelation{r}{
 The relation
 \[
-\mathhypertarget{relation-r}\r\left(\overtext{\Num}{\texttt{a}}, \overtext{\Num}{\texttt{b}}, \overtext{\rec}{\texttt{r}}\right) \bigtimes \left(\overtext{\Num}{\texttt{c}}, \overtext{\rec}{\texttt{r'}}\right)
+\mathhypertarget{relation-r}\SpecSymbol{r}\left(\overtext{\SpecSymbol{Num}}{\texttt{a}}, \overtext{\SpecSymbol{Num}}{\texttt{b}}, \overtext{\SpecSymbol{rec}}{\texttt{r}}\right) \bigtimes \left(\overtext{\SpecSymbol{Num}}{\texttt{c}}, \overtext{\SpecSymbol{rec}}{\texttt{r'}}\right)
 \]
 } % EndDefineRelation
 
 \DefineRule{r}{
 \begin{mathpar}
-\inferrule{ { { \texttt{res} \eqdef { \condop{\begin{array}{l}
-                                              { \condcase[H]{{ \texttt{a} \equal \texttt{b} }}{\texttt{a}} }, \\
-                                              { \condcase[H]{{ \texttt{a} \greaterthan \texttt{b} }}{{ \texttt{a}\numplus\texttt{b} }} }, \\
-                                              { \condcase[H]{{ \texttt{a} \lessthan \texttt{b} }}{\texttt{b}} }
-                                              \end{array}} } } } \hva\\
- { { \texttt{y} \eqdef \left\{\begin{array}{lcl}
-                              \FIELDf & : & \texttt{a}\\
-                              \FIELDg & : & \texttt{b}
-                              \end{array}\right\} } } \hva\\
- { { \texttt{r\_f} \eqdef { \texttt{r}.\FIELDf\numplus\texttt{r}.\FIELDg } } } \hva\\
- { { \texttt{r'} \eqdef \texttt{r}\left\{\begin{array}{lcl}
-                                         \FIELDf & : & \texttt{res}
-                                         \end{array}\right\} } } }{
- { \r(\texttt{a}, \texttt{b}, \texttt{r}) \typearrow (\overtext{\texttt{res}}{\texttt{c}}, \texttt{r'}) } 
+\inferrule{ { { \texttt{res} \SpecSymbol{assign} { \SpecSymbol{cond_op}{
+\begin{array}{l}
+{ \SpecSymbol{cond_case}[H]{{ \texttt{a} \SpecSymbol{equal} \texttt{b} }}{\texttt{a}} }, \\
+{ \SpecSymbol{cond_case}[H]{{ \texttt{a} \SpecSymbol{greater_than} \texttt{b} }}{{ \texttt{a}\SpecSymbol{num_plus}\texttt{b} }} }, \\
+{ \SpecSymbol{cond_case}[H]{{ \texttt{a} \SpecSymbol{less_than} \texttt{b} }}{\texttt{b}} }
+\end{array}} } } } \hva\\
+ { { \texttt{y} \SpecSymbol{assign} \left\{\begin{array}{lcl}
+                                           \SpecSymbol{f} & : & \texttt{a}\\
+                                           \SpecSymbol{g} & : & \texttt{b}
+                                           \end{array}\right\} } } \hva\\
+ { { \texttt{r\_f} \SpecSymbol{assign} { \texttt{r}.\SpecSymbol{f}\SpecSymbol{num_plus}\texttt{r}.\SpecSymbol{g} } } } \hva\\
+ { { \texttt{r'} \SpecSymbol{assign} \texttt{r}\left\{\begin{array}{lcl}
+                                                      \SpecSymbol{f} & : & \texttt{res}
+                                                      \end{array}\right\} } } }{
+ { \SpecSymbol{r}(\texttt{a}, \texttt{b}, \texttt{r}) \typearrow (\overtext{\texttt{res}}{\texttt{c}}, \texttt{r'}) }
 }
 \end{mathpar}
 } % EndDefineRule
@@ -79,8 +129,8 @@ The relation
   \begin{itemize}
     \item define \texttt{res} as \begin{itemize}\item \texttt{a} if \texttt{a} is equal to \texttt{b}, \item the sum of \texttt{a} and \texttt{b} if \texttt{a} is greater than \texttt{b}, and \item \texttt{b} if \texttt{a} is less than \texttt{b}\end{itemize}
     \item define \texttt{y} as the rec record with $\Fieldf$ value \texttt{a} and $\Fieldg$ value \texttt{b}
-    \item define \texttt{r\_f} as the sum of the field $\FIELDf$ of \texttt{r} and the field $\FIELDg$ of \texttt{r}
-    \item define \texttt{r'} as \texttt{r} with $\FIELDf$ updated to \texttt{res}
+    \item define \texttt{r\_f} as the sum of the field $\SpecSymbol{f}$ of \texttt{r} and the field $\SpecSymbol{g}$ of \texttt{r}
+    \item define \texttt{r'} as \texttt{r} with $\SpecSymbol{f}$ updated to \texttt{res}
     \item \textbf{the result is:} the pair consisting of \texttt{res} (for the output variable \texttt{c}) and \texttt{r'}.
   \end{itemize}
 } % EndDefineProse

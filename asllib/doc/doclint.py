@@ -925,14 +925,8 @@ def spellcheck(reference_dictionary_path: str, latex_files: list[str]) -> int:
         r"\\texttt{.*?}",
         r"\\listingref{.*?}",
         r"\\appendixref{.*?}",
-        r"\\RenderConstant{.*?}",
-        r"\\RenderConstant\[.*?\]{.*?}",
-        r"\\RenderType{.*?}",
-        r"\\RenderType\[.*?\]{.*?}",
-        r"\\RenderRelation{.*?}",
-        r"\\RenderRelation\[.*?\]{.*?}",
-        r"\\RenderRule{.*?}",
-        r"\\RenderProseAndFormally{.*?}",
+        r"\\Render[a-zA-Z]*(?:\[.*?\])?{.*?}",
+        r"\\SpecSymbol{.*?}",
         r"\\TERM{.*?}",
     ]
     extract_patterns = [

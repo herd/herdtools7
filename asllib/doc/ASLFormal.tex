@@ -79,9 +79,9 @@ We write ``$\ifthenelseop[H]{c}{v}{w}$'' to denote the value of $v$ if the condi
 
 \hypertarget{def-sign}{}
 \begin{definition}[Sign of a Rational Number]
-\hypertarget{constant-positivesign}{}
-\hypertarget{constant-negativesign}{}
-\hypertarget{constant-equalsign}{}
+\hypertarget{constant-positive_sign}{}
+\hypertarget{constant-negative_sign}{}
+\hypertarget{constant-equal_sign}{}
 \RenderType{Sign}
 
 The function $\sign(\overname{\Q}{\vq}) \aslto \overname{\Sign}{\vs}$ returns the sign of $\vq$:
@@ -211,7 +211,7 @@ and to the result as $\vs$.
 \subsection{Lists}
 In the remainder of this document, we use the term \emph{list} and \emph{sequence} interchangeably.
 
-A list of elements \hypertarget{constant-emptylist}{is either empty, denoted by $\emptylist$}, or non-empty.
+A list of elements \hypertarget{constant-empty_list}{is either empty, denoted by $\emptylist$}, or non-empty.
 A non-empty list is either denoted by listing the elements in sequence, $v_1 \ldots\ v_k$,
 or in bracketed form, $[v_1,\ldots,v_k]$, which is used to aesthetically separate it from surrounding mathematical expressions.
 The commas carry no special meaning.
@@ -224,11 +224,11 @@ and the \emph{\tail} of the list is the suffix obtained by removing $v_1$ from t
 We refer to individual elements of a non-empty list $V$ by the index notation $V[i]$ where $i\in\Npos$.
 
 \begin{definition}[List Length]
-\hypertarget{relation-listlen}{}
+\hypertarget{relation-list_len}{}
 The \emph{length} of a list is the number of elements in that list:
 $\listlen{\emptylist} \triangleq 0$ and $\listlen{v_1,\ldots,v_k}=k$.
 \end{definition}
-\texthypertarget{relation-samelength}
+\texthypertarget{relation-same_length}
 We write $\samelengthop[H]{a}{b}$ to denote that two lists $a$ and $b$ have the same length.
 
 \paragraph{Integer Range Notation.}
@@ -343,7 +343,7 @@ The parametric function $\listrange(\KleeneStar{T}) \aslto \KleeneStar{\Npos}$ r
 \]
 \end{definition}
 
-\texthypertarget{relation-filteroptionlist}
+\texthypertarget{relation-filter_option_list}
 \begin{definition}[Filtering a List of Optional Values]
 The parametric function
 \[
@@ -359,7 +359,7 @@ filters a list of \optionalterm{} elements, removing those which are $\none$ and
 \]
 \end{definition}
 
-\hypertarget{relation-listfst}{}
+\hypertarget{relation-list_fst}{}
 \begin{definition}[Extracting the First Components from a List of Pairs]
 The\\ parametric function
 \[
@@ -388,7 +388,7 @@ transforms a list of pairs into the corresponding pair of lists:
   \end{cases}
 \]
 \end{definition}
-\texthypertarget{relation-listcombine}
+\texthypertarget{relation-list_combine}
 As a shorthand, we use the notation $\listcombine{a}{b} = c$ for $\unziplist(c) = (a, b)$.
 
 \hypertarget{def-unziplistthree}{}
@@ -405,11 +405,11 @@ transforms a list of triples into the corresponding triple of lists:
   \end{cases}
 \]
 \end{definition}
-\texthypertarget{relation-listcombinethree}
+\texthypertarget{relation-list_combine_three}
 As a shorthand, we use the notation $\listcombinethree{a}{b}{c} = d$ for $\unziplistthree(d) = (a, b, c)$.
 
 \begin{definition}[Lists Cross-product]
-\texthypertarget{relation-listcross}
+\texthypertarget{relation-list_cross}
 The parametric function
 \[
 \listcrossop(\KleeneStar{T_1}, \KleeneStar{T_2}) \aslto \KleeneStar{(T_1, T_2)}
@@ -425,7 +425,7 @@ computes the cross-product of two lists:
 \end{definition}
 
 \begin{definition}[Finding a Value in a List of Pairs]
-\hypertarget{relation-assocopt}{}
+\hypertarget{relation-assoc_opt}{}
 The function
 \[
   \assocopt{\overname{\KleeneStar{(\Identifier, T)}}{\vli}}{\overname{\Identifier}{\id}} \aslto \Option{\overname{T}{\vv}}
@@ -747,7 +747,7 @@ shown here:
   \item[Predicate:] we write $a = b$ as an assertion of the equality of $a$ and $b$.
   For example, the mathematical identity $x \times (y + z) = x \times y + x \times z$.
 
-  \hypertarget{relation-reverseassign}{}
+  \hypertarget{relation-reverse_assign}{}
   \item[Deconstruction / ``View as'':] some values, such as tuples, are compound. In order to refer to the structure
   of compound values, we write $v \reverseeqdef \textit{f}(u_{1..k})$ where the expression on the right-hand side exposes the internal structure of $v$ by introducing the variables
   $u_{1..k}$, allowing us to alias internal components of $v$.

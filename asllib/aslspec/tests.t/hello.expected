@@ -6,39 +6,87 @@
 % Macros for symbols
 % ------------------
 
-\newcommand\A[0]{ \hyperlink{type-A}{\textsf{A}} } % Generated from A
-\newcommand\B[0]{ \hyperlink{type-B}{\textsf{B}} } % Generated from B
-\newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
-\newcommand\s[0]{ \hyperlink{type-s}{\textsf{s}} } % Generated from s
-\newcommand\t[0]{ \hyperlink{type-t}{\textsf{t}} } % Generated from t
+\DefineSpecSymbol[0]{A}{ \hyperlink{type-A}{\textsf{A}} } % Generated from A
+\newcommand\A{\SpecSymbol{A}}
+\DefineSpecSymbol{ASTLabels}{\ASTLabels}
+\DefineSpecSymbol[0]{B}{ \hyperlink{type-B}{\textsf{B}} } % Generated from B
+\newcommand\B{\SpecSymbol{B}}
+\DefineSpecSymbol{Bool}{\Bool}
+\DefineSpecSymbol{False}{\False}
+\DefineSpecSymbol{N}{\N}
+\DefineSpecSymbol{Q}{\Q}
+\DefineSpecSymbol{True}{\True}
+\DefineSpecSymbol{Z}{\Z}
+\DefineSpecSymbol{and}{\land}
+\DefineSpecSymbol{assign}{\eqdef}
+\DefineSpecSymbol{binary_and}{\land}
+\DefineSpecSymbol{binary_or}{\lor}
+\DefineSpecSymbol{cond_case}{\condcase}
+\DefineSpecSymbol{cond_op}{\condop}
+\DefineSpecSymbol{empty_list}{\emptylist}
+\DefineSpecSymbol{empty_set}{\emptyset}
+\DefineSpecSymbol{equal}{\equal}
+\DefineSpecSymbol{exists}{\existsop}
+\DefineSpecSymbol{forall}{\forallop}
+\DefineSpecSymbol{greater_or_equal}{\greaterorequal}
+\DefineSpecSymbol{greater_than}{\greaterthan}
+\DefineSpecSymbol{if_then_else}{\ifthenelseop}
+\DefineSpecSymbol{iff}{\IFF}
+\DefineSpecSymbol{implies}{\implies}
+\DefineSpecSymbol{is_integer}{\isintegerop}
+\DefineSpecSymbol{is_not_integer}{\isnotintegerop}
+\DefineSpecSymbol{less_or_equal}{\lessorequal}
+\DefineSpecSymbol{less_than}{\lessthan}
+\DefineSpecSymbol{list_and}{\listand}
+\DefineSpecSymbol{list_exists}{\listexists}
+\DefineSpecSymbol{list_forall}{\listforall}
+\DefineSpecSymbol{list_or}{\listor}
+\DefineSpecSymbol[0]{none}{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\newcommand\none{\SpecSymbol{none}}
+\DefineSpecSymbol{not}{\opnot}
+\DefineSpecSymbol{not_equal}{\notequal}
+\DefineSpecSymbol{not_single}{\opnotvar}
+\DefineSpecSymbol{num_divide}{\numdivide}
+\DefineSpecSymbol{num_exponent}{\numexponent}
+\DefineSpecSymbol{num_minus}{\numminus}
+\DefineSpecSymbol{num_negate}{\numnegate}
+\DefineSpecSymbol{num_plus}{\numplus}
+\DefineSpecSymbol{num_times}{\numtimes}
+\DefineSpecSymbol{or}{\lor}
+\DefineSpecSymbol{reverse_assign}{\reverseeqdef}
+\DefineSpecSymbol[0]{s}{ \hyperlink{type-s}{\textsf{s}} } % Generated from s
+\newcommand\s{\SpecSymbol{s}}
+\DefineSpecSymbol{some}{\some}
+\DefineSpecSymbol[0]{t}{ \hyperlink{type-t}{\textsf{t}} } % Generated from t
+\newcommand\t{\SpecSymbol{t}}
 
 % -------------------
 % Macros for elements
 % -------------------
 
-\DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
+\DefineConstant{none}{\texthypertarget{constant-none}$\SpecSymbol{none}$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-emptyset}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\SpecSymbol{empty_set}$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-emptylist}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\SpecSymbol{empty_list}$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
-\Bool\mathhypertarget{type-Bool} \triangleq\ & \True\mathhypertarget{type-True}\\
-\cup\ & \False\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
+\SpecSymbol{Bool}\mathhypertarget{type-Bool} \triangleq\ & \SpecSymbol{True}\mathhypertarget{type-True}\\
+\cup\ & \SpecSymbol{False}\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
 
-\DefineType{N}{\texthypertarget{type-N}$\N$} % EndDefineType
+\DefineType{N}{\texthypertarget{type-N}$\SpecSymbol{N}$} % EndDefineType
 
-\DefineType{Z}{\texthypertarget{type-Z}$\Z$} % EndDefineType
+\DefineType{Z}{\texthypertarget{type-Z}$\SpecSymbol{Z}$} % EndDefineType
 
-\DefineType{Q}{\texthypertarget{type-Q}$\Q$} % EndDefineType
+\DefineType{Q}{\texthypertarget{type-Q}$\SpecSymbol{Q}$} % EndDefineType
 
-\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\ASTLabels$} % EndDefineType
+\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\SpecSymbol{ASTLabels}$} % EndDefineType
 
-\DefineType{t}{\texthypertarget{type-t}$\t$} % EndDefineType
+\DefineType{t}{\texthypertarget{type-t}$\SpecSymbol{t}$} % EndDefineType
 
 \DefineType{s}{
 \begin{flalign*}
-\s\mathhypertarget{type-s} \triangleq\ & \pow{\t}\\
-\cup\ & \A\mathhypertarget{type-A}\\
-\cup\ & \B\left(\s, \s\right)\mathhypertarget{type-B}\end{flalign*}} % EndDefineType
+\SpecSymbol{s}\mathhypertarget{type-s} \triangleq\ & \pow{\SpecSymbol{t}}\\
+\cup\ & \SpecSymbol{A}\mathhypertarget{type-A}\\
+\cup\ & \SpecSymbol{B}\left(\SpecSymbol{s}, \SpecSymbol{s}\right)\mathhypertarget{type-B}\end{flalign*}} % EndDefineType

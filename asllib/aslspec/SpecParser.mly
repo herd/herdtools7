@@ -5,17 +5,6 @@ open AST.AttributeKey
 (** Converts Menhir's [$sloc] pair into a [source_location] record. *)
 let loc (start_pos, end_pos) = { AST.start_pos; end_pos }
 
-(** Elements such as types, constants, and relations generate custom LaTeX macros.
-    Since LaTeX macro names do not allow certain characters, such as numbers and apostrophes,
-    we need to check that element-defining identifiers conform to those restrictions.
-*)
-let check_definition_name loc name =
-   let () = assert (String.length name > 0) in
-   let id_regexp = Str.regexp "^[A-Za-z_']+$" in
-   if not (Str.string_match id_regexp name 0) then
-     let msg = Format.sprintf "illegal element-defining identifier: %s" name in
-     raise (SpecError { loc; msg })
-
 (** Checks that the given string has balanced braces, which avoids LaTeX compilation errors. *)
 let check_balanced_braces loc s =
   let rec scan i depth =
@@ -216,10 +205,8 @@ let elem :=
 let type_kind := TYPEDEF; { Term.TypeKind_Generic }
     | AST; { Term.TypeKind_AST }
 
-let checked_identifier == id=IDENTIFIER; { check_definition_name (loc $sloc) id; id }
-
 let type_definition :=
-    | ~=type_kind; type_name=checked_identifier; ~=type_parameter; ~=type_attributes; ~=type_variants_with_attributes;
+    | ~=type_kind; type_name=IDENTIFIER; ~=type_parameter; ~=type_attributes; ~=type_variants_with_attributes;
     {   Elem_Type (Type.make
             (loc $sloc)
             ~type_kind
@@ -236,12 +223,12 @@ let type_parameter ==
     | { None }
 
 let relation_definition :=
-    ~=relation_category; ~=relation_property; name=checked_identifier; input=plist0(opt_named_type_term); ARROW; output=type_variants;
+    ~=relation_category; ~=relation_property; name=IDENTIFIER; input=plist0(opt_named_type_term); ARROW; output=type_variants;
     ~=relation_attributes; ~=opt_relation_rule;
     {   Elem_Relation (Relation.make (loc $sloc) name relation_property relation_category input output relation_attributes opt_relation_rule) }
 
 let operator_definition :=
-    ~=is_variadic; OPERATOR; name=checked_identifier; ~=parameters; input=plist0(opt_named_type_term); ARROW; output=type_term;
+    ~=is_variadic; OPERATOR; name=IDENTIFIER; ~=parameters; input=plist0(opt_named_type_term); ARROW; output=type_term;
     ~=operator_attributes;
     {   Elem_Relation (Relation.make_operator (loc $sloc) name parameters input output is_variadic operator_attributes) }
 
@@ -253,7 +240,7 @@ let parameters :=
     | LBRACKET; params=tclist1(IDENTIFIER); RBRACKET; { params }
     | { [] }
 
-let constant_definition := CONSTANT; name=checked_identifier; ~=opt_type; att=type_attributes; ~=opt_value_and_attributes;
+let constant_definition := CONSTANT; name=IDENTIFIER; ~=opt_type; att=type_attributes; ~=opt_value_and_attributes;
     {   Elem_Constant (Constant.make (loc $sloc) name opt_type opt_value_and_attributes att) }
 
 let opt_type :=
@@ -351,14 +338,14 @@ let type_term_with_attributes := ~=type_term; ~=type_attributes;
     { TypeVariant.make TypeKind_Generic type_term type_attributes }
 
 let type_term :=
-    | name=checked_identifier; { Term.make_label (loc $sloc) name }
+    | name=IDENTIFIER; { Term.make_label (loc $sloc) name }
     | op=type_operator; LPAR; ~=opt_named_type_term; RPAR; { Term.make_type_operation (loc $sloc) op opt_named_type_term }
     | typename=IDENTIFIER; LLBRACKET; ~=opt_named_type_term; RRBRACKET; { Term.make_param_type (loc $sloc) typename opt_named_type_term }
     | LPAR; args=tclist1(opt_named_type_term); RPAR; { Term.make_tuple (loc $sloc) args }
-    | label=checked_identifier; LPAR; args=tclist1(opt_named_type_term); RPAR;
+    | label=IDENTIFIER; LPAR; args=tclist1(opt_named_type_term); RPAR;
     {   Term.make_labelled_tuple (loc $sloc) label args }
     | LBRACKET; fields=tclist1(record_field); RBRACKET; { Term.make_record (loc $sloc) fields }
-    | label=checked_identifier; LBRACKET; fields=tclist1(record_field); RBRACKET;
+    | label=IDENTIFIER; LBRACKET; fields=tclist1(record_field); RBRACKET;
     {   Term.make_labelled_record (loc $sloc) label fields }
     | CONSTANTS_SET; LPAR; labels=tclist1(IDENTIFIER); RPAR; { ConstantsSet {loc=(loc $sloc); labels} }
     | FUN; from_type=opt_named_type_term; ARROW; to_type=opt_named_type_term; { Function {loc=(loc $sloc); from_type; to_type; total = true}}
@@ -389,7 +376,7 @@ let math_layout :=
     | IDENTIFIER; LBRACKET; inner=clist0(math_layout); RBRACKET; { Vertical inner }
 
 let render_types :=
-    RENDER; name=checked_identifier; ~=render_types_attributes; EQ; pointers=clist1(type_subset_pointer);
+    RENDER; name=IDENTIFIER; ~=render_types_attributes; EQ; pointers=clist1(type_subset_pointer);
     {   Elem_RenderTypes (TypesRender.make (loc $sloc) name pointers render_types_attributes) }
 
 let type_subset_pointer :=
@@ -519,9 +506,9 @@ let judgment_attributes ==
 let judgment_attribute == math_layout_attribute
 
 let render_rule :=
-  | RENDER; RULE; name=checked_identifier; EQ; relation_name=IDENTIFIER; rule_name=pared(rule_name);
+  | RENDER; RULE; name=IDENTIFIER; EQ; relation_name=IDENTIFIER; rule_name=pared(rule_name);
     { Elem_RenderRule (RuleRender.make (loc $sloc) ~name ~relation_name rule_name) }
-  | RENDER; RULE; name=checked_identifier;
+  | RENDER; RULE; name=IDENTIFIER;
     { Elem_RenderRule (RuleRender.make (loc $sloc) ~name ~relation_name:name []) }
     (** Stands for the entire rule for the given relation. *)
 
