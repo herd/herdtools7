@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light dark;
+  font-synthesis: none;
+  scrollbar-gutter: stable;
+  text-rendering: optimizelegibility;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[theme="light"] {
+  color-scheme: light;
+}
+
+html[theme="dark"] {
+  color-scheme: dark;
+}
+
+/***********/
+/* GENERIC */
+/***********/
+
+body {
+  --ui-font-size-large: 16px;
+}

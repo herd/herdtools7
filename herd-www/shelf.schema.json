@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Browser catalogue shelf",
+  "type": "object",
+  "required": ["record", "cats", "cfgs", "illustrative_tests"],
+  "properties": {
+    "record": {"type": "string", "pattern": "\\S"},
+    "cats": {"$ref": "#/$defs/files", "minItems": 1},
+    "cfgs": {"$ref": "#/$defs/files", "minItems": 1},
+    "illustrative_tests": {"$ref": "#/$defs/files", "minItems": 1},
+    "bells": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/files"}]},
+    "defaults": {
+      "type": "object",
+      "required": ["cat", "cfg", "test"],
+      "additionalProperties": false,
+      "properties": {
+        "cat": {"$ref": "#/$defs/path"},
+        "cfg": {"$ref": "#/$defs/path"},
+        "test": {"$ref": "#/$defs/path"}
+      }
+    },
+    "compatibilities": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cats": {"$ref": "#/$defs/files"},
+          "bells": {"$ref": "#/$defs/files"},
+          "litmuses": {"$ref": "#/$defs/files"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {"type": "string", "minLength": 1, "pattern": "^[^\\\\:?#%]+$"},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/path"}, "uniqueItems": true}
+  }
+}

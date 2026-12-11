@@ -1,0 +1,25 @@
+.large-modal-overlay {
+  --herd-modal-content-width: min(1000px, calc(100vw - 2rem));
+  --herd-modal-content-max-width: calc(100vw - 2rem);
+  --ui-modal-content-height: 750px;
+  --ui-modal-content-max-height: 950px;
+
+  @media (max-height: 850px) {
+    --ui-modal-content-height: 600px;
+    --ui-modal-content-max-height: 600px;
+  }
+}
+
+@media (max-width: 767px) {
+  .large-modal-overlay {
+    --herd-modal-content-width: calc(100vw - 1rem);
+    --herd-modal-content-max-width: calc(100vw - 1rem);
+    --ui-modal-content-height: calc(100vh - 1rem);
+    --ui-modal-content-max-height: calc(100vh - 1rem);
+  }
+}
+
+.run-all-modal-overlay {
+  --ui-modal-content-height: min(850px, calc(100vh - 8rem));
+  --ui-modal-content-max-height: min(850px, calc(100vh - 8rem));
+}
