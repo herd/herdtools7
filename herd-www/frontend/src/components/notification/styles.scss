@@ -1,0 +1,19 @@
+.notification {
+  --ui-alert-z-index: 101;
+
+  border-radius: 12px;
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--herd-black) 28%, transparent);
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  width: 100%;
+}
+
+.notification__body {
+  display: block;
+  max-height: min(50vh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-right: 1rem;
+  white-space: pre-wrap;
+}

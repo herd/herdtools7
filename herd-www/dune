@@ -1,3 +1,5 @@
+(dirs :standard \ frontend simulator packages)
+
 (executable
  (name jerd)
  (modes js)
