@@ -13,6 +13,10 @@
 (* license as circulated by CEA, CNRS and INRIA at the following URL        *)
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
+
+let logs_src = Logs.Src.create "litmus2desc.top"
+
+module Log = (val Logs.src_log logs_src : Logs.LOG)
 module Misc = Base.Misc
 open Herd_core
 module TestResult = Top_herd.TestResult
@@ -747,6 +751,8 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   let proc_count = List.length parsed.MiscParser.prog in
   let code = LitmusTest.collect_instructions parsed in
   let run_with_config config =
+    Log.debug (fun m ->
+        m "Running herd with config: %a@." HerdDriver.Config.pp config);
     let outcome = HerdDriver.top ~config contents in
     let module R = (val outcome : RunTest.Outcome) in
     let module Expl = Make (R.M.S) in

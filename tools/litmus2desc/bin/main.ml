@@ -41,6 +41,15 @@ let format_descriptions ~latex_compat descriptions =
   in
   Format.sprintf "%s@.@.%s@." preamble exec_sections |> String.trim
 
+let setup_logs debug =
+  Logs.set_reporter (Logs.format_reporter ());
+  let lvl = if debug then Logs.Debug else Logs.Info in
+  Logs.Src.list ()
+  |> List.iter (fun src ->
+      let src_name = Logs.Src.name src in
+      if String.starts_with ~prefix:"litmus2desc" src_name then
+        Logs.Src.set_level src (Some lvl))
+
 let () =
   let file_path = ref None in
   let usage = "Usage: litmus2desc [options] FILE" in
@@ -52,6 +61,7 @@ let () =
   let set_libdir s = libdir := Some s in
   let set_latex () = latex := true in
   let set_describe_dep_path () = describe_dep_path := true in
+  let debug = ref false in
   let options =
     [
       ("-set-libdir", Arg.String set_libdir, "<path> set libdir");
@@ -68,6 +78,7 @@ let () =
         Arg.Unit (fun () -> print_litmus := true),
         "Include contents of input litmus test file in the tool's output. \
          Default = disabled." );
+      ("--debug", Arg.Unit (fun () -> debug := true), "Enable debug logging");
     ]
   in
   let process_arg arg =
@@ -80,6 +91,8 @@ let () =
   in
 
   Arg.parse options process_arg usage;
+
+  setup_logs !debug;
 
   let file_path =
     match !file_path with
