@@ -730,7 +730,7 @@ let format_description ~latex_compat items =
   items |> format_line_endings |> format_bullets ~latex_compat
 
 let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
-    contents =
+    contents : (string list, string) result =
   let open Misc.Result.Syntax in
   let* parsed =
     try Ok (LitmusTest.from_string contents)
@@ -745,20 +745,39 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   in
   let proc_count = List.length parsed.MiscParser.prog in
   let code = LitmusTest.collect_instructions parsed in
-  let outcome = HerdDriver.top ~libdir contents in
-  let module R = (val outcome : RunTest.Outcome) in
-  let module Expl = Make (R.M.S) in
-  try
-    let descriptions_rev, _ =
-      HerdDriver.fold_execs
-        (fun exec acc ->
-          let descr =
-            Expl.describe_execution ~latex_compat ~describe_dep_path ~proc_count
-              code R.test exec
-            |> format_description ~latex_compat
-          in
-          descr :: acc)
-        [] R.result
-    in
-    Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
-  with InternalError.E e -> Error (InternalError.to_string e)
+  let run_with_config config =
+    let outcome = HerdDriver.top ~config contents in
+    let module R = (val outcome : RunTest.Outcome) in
+    let module Expl = Make (R.M.S) in
+    try
+      let descriptions_rev, _ =
+        HerdDriver.fold_execs
+          (fun exec acc ->
+            let descr =
+              Expl.describe_execution ~latex_compat ~describe_dep_path
+                ~proc_count code R.test exec
+              |> format_description ~latex_compat
+            in
+            descr :: acc)
+          [] R.result
+      in
+      Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
+    with InternalError.E e -> Error (InternalError.to_string e)
+  in
+  let configs =
+    let through = Model.ThroughInvalid in
+    HerdDriver.Config.
+      [
+        make ?libdir ~skipped_checks:[ "external" ] ();
+        make ?libdir ~through ();
+        make ?libdir ~through ~candidate_pruning:False ();
+      ]
+  in
+  let rec try_configs = function
+    | [] -> Error "no candidate executions satisfy the post-condition"
+    | cfg :: rest -> (
+        match run_with_config cfg with
+        | Ok [] -> try_configs rest
+        | result -> result)
+  in
+  try_configs configs

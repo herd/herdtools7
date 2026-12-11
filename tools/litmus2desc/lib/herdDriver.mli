@@ -16,7 +16,21 @@
 
 open Herd_core
 
-val top : libdir:string option -> string -> (module RunTest.Outcome)
+module Config : sig
+  type t
+
+  val make :
+    ?libdir:string ->
+    ?through:Model.through ->
+    ?skipped_checks:string list ->
+    ?candidate_pruning:OptAce.t ->
+    unit ->
+    t
+
+  val pp : Format.formatter -> t -> unit
+end
+
+val top : config:Config.t -> string -> (module RunTest.Outcome)
 
 val fold_execs :
   ('exec -> 'a -> 'a) ->
