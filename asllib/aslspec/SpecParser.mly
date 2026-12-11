@@ -2,6 +2,8 @@
 open AST
 open AST.AttributeKey
 
+module Grammar = GrammarAST
+
 (** Converts Menhir's [$sloc] pair into a [source_location] record. *)
 let loc (start_pos, end_pos) = { AST.start_pos; end_pos }
 
@@ -28,7 +30,7 @@ let check_balanced_braces loc s =
     raise (SpecError {loc; msg })
 %}
 
-%type <AST.t> spec
+%type <AST.source> spec
 %start spec
 
 %token EOF
@@ -38,6 +40,7 @@ let check_balanced_braces loc s =
 (* Keyword tokens *)
 %token ASSOCIATIVE
 %token AST
+%token AT_CASE
 %token CASE
 %token COLON_EQ
 %token EQ_COLON
@@ -47,7 +50,9 @@ let check_balanced_braces loc s =
 %token CUSTOM
 %token FUN
 %token FUNCTION
+%token GRAMMAR
 %token INDEX
+%token LET
 %token LIST0
 %token LIST1
 %token MATH_MACRO
@@ -56,6 +61,7 @@ let check_balanced_braces loc s =
 %token OPTION
 %token OPERATOR
 %token PARTIAL
+%token PERCENT_TOKEN
 %token POWERSET
 %token POWERSET_FINITE
 %token PROSE_APPLICATION
@@ -79,9 +85,11 @@ let check_balanced_braces loc s =
 %token COLON
 %token DOT
 %token EQ
+%token EQ_EQ
 %token IN
 %token NOT_IN
 %token SEMI
+%token TILDE
 %token VDASH
 %token LPAR
 %token RPAR
@@ -143,6 +151,7 @@ let check_balanced_braces loc s =
 let     pared(x) == delimited(    LPAR, x, RPAR    )
 let    braced(x) == delimited(  LBRACE, x, RBRACE  )
 let bracketed(x) == delimited(LBRACKET, x, RBRACKET)
+let    angled(x) == delimited(      LT, x, GT      )
 
 (* Option handling *)
 (* [some] returns an option, but ensures it is there. *)
@@ -192,7 +201,11 @@ let list1(x) :=
 (* Actual AST rules                         *)
 (* ---------------------------------------- *)
 
-let spec := elems=terminated(list(terminated(elem, SEMI)), EOF); { elems }
+let spec := elems=terminated(list(source_elem), EOF); { elems }
+
+let source_elem :=
+    | definition=terminated(elem, SEMI); { Elem_Ordinary definition }
+    | grammar_definition
 
 let elem :=
     | type_definition
@@ -519,3 +532,66 @@ let rule_name :=
 
 let rule_path := name=IDENTIFIER; { [name] }
   | name=IDENTIFIER; DOT; rest=rule_path; { name :: rest }
+
+(* ---------------------------------------- *)
+(* Grammar declarations                     *)
+(* ---------------------------------------- *)
+
+let grammar_definition :=
+    GRAMMAR; declarations=braced(list(grammar_declaration));
+    { Elem_Grammar (Grammar.make (loc $sloc) declarations) }
+
+let grammar_declaration :=
+    | PERCENT_TOKEN; opt_value_term=ioption(angled(type_term)); name=IDENTIFIER;
+      attributes=list(grammar_attribute);
+      { Grammar.Token (Grammar.make_token (loc $sloc) name opt_value_term attributes) }
+    | LET; name=IDENTIFIER; param_opt=ioption(pared(grammar_parameter));
+      COLON; result_type=type_term; attributes=list(grammar_attribute);
+      is_inline=grammar_definition_kind;
+      productions=grammar_productions;
+      { Grammar.make_nonterminal (loc $sloc) ~name ~param_opt ~result_type ~is_inline ~productions
+          ~attribute_pairs:attributes }
+
+let grammar_parameter ==
+    symbol_name=IDENTIFIER; COLON; result_type_name=IDENTIFIER;
+    { Grammar.{ symbol_name; result_type_name } }
+
+let grammar_definition_kind :=
+    | COLON_EQ; { false }
+    | EQ_EQ; { true }
+
+let grammar_productions :=
+    | { [] }
+    | ioption(VDASH); productions=separated_nonempty_list(VDASH, grammar_production);
+      { productions }
+
+let grammar_production :=
+    symbols=list(terminated(grammar_symbol, SEMI)); action=grammar_action;
+    case_name=ioption(grammar_case_attribute);
+    { Grammar.{ loc=loc $sloc; symbols; action; case_name } }
+
+let grammar_binding ==
+    | { Grammar.Unbound }
+    | name=IDENTIFIER; EQ; { Grammar.Named name }
+    | TILDE; EQ; { Grammar.Implicit }
+
+let grammar_symbol :=
+    binding=grammar_binding; symbol=grammar_symbol_application;
+    { Grammar.make_production_symbol (loc $sloc) symbol binding }
+
+let grammar_symbol_application :=
+    name=IDENTIFIER; argument_opt=ioption(pared(grammar_symbol_application));
+    { Grammar.make_symbol (loc $sloc) name argument_opt }
+
+let grammar_action :=
+    | expression=braced(expr);
+      { Grammar.ActionExpression expression }
+    | body=braced(rule);
+      { Grammar.ActionRule body }
+    | label=angled(IDENTIFIER);
+      { Grammar.ActionTupleLabel label }
+
+let grammar_attribute := math_macro_attribute
+
+let grammar_case_attribute :=
+    | AT_CASE; name=IDENTIFIER; { name }

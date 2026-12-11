@@ -6,12 +6,14 @@ module CLI = struct
   let usage_msg = "aslspec [options] <spec-file1> [<spec-file2>]..."
   let arg_spec_filenames = ref []
   let arg_pp = ref false
+  let arg_pp_spec = ref false
   let arg_render = ref false
   let arg_render_filename = ref "generated_macros.tex"
   let arg_debug = ref false
   let arg_render_debug = ref false
   let arg_render_debug_filename = ref "debug_generated_elements.tex"
   let set_pp () = arg_pp := true
+  let set_pp_spec () = arg_pp_spec := true
   let set_render () = arg_render := true
   let set_debug () = arg_debug := true
 
@@ -29,6 +31,10 @@ module CLI = struct
       ( "--pp",
         Arg.Unit set_pp,
         "Print a pretty-printed version of the specification." );
+      ( "--pp-spec",
+        Arg.Unit set_pp_spec,
+        "Pretty-print the finished specification, including built-ins and \
+         generated definitions." );
       ( "--render",
         Arg.Unit set_render,
         "Generate files containing LaTeX macros for all elements of the \
@@ -46,7 +52,12 @@ module CLI = struct
         "Enable debug mode (more verbose error messages)." );
     ]
 
-  type configuration = { spec_files : string list; pp : bool; render : bool }
+  type configuration = {
+    spec_files : string list;
+    pp : bool;
+    pp_spec : bool;
+    render : bool;
+  }
 
   let anon_fun filename =
     arg_spec_filenames := !arg_spec_filenames @ [ filename ]
@@ -57,7 +68,12 @@ module CLI = struct
       if Utils.list_is_empty !arg_spec_filenames then
         raise (CLIError "No specification files given!")
     in
-    { spec_files = !arg_spec_filenames; pp = !arg_pp; render = !arg_render }
+    {
+      spec_files = !arg_spec_filenames;
+      pp = !arg_pp;
+      pp_spec = !arg_pp_spec;
+      render = !arg_render;
+    }
 end
 
 (** Pretty-print the specification to standard output. *)
@@ -92,23 +108,28 @@ let execute config =
   in
   if config.pp then pp_std ast;
   let spec = Spec.from_ast ast in
+  if config.pp_spec then
+    pp_std (List.map (fun elem -> AST.Elem_Ordinary elem) (Spec.elements spec));
   let _render =
     if config.render then (
       let generated_macros_filename = !arg_render_filename in
       let open AST in
       write_to_file_with_formatter generated_macros_filename
         (Render.render spec);
-      Format.fprintf Format.std_formatter "%sGenerated LaTeX macros into %s\n%s"
-        TextColor.green generated_macros_filename TextColor.reset_color)
+      if !arg_debug then
+        Format.fprintf Format.std_formatter
+          "%sGenerated LaTeX macros into %s\n%s" TextColor.green
+          generated_macros_filename TextColor.reset_color)
   in
   let _render_debug =
     if !arg_render_debug then (
       let debug_generated_elements_filename = !arg_render_debug_filename in
       write_to_file_with_formatter debug_generated_elements_filename
         (Render.render_debug spec);
-      Format.fprintf Format.std_formatter
-        "%sGenerated stand-alone LaTeX file into %s\n%s" TextColor.green
-        debug_generated_elements_filename TextColor.reset_color)
+      if !arg_debug then
+        Format.fprintf Format.std_formatter
+          "%sGenerated stand-alone LaTeX file into %s\n%s" TextColor.green
+          debug_generated_elements_filename TextColor.reset_color)
   in
   ()
 

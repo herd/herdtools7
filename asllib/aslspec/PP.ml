@@ -225,7 +225,9 @@ let pp_relation_definition fmt
 
 let type_kind_to_string =
   let open Term in
-  function TypeKind_Generic -> tok_str TYPEDEF | TypeKind_AST -> tok_str AST
+  function
+  | TypeKind_Generic | TypeKind_Grammar _ -> tok_str TYPEDEF
+  | TypeKind_AST -> tok_str AST
 
 let pp_type_parameter fmt = function
   | Some param -> fprintf fmt "[[%s]]" param
@@ -279,6 +281,88 @@ let pp_rule_render_definition fmt { RuleRender.name; relation_name; path } =
     relation_name
     (if Utils.string_is_empty path then "-" else path)
 
+(** [pp_grammar_symbol fmt symbol] prints a grammar symbol, including nested
+    parameterised nonterminals such as [clist(clist(expr))]. *)
+let rec pp_grammar_symbol fmt { GrammarAST.name; argument_opt } =
+  fprintf fmt "%s%a" name
+    (pp_print_option (fun fmt argument ->
+         fprintf fmt "(%a)" pp_grammar_symbol argument))
+    argument_opt
+
+(** [pp_grammar_binding fmt binding] prints [name=], [~=], or nothing for an
+    unbound production component. *)
+let pp_grammar_binding fmt = function
+  | GrammarAST.Unbound -> ()
+  | GrammarAST.Named name -> fprintf fmt "%s=" name
+  | GrammarAST.Implicit -> pp_print_string fmt "~="
+
+(** [pp_grammar_production_symbol fmt symbol] prints a production component and
+    its terminating semicolon. *)
+let pp_grammar_production_symbol fmt { GrammarAST.binding; symbol } =
+  fprintf fmt "%a%a;@ " pp_grammar_binding binding pp_grammar_symbol symbol
+
+(** [pp_grammar_action fmt action] prints an expression action, tuple-label
+    shorthand, or a complete rule body. *)
+let pp_grammar_action fmt = function
+  | GrammarAST.ActionExpression expr -> fprintf fmt "{ %a }" pp_expr expr
+  | GrammarAST.ActionTupleLabel label -> fprintf fmt "< %s >" label
+  | GrammarAST.ActionRule body ->
+      fprintf fmt "@[<v>{@[<v 2>@,%a@]@,}@]"
+        (pp_sep_list ~sep:"@," pp_rule_element)
+        body
+
+(** [pp_grammar_production fmt production] prints the components, action, and
+    optional case name of [production]. *)
+let pp_grammar_production fmt { GrammarAST.symbols; action; case_name } =
+  fprintf fmt "@[<hov>%a%a%a@]"
+    (pp_sep_list ~sep:"" pp_grammar_production_symbol)
+    symbols pp_grammar_action action
+    (pp_print_option (fun fmt name ->
+         fprintf fmt " %s %s" (tok_str AT_CASE) name))
+    case_name
+
+(** [pp_grammar_attributes fmt attributes] prints grammar attributes, each
+    preceded by a space. *)
+let pp_grammar_attributes fmt attributes =
+  List.iter
+    (fun attribute -> fprintf fmt "@ %a" pp_attribute_key_value attribute)
+    (Attributes.bindings attributes)
+
+(** [pp_grammar_declaration fmt declaration] prints a token declaration or
+    nonterminal definition. *)
+let pp_grammar_declaration fmt = function
+  | GrammarAST.Token { name; opt_value_term; att } ->
+      fprintf fmt "@[<hov 2>%s%a %s%a@]" (tok_str PERCENT_TOKEN)
+        (pp_print_option (fun fmt term -> fprintf fmt " <%a>" pp_type_term term))
+        opt_value_term name pp_grammar_attributes att
+  | GrammarAST.Nonterminal
+      { name; param_opt; result_type; is_inline; productions; att } -> (
+      (* [pp_header fmt ()] prints the name, parameter, result type, attributes,
+         and definition operator of the nonterminal. *)
+      let pp_header fmt () =
+        fprintf fmt "@[<hov>%s %s%a : %a%a %s@]" (tok_str LET) name
+          (pp_print_option
+             (fun fmt { GrammarAST.symbol_name; result_type_name } ->
+               fprintf fmt "(%s : %s)" symbol_name result_type_name))
+          param_opt pp_type_term result_type pp_grammar_attributes att
+          (tok_str (if is_inline then EQ_EQ else COLON_EQ))
+      in
+      match productions with
+      | [] -> pp_header fmt ()
+      | [ production ] ->
+          fprintf fmt "@[<hov 2>%a@ %a@]" pp_header () pp_grammar_production
+            production
+      | _ :: _ :: _ ->
+          fprintf fmt "@[<v 2>%a@,| %a@]" pp_header ()
+            (pp_sep_list ~sep:"@,| " pp_grammar_production)
+            productions)
+
+(** [pp_grammar_definition fmt grammar] prints a [grammar] block. *)
+let pp_grammar_definition fmt { GrammarAST.declarations } =
+  fprintf fmt "@[<v 2>%s {@,%a@]@,}" (tok_str GRAMMAR)
+    (pp_sep_list ~sep:"@," pp_grammar_declaration)
+    declarations
+
 let pp_elem fmt = function
   | Elem_Type def -> pp_type_definition fmt def
   | Elem_Relation def -> pp_relation_definition fmt def
@@ -286,7 +370,12 @@ let pp_elem fmt = function
   | Elem_RenderTypes def -> pp_render_definition fmt def
   | Elem_RenderRule def -> pp_rule_render_definition fmt def
 
+(** [pp_source_elem fmt elem] pretty-prints a source element. *)
+let pp_source_elem fmt = function
+  | Elem_Ordinary elem -> pp_elem fmt elem
+  | Elem_Grammar def -> pp_grammar_definition fmt def
+
 let pp_spec fmt spec =
   pp_set_margin fmt 120;
   (* Set margin in terms of number of characters. *)
-  fprintf fmt "@[<b>%a@]" (pp_sep_list ~sep:"@.@." pp_elem) spec
+  fprintf fmt "@[<b>%a@]" (pp_sep_list ~sep:"@.@." pp_source_elem) spec

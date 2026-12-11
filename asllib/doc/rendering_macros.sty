@@ -95,6 +95,12 @@
 \makeatother
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% \RenderNonterminal{name} renders a nonterminal by its grammar name, for example
+%% \RenderNonterminal{value} uses \RenderType{Spec_Nonterminal_value}.
+%% Both commands accept [remove_hypertargets] for repeated definitions.
+\newcommand{\RenderNonterminal}[2][]{\RenderType[#1]{Spec_Nonterminal_#2}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% \DefineRelation{name}{content} - Define a macro for later rendering relations
 %% \RenderRelation{name} - Render the defined relation
 \makeatletter

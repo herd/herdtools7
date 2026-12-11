@@ -86,49 +86,62 @@ module Make (S : SPEC_VALUE) = struct
         | Node_Relation _ -> "relation"
         | Node_Type { Type.type_kind } -> (
             match type_kind with
-            | TypeKind_Generic -> "type"
+            | TypeKind_Generic | TypeKind_Grammar _ -> "type"
             | TypeKind_AST -> "ast")
         | Node_TypeVariant { TypeVariant.type_kind } -> (
             match type_kind with
-            | TypeKind_Generic -> "type"
+            | TypeKind_Generic | TypeKind_Grammar _ -> "type"
             | TypeKind_AST -> "ast")
         | Node_Constant _ -> "constant"
         | Node_RecordField _ -> "recordfield"
       in
       sprintf "%s-%s" category id
 
-    (** [pp_generated_macro fmt id node] writes the [\DefineSpecSymbol]
-        definition for [id], using [node] to choose the font. *)
-    let pp_generated_macro fmt id node =
+    (** [default_notation node id] returns the display name and font for [id]
+        defined by [node]. For example, [Spec_Nonterminal_expr] uses ["expr"]
+        and [TextTT], while [Spec_Token_Type_INT_LIT] uses ["INT_LIT"] and
+        [TextBF]. *)
+    let default_notation node id =
       let open Term in
-      let hyperlink_target = hypertarget id in
-      let font_for_type_kind = function
-        | TypeKind_Generic -> Latex.TextSF
-        | TypeKind_AST -> Latex.TextSC
+      match node with
+      | Node_Type { Type.type_kind = TypeKind_Grammar _ } ->
+          (Grammar.nonterminal_name id, Latex.TextTT)
+      | Node_Type { Type.type_kind = TypeKind_Generic | TypeKind_AST } -> (
+          match Grammar.token_name_opt id with
+          | Some name -> (name, Latex.TextBF)
+          | None -> (id, Latex.TextSF))
+      | Node_TypeVariant { TypeVariant.type_kind = TypeKind_AST } ->
+          (id, Latex.TextSC)
+      | Node_TypeVariant
+          { TypeVariant.type_kind = TypeKind_Generic | TypeKind_Grammar _ }
+      | Node_Constant _ | Node_RecordField _ ->
+          (id, Latex.TextSF)
+      | Node_Relation _ -> (id, Latex.TextIT)
+
+    (** [pp_generated_macro fmt id node] writes the [\DefineSpecSymbol]
+        definition for [id], using [node] to choose its default notation. *)
+    let pp_generated_macro fmt id node =
+      let display_name, font_type = default_notation node id in
+      let typeset_macro = Latex.spec_var_to_latex_var ~font_type display_name in
+      let symbol_with_optional_link =
+        match Grammar.token_name_opt id with
+        | Some _ ->
+            (* Tokens have no separate rendered definitions to link to. *)
+            typeset_macro
+        | None -> sprintf {|\hyperlink{%s}{%s}|} (hypertarget id) typeset_macro
       in
-      let font_type =
-        match node with
-        | Node_Relation _ -> Latex.TextIT
-        | Node_Type _ -> Latex.TextSF
-        | Node_TypeVariant { TypeVariant.type_kind } ->
-            font_for_type_kind type_kind
-        | Node_Constant _ -> Latex.TextSF
-        | Node_RecordField _ -> Latex.TextSF
-      in
-      let typeset_macro = Latex.spec_var_to_latex_var ~font_type id in
       match Spec.type_parameter_name_opt S.spec id with
       | Some _ ->
           (* A parameterised type needs one macro argument. For example,
              [Tree] with parameter [T] uses [\SpecSymbol{Tree}{\Z}] when
              applied to [Z]. *)
-          fprintf fmt
-            {|\%s[1]{%s}{ \hyperlink{%s}{%s}(#1) } %% Generated from %s|}
-            define_spec_symbol_macro_name id hyperlink_target typeset_macro id
+          fprintf fmt {|\%s[1]{%s}{ %s(#1) } %% Generated from %s|}
+            define_spec_symbol_macro_name id symbol_with_optional_link id
       | None ->
           (* Without a type parameter, the macro takes no arguments.
              For example, [Colour] uses [\SpecSymbol{Colour}]. *)
-          fprintf fmt {|\%s[0]{%s}{ \hyperlink{%s}{%s} } %% Generated from %s|}
-            define_spec_symbol_macro_name id hyperlink_target typeset_macro id
+          fprintf fmt {|\%s[0]{%s}{ %s } %% Generated from %s|}
+            define_spec_symbol_macro_name id symbol_with_optional_link id
 
     (** [pp_definition fmt id] defines [\SpecSymbol{id}], using the
         [@math_macro] command if supplied or generating the notation otherwise.
@@ -136,7 +149,7 @@ module Make (S : SPEC_VALUE) = struct
         as [\Colour] forwarding to [\SpecSymbol{Colour}]. *)
     let pp_definition fmt id =
       let node = Spec.defining_node_for_id S.spec id in
-      match Spec.math_macro_opt_for_node node with
+      match math_macro_opt_for_node node with
       | Some command ->
           (* For [Colour @math_macro \MyColour], emit
              [\DefineSpecSymbol{Colour}{\MyColour}].
@@ -305,13 +318,38 @@ module Make (S : SPEC_VALUE) = struct
     fprintf fmt {|\DefineRelation{%s}{@.%a} %% EndDefineRelation|}
       def.Relation.name pp_relation_definition def
 
-  let pp_variant fmt ({ TypeVariant.term } as variant) =
+  (** [pp_production fmt (term, layout)] renders a grammar production without
+      its label or binding names. *)
+  let pp_production fmt (term, layout) =
+    let open Term in
+    match term with
+    | Tuple { label_opt = _; args } -> (
+        match args with
+        | [] -> pp_macro fmt empty_sentence_macro_name
+        | _ :: _ ->
+            (* Ignore the tuple's label and print the symbols separated by spaces. *)
+            let pp_component fmt ((_, term), layout) =
+              pp_type_term fmt (term, layout)
+            in
+            pp_aligned_elements
+              ~pp_sep:(fun fmt () ->
+                fprintf fmt " %a " pp_macro parse_separator_macro_name)
+              ~alignment:"c" pp_component layout fmt args)
+    | Label _ | Parameter _ | TypeOperator _ | ParamType _ | Record _
+    | ConstantsSet _ | Function _ ->
+        pp_type_term fmt (term, layout)
+
+  (** [pp_variant fmt variant] renders [variant], showing only the components of
+      grammar productions. *)
+  let pp_variant fmt ({ TypeVariant.term; type_kind } as variant) =
     let layout =
       match TypeVariant.math_layout variant with
       | Some layout -> layout
       | None -> Layout.for_type_term term
     in
-    pp_type_term fmt (term, layout)
+    match type_kind with
+    | TypeKind_Generic | TypeKind_AST -> pp_type_term fmt (term, layout)
+    | TypeKind_Grammar _ -> pp_production fmt (term, layout)
 
   (** [pp_type fmt type_name] renders the type name [type_name] in the context
       of rendering a type definition, with special handling for types with
@@ -363,6 +401,12 @@ module Make (S : SPEC_VALUE) = struct
       ?(is_last = true) fmt ({ Type.type_kind; Type.name }, variants) =
     let equality_symbol, join_symbol =
       match type_kind with
+      | TypeKind_Grammar { is_inline } ->
+          let arrow =
+            if is_inline then inline_derivation_macro_name
+            else derivation_macro_name
+          in
+          (arrow, pipe_macro_name)
       | TypeKind_AST -> (derivation_macro_name, pipe_macro_name)
       | TypeKind_Generic -> (triangleq_macro_name, union_macro_name)
     in
@@ -421,10 +465,8 @@ module Make (S : SPEC_VALUE) = struct
         (* A complex type like `typedef A = V1 | ... | Vk` *)
         pp_type_and_variants fmt (def, variants)
 
-  (** [pp_type_definition_macro name fmt pp_value value] renders a wrapper
-      around the rendering of a type definition for the type. The wrapper uses
-      the LaTeX macro [\DefineType{name}{...}] to define the type [name] with
-      the content rendered by [pp_value fmt value]. *)
+  (** [pp_type_definition_macro fmt def] registers the rendering of [def] using
+      [\DefineType]. *)
   let pp_type_definition_macro fmt def =
     fprintf fmt {|\DefineType{%s}{%a} %% EndDefineType|} def.Type.name
       pp_type_definition def
