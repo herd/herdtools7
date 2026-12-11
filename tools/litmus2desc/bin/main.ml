@@ -100,7 +100,7 @@ let () =
     with
     | Ok descriptions -> descriptions
     | Error reason ->
-        Printf.eprintf "litmus2desc: unsupported: %s.\n" reason;
+        Printf.eprintf "litmus2desc: %s.\n" reason;
         exit 1
   in
   match descriptions with

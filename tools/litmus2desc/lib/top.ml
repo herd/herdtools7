@@ -28,10 +28,11 @@ module InternalError = struct
   let fail e = raise (E e)
 
   let to_string = function
-    | Unsupported_variant variant -> Printf.sprintf "variant `%s`" variant
+    | Unsupported_variant variant ->
+        Printf.sprintf "unsupported variant `%s`" variant
     | Missing_relation name ->
         Printf.sprintf "cat model does not expose relation %S" name
-    | Unsupported_event event -> Printf.sprintf "event %S" event
+    | Unsupported_event event -> Printf.sprintf "unsupported event %S" event
 end
 
 module Located = struct
@@ -733,7 +734,7 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   let open Misc.Result.Syntax in
   let* parsed =
     try Ok (LitmusTest.from_string contents)
-    with Invalid_argument msg -> Error msg
+    with Invalid_argument msg -> Error ("unsupported: " ^ msg)
   in
   let info = parsed.MiscParser.info in
   let* () =
