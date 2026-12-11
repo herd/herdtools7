@@ -61,10 +61,6 @@ struct
           (fun f -> List.exists (equal_fence f) fs)
 
     let choice_sc po_safe e1 e2 =
-      let seq_sd e1 e2 =
-        match Code.seq_sd e1 e2 with
-        | None -> Warn.user_error "Unexpected UnspecLoc"
-        | Some b -> b in
       let r = match e1.edge,e2.edge with
 (*
   Now accept internal with internal composition
@@ -80,13 +76,13 @@ struct
         not (po_safe sd (dir_src e1) (dir_tgt e2))
     | Po (sd1,_,_), Dp (_,sd2,_) ->
         not (po_safe sd1 (dir_src e1) (dir_tgt e1)) &&
-        not (po_safe (seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
+        not (po_safe (Code.seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
     | Dp (_,sd1,_),Po (sd2,_,_) ->
         not (po_safe sd2 (dir_src e2) (dir_tgt e2)) &&
-        not (po_safe (seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
+        not (po_safe (Code.seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
 (* Check Po is safe *)
     | Po (sd1,_,_),Po (sd2,_,_) ->
-        not (po_safe (seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
+        not (po_safe (Code.seq_sd sd1 sd2) (dir_src e1) (dir_tgt e2))
     | Communication (Rf,Int),Po (sd,_,_) ->
         po_safe sd (dir_src e2) (dir_tgt e2) &&
         not (po_safe sd (dir_src e1) (dir_tgt e2))
@@ -99,8 +95,7 @@ struct
     | _,_ ->
         match get_ie e1, get_ie e2 with
         | Int,Int -> false
-        | Ext,_|_,Ext -> true
-        | UnspecCom,_ | _,UnspecCom -> assert false in
+        | Ext,_|_,Ext -> true in
       if O.debug.Debug_gen.searchsteps then
         eprintf "NEXT RELAX: %s %s -> %b\n%!" (C.E.pp_edge e1) (C.E.pp_edge e2) r ;
       r
@@ -126,8 +121,7 @@ struct
           (* Reject other internal followed by internal sequences *)
           match get_ie e1, get_ie e2 with
           | Int,Int -> false
-          | Ext,_|_,Ext -> true
-          | UnspecCom,_ | _,UnspecCom -> assert false in
+          | Ext,_|_,Ext -> true in
       if O.debug.Debug_gen.searchsteps then
         eprintf "NEXT RELAX: %s %s -> %b\n%!" (C.E.pp_edge e1) (C.E.pp_edge e2) r ;
       r
@@ -162,11 +156,9 @@ struct
                 | (Same,Same) | (Diff,Same) | (Same,Diff)
                   -> true
                 | Diff,Diff -> false
-                | _ -> assert false
                 end
             | Ext,Ext -> false
-            | (Ext,Int) | (Int,Ext) -> true
-            | UnspecCom,_ | _,UnspecCom -> assert false in
+            | (Ext,Int) | (Int,Ext) -> true in
 (*      eprintf "Choice: %s %s -> %b\n" (C.E.pp_edge e1) (C.E.pp_edge e2) r ; *)
       r
     let choice_uni e1 e2 =  match e1.edge,e2.edge with
@@ -490,7 +482,6 @@ module Make(C:Builder.S)
     let is_int e = match get_ie e with
     | Int -> true
     | Ext -> false
-    | UnspecCom -> assert false
 
     let lift r = List.map (fun edge -> Plain edge) r
     let lift_list rs = List.map lift rs
@@ -1154,7 +1145,7 @@ module Make(C:Builder.S)
     let fold_ie f k = f (Int) (f (Ext) k)
     let fold_dir f k = f Irr k (* expand later ! *)
     let fold_dir2 f = fold_dir (fun i1 k -> fold_dir (f i1) k)
-    let fold_sd = Code.fold_sd O.wildcard
+    let fold_sd = Code.fold_sd
     let fold_sd_dir2 f =
       fold_sd
         (fun sd -> fold_dir2 (fun d1 d2 -> f sd d1 d2))
