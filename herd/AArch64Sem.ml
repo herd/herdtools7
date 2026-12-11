@@ -1764,6 +1764,7 @@ module Make
 
 (*
 Arguments:
+- is_allocation_tag_write: If true, omit the tag write for an untagged mapping.
 - rA:         Base address register.
 - access:     Data access, including both sides of an atomic RMW.
 - updatedb:   If true, update the Dirty Bit in table descriptors.
@@ -1779,7 +1780,7 @@ Arguments:
               when translating for instruction fetches.
 - domain:     Whether the translation is for data or instruction access.
 *)
-      let do_lift_memop ?tag rA (* Base address register *)
+      let do_lift_memop ?tag ?(is_allocation_tag_write=false) rA (* Base address register *)
             access updatedb checked mop perms ma mv an ii branch domain =
         let dir = MTE.Tagcheck.permission_direction access in
         if morello then
@@ -1788,15 +1789,21 @@ Arguments:
           let mop = apply_mv mop mv in
           if kvm then
             let mphy ma a_virt =
-              let ma = get_oa a_virt ma in
-              if pte2 then
-                M.op1 Op.IsVirtual a_virt >>= fun c ->
-                M.choiceT c
-                  (mop Access.PHY ma)
-                  (mop Access.PHY_PTE ma)
-                |> branch
-              else
-                mop Access.PHY ma |> branch in
+              let access ma =
+                let ma = get_oa a_virt ma in
+                if pte2 then
+                  M.op1 Op.IsVirtual a_virt >>= fun c ->
+                  M.choiceT c
+                    (mop Access.PHY ma)
+                    (mop Access.PHY_PTE ma)
+                else mop Access.PHY ma in
+              if is_allocation_tag_write then
+                M.delay_kont "tag store memory type" ma
+                  (fun (_,ipte) ma ->
+                    M.choiceT ipte.tagged_v
+                      (access ma |> branch)
+                      (ma >>= M.ignore >>= B.next1T))
+              else access ma |> branch in
             let mphy =
               if checked then MTE.lift_phy rA access mop ma an ii mphy
               else mphy
@@ -1810,10 +1817,10 @@ Arguments:
           else
             mop Access.VIR ma |> branch
 
-      let lift_memop ?(tag = "") rA (* Base address register *)
+      let lift_memop ?(tag = "") ?(is_allocation_tag_write=false) rA (* Base address register *)
             access updatedb checked mop perms ma mv an ii =
         let domain = DISide.Data in
-        do_lift_memop ~tag rA access updatedb checked mop perms ma mv an ii
+        do_lift_memop ~tag ~is_allocation_tag_write rA access updatedb checked mop perms ma mv an ii
           (fun a -> a >>= M.ignore >>= B.next1T) domain
 
       (* Address translation instruction *)
@@ -2434,7 +2441,7 @@ Arguments:
           )
         )
 
-      let do_cas = do_cas_with MTE.Tagcheck.unless_sp (fun ~tag -> lift_memop ~tag)
+      let do_cas = do_cas_with MTE.Tagcheck.unless_sp (fun ~tag rn -> lift_memop ~tag rn)
 
       let cas sz rmw rs rt rn ii =
         let an = rmw_to_read rmw in
@@ -3630,7 +3637,7 @@ Arguments:
               fun a -> store a v)) >>! ()
 
       (* Generic tag store operation *)
-      let do_store_tag_op d rn store ma mv ii =
+      let do_store_tag_op ?(is_allocation_tag_write=false) d rn store ma mv ii =
         let mop ac ma mv =
           let store a v = store_granules d (store ac) a v in
           if Access.is_physical ac then
@@ -3639,7 +3646,7 @@ Arguments:
           else
             (ma >>| mv) >>= fun (a,v) -> store a v
         in
-        lift_memop rn (MTE.Tagcheck.Direction Dir.W)  true false (* Unchecked *)
+        lift_memop ~is_allocation_tag_write rn (MTE.Tagcheck.Direction Dir.W) true false (* Unchecked *)
           mop (to_perms "w" MachSize.granule) ma mv Annot.N ii
 
       (* Wraps a tag access function in a write-back, conditional on the success of the access & indexing mode *)
@@ -3664,7 +3671,7 @@ Arguments:
       let do_stg d rt rn ii ma =
         let mv = read_reg_data rt ii >>= MTE.tag_extract in
         let do_stg _ac a v =  M.op1 Op.TagLoc a >>= fun tag_addr -> MTE.do_write_tag tag_addr v ii in
-        do_store_tag_op d rn do_stg ma mv ii
+        do_store_tag_op ~is_allocation_tag_write:true d rn do_stg ma mv ii
 
       let do_stz d rn ii ma =
         let sz = MachSize.granule in
