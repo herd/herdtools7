@@ -135,7 +135,7 @@ module type S = sig
   val symbol : location -> Constant.symbol option
   val offset : location -> int option
   val symbolic_data : location -> Constant.symbolic_data option
-  val get_symbol_name : location -> string option
+  val get_symbol_name : Constant.symbol -> string
   val of_symbolic_data : Constant.symbolic_data -> location
 
 (* Extra for locations *)
@@ -416,14 +416,10 @@ module Make(C:Config) (I:I) : S with module I = I
         | Some (I.V.Val (Symbolic (Virtual sym))) -> Some sym
         | _ -> None
 
-      let get_symbol_name loc =
-        let open Constant in
-        match global loc with
-        | Some (I.V.Val (Symbolic (Physical (name,_))))
-          -> Some name
-        | Some (I.V.Val (Symbolic (Virtual {name;_})))
-          -> Some (Symbol.pp name)
-        | _ -> None
+      let get_symbol_name =
+        let open Constant in function
+        | Virtual {name;_} -> Symbol.pp name
+        | Physical (name,_) | TagAddr (_,name,_) | System (_,name) -> name
 
       let of_symbolic_data s =
         Location_global (I.V.Val (Constant.of_symbolic_data s))
