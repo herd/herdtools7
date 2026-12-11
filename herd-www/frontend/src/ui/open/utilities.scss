@@ -1,0 +1,138 @@
+// Independently defined utilities used by the shared application.
+.u-display-flex {
+  display: flex;
+}
+.u-flex {
+  display: flex;
+}
+.u-display-grid {
+  display: grid;
+}
+.u-flex-column {
+  flex-direction: column;
+}
+.u-flex-row {
+  flex-direction: row;
+}
+.u-flex-wrap {
+  flex-wrap: wrap;
+}
+.u-flex-1 {
+  flex: 1;
+}
+.u-flex-auto {
+  flex: 1 1 auto;
+}
+.u-flex-grow-0 {
+  flex-grow: 0;
+}
+.u-flex-shrink-0 {
+  flex-shrink: 0;
+}
+.u-align-items-center {
+  align-items: center;
+}
+.u-align-items-stretch {
+  align-items: stretch;
+}
+.u-justify-content-between {
+  justify-content: space-between;
+}
+.u-justify-space-between {
+  justify-content: space-between;
+}
+.u-justify-content-center {
+  justify-content: center;
+}
+.u-justify-content-end {
+  justify-content: flex-end;
+}
+.u-justify-content-stretch {
+  justify-content: stretch;
+}
+.u-grid-auto-flow-column {
+  grid-auto-flow: column;
+}
+.u-grid-columns-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.u-gap-1 {
+  gap: 1rem;
+}
+.u-gap-1\/2 {
+  gap: 0.5rem;
+}
+.u-gap-2 {
+  gap: 2rem;
+}
+.u-gap-3\/4 {
+  gap: 0.75rem;
+}
+.u-height-100\% {
+  height: 100%;
+}
+.u-font-family-code {
+  font-family: ui-monospace, monospace;
+}
+.u-font-size-80\% {
+  font-size: 80%;
+}
+.u-font-size-90\% {
+  font-size: 90%;
+}
+.u-layer-16 {
+  z-index: 16;
+}
+.u-list-style-none {
+  list-style: none;
+}
+.u-margin-0 {
+  margin: 0;
+}
+.u-margin-bottom-1\/2 {
+  margin-bottom: 0.5rem;
+}
+.u-padding-0 {
+  padding: 0;
+}
+.u-padding-1 {
+  padding: 1rem;
+}
+.u-padding-left-1 {
+  padding-left: 1rem;
+}
+.u-padding-left-1\/2 {
+  padding-left: 0.5rem;
+}
+.u-padding-right-1 {
+  padding-right: 1rem;
+}
+.u-position-relative {
+  position: relative;
+}
+.u-position-sticky {
+  position: sticky;
+}
+.u-text-center {
+  text-align: center;
+}
+.u-bg-color-surface-soft {
+  background: var(--herd-surface-soft);
+}
+
+@media (min-width: 992px) {
+  .lg\:u-flex-row {
+    flex-direction: row;
+  }
+  .lg\:u-grid-columns-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+html[theme="dark"] {
+  .dark\:u-bg-color-page {
+    background: var(--herd-page-background);
+  }
+  .dark\:u-bg-color-overlay-dark {
+    background: var(--herd-surface);
+  }
+}

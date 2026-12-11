@@ -1,0 +1,46 @@
+.history {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100%;
+
+  &__list {
+    flex-grow: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    &-record {
+      border-bottom: 1px solid black;
+      padding-bottom: .5rem;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    ul {
+      margin: 0;
+    }
+
+    li {
+      list-style-type: none;
+    }
+  }
+
+  &__actions {
+    flex-grow: 0;
+    text-align: end;
+  }
+
+  &__run {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    height: auto;
+  }
+}
+
+.record__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

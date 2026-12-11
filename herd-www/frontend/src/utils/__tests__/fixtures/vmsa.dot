@@ -1,0 +1,51 @@
+digraph G {
+splines=spline;
+pad="0.100000";
+fontsize=12;
+label="Test A031, Generic[withcatdep](Unknown)";
+eiid6 [label="ipte_x:W[PTE(x)]q=(oa:PA(x))", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="3.500000"];
+eiid7 [label="ipte_p:W[PTE(p)]q=(oa:PA(p))", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="3.500000"];
+eiid8 [label="ipte_z:W[PTE(z)]q=(oa:PA(z), af:0)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.500000"];
+eiid9 [label="iphy_z:W[PA(z)]=1", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="1.666667"];
+eiid10 [label="iphy_x:W[PA(x)]=2", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="1.666667"];
+eiid11 [label="iphy_p:W[PA(p)]q=z", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="1.833333"];
+subgraph cluster_proc0 { rank=sink; label = "Thread 0"; fontsize=12; color=magenta; shape=box;
+eiid0 [label="a: W[PTE(z)]q=(oa:PA(x), af:0)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.500000"];
+}
+subgraph cluster_proc1 { rank=sink; label = "Thread 1"; fontsize=12; color=magenta; shape=box;
+subgraph cluster_proc1_poi0 { color=green; label = "1:0 LDR X4,[X6]"; labelloc="b"; shape=box;
+eiid1 [label="b: R[PTE(p)]*NExpAFq=(oa:PA(p))", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.666667"];
+eiid2 [label="c: R[PA(p)]q=z", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="1.833333"];
+eiid15 [label="p: Branching(pred)(valid:1)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.000000"];
+}
+subgraph cluster_proc1_poi1 { color=green; label = "1:1 LDR W5,[X4]"; labelloc="b"; shape=box;
+eiid3 [label="d: R[PTE(z)]*NExpAFq=(oa:PA(z), af:0)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="5.666667"];
+eiid4 [label="e: W[PTE(z)]*NExpAFq=(oa:PA(z))", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.666667"];
+eiid5 [label="f: R[PA(z)]=1", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="1.666667"];
+eiid18 [label="s: Branching(pred)(valid:1)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="4.000000"];
+eiid19 [label="t: Branching(pred)(af:0)", shape="none", fontsize=12, fixedsize="false", height="0.166667", width="3.500000"];
+}
+}
+eiid1 -> eiid2 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid1 -> eiid15 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid3 -> eiid4 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid3 -> eiid5 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid3 -> eiid18 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid3 -> eiid19 [label="iico_data", fontsize=12, arrowsize="0.800000", color="violetred", fontcolor="violetred"];
+eiid15 -> eiid2 [label="iico_ctrl", fontsize=12, arrowsize="0.800000", color="lightblue", fontcolor="lightblue"];
+eiid18 -> eiid5 [label="iico_ctrl", fontsize=12, arrowsize="0.800000", color="lightblue", fontcolor="lightblue"];
+eiid18 -> eiid19 [label="iico_ctrl", fontsize=12, arrowsize="0.800000", color="lightblue", fontcolor="lightblue"];
+eiid19 -> eiid4 [label="iico_ctrl", fontsize=12, arrowsize="0.800000", color="lightblue", fontcolor="lightblue"];
+eiid3 -> eiid4 [label="rmw", fontsize=12, arrowsize="0.800000", color="indigo", fontcolor="indigo"];
+eiid7 -> eiid1 [label="rf", color="red", fontcolor="red", fontsize=12, arrowsize="0.800000"];
+eiid8 -> eiid3 [label="rf", color="red", fontcolor="red", fontsize=12, arrowsize="0.800000"];
+eiid9 -> eiid5 [label="rf", color="red", fontcolor="red", fontsize=12, arrowsize="0.800000"];
+eiid11 -> eiid2 [label="rf", color="red", fontcolor="red", fontsize=12, arrowsize="0.800000"];
+eiid3 -> eiid0 [label="fr", color="#ffa040", fontcolor="#ffa040", fontsize=12, arrowsize="0.800000"];
+eiid3 -> eiid4 [label="fr", color="#ffa040", fontcolor="#ffa040", fontsize=12, arrowsize="0.800000"];
+eiid4 -> eiid0 [label="co", color="blue", fontcolor="blue", fontsize=12, arrowsize="0.800000"];
+eiid8 -> eiid4 [label="co", color="blue", fontcolor="blue", fontsize=12, arrowsize="0.800000"];
+eiid2 -> eiid3 [label="addr", color="indigo", fontcolor="indigo", fontsize=12, arrowsize="0.800000"];
+eiid2 -> eiid4 [label="addr", color="indigo", fontcolor="indigo", fontsize=12, arrowsize="0.800000"];
+eiid2 -> eiid5 [label="addr", color="indigo", fontcolor="indigo", fontsize=12, arrowsize="0.800000"];
+}

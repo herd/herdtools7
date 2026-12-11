@@ -1,4 +1,4 @@
-record = "AArch64-mixed"
+record = "AArch64 mixed-size"
 
 cats = [
     "cats/aarch64.cat",
