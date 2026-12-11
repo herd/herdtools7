@@ -12,9 +12,10 @@ Contact: diy-devel@inria.fr
 Compilation and installation
 ============================
 
-Dependencies are declared in `herd-www.opam`. From this directory, use opam to
-solve and install them:
+Dependencies are declared in `herd-www.opam`. In a development switch, run
+these commands from this directory to install the web dependencies:
 ```
+% opam pin --no-action add herdtools7.dev ..
 % opam install . --deps-only
 ```
 
