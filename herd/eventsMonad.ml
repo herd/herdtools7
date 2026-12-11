@@ -1609,9 +1609,13 @@ Monad type:
           let eiid,es =
             List.fold_left
               (fun (eiid,es) (loc,v) ->
+                let data_symbol =
+                  match A.symbol loc with
+                  | Some (Constant.(Virtual _ | Physical (_,_)) as sym) -> Some sym
+                  | _ -> None in
                 let sz =
-                  match A.get_symbol_name loc with
-                  | Some  s when not (Misc.check_atag s) ->
+                  match data_symbol |> Option.map A.get_symbol_name with
+                  | Some s when not (Misc.check_atag s) ->
 (* Notice that size does not depend upon offset.
    That is, all addresses with the same base
    share the same size *)
