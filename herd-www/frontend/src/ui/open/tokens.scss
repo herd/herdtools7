@@ -1,0 +1,50 @@
+// Local palette and typography shared by the controls and application layout.
+:root {
+  --ui-font-family: system-ui, -apple-system, sans-serif;
+  --ui-font-family-code: ui-monospace, monospace;
+  --ui-color-white: #fff;
+  --ui-color-slate: #172136;
+  --ui-color-blue: #2760b9;
+  --ui-color-teal: #45b8b1;
+  --ui-color-violet: #8b70d5;
+  --ui-color-yellow: #f4ce60;
+  --ui-color-slate-05: #f4f6fc;
+  --ui-color-slate-10: #e7ebf5;
+  --ui-color-slate-30: #b4bfd3;
+  --ui-color-slate-40: #9baac3;
+  --ui-color-slate-70: #33415b;
+  --ui-color-slate-80: #27334a;
+  --ui-color-slate-90: #1c273b;
+  --ui-color-slate-100: #131c2c;
+  --ui-color-violet-05: #f4efff;
+  --ui-color-violet-10: #e2d8fa;
+  --ui-color-violet-40: #b9a3ed;
+  --ui-color-violet-50: #aa8fe6;
+  --ui-color-violet-60: #8966cc;
+  --ui-color-violet-70: #7050b3;
+  --ui-color-violet-80: #3a3158;
+  --ui-color-blue-10: #edf3fc;
+  --ui-color-blue-20: #dbe8fa;
+  --ui-color-blue-30: #b6cff1;
+  --ui-color-blue-50: #729edf;
+  --ui-color-blue-80: #284d86;
+  --ui-color-gray-05: #f7f8fb;
+  --ui-color-gray-10: #eef1f6;
+  --ui-color-gray-30: #ccd3df;
+  --ui-color-gray-60: #8894a9;
+  --ui-color-gray-80: #4e5b71;
+  --ui-color-gray-90: #364158;
+  --ui-color-success-dark: #73cfb1;
+  --ui-color-success-light: #28765a;
+  --ui-color-error-dark: #ef9898;
+  --ui-color-error-light: #b72f42;
+  --ui-background-color: #fff;
+  --ui-link-color: #accbff;
+  --ui-link-color-visited: #cbb7ff;
+  --ui-horizontal-tabs-tab-content-background-color: var(--herd-surface);
+}
+
+html[theme="light"] {
+  --ui-link-color: #225ba9;
+  --ui-link-color-visited: #7148a0;
+}

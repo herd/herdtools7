@@ -1,0 +1,43 @@
+{
+    "extends": "stylelint-config-standard-scss",
+    "rules": {
+        "scss/at-import-no-partial-leading-underscore": null,
+        "scss/at-import-partial-extension": null,
+        "scss/load-no-partial-leading-underscore": null,
+        "color-function-notation": null,
+        "comment-empty-line-before": null,
+        "comment-whitespace-inside": null,
+        "declaration-block-no-redundant-longhand-properties": null,
+        "media-feature-range-notation": null,
+        "rule-empty-line-before": null,
+        "property-no-vendor-prefix": [true, { "severity": "warning" }],
+        "custom-property-pattern": [
+            "^(?:ui|herd)-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            { "message": "Use --ui-* or --herd-* tokens" }
+        ],
+        "selector-type-no-unknown": [true, { "ignore": [] }],
+        "selector-class-pattern": [
+            "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?(?:--[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?|(?:(?:lg|dark):)?u-[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[0-9]+|%)?)$",
+            {
+                "resolveNestedSelectors": true,
+                "message": "Use kebab-case, BEM or supported u- utility classes"
+            }
+        ],
+        "shorthand-property-no-redundant-values": [true, { "severity": "warning" }]
+    },
+    "overrides": [
+        {
+            "files": ["../src/*.scss", "../src/!(ui|editions)/**/*.scss"],
+            "rules": {
+                "selector-class-pattern": [
+                    "^(?!open-(?!(?:button|select|dropdown|file-select|tabs|default-dropdown)$))(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?(?:--[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?|(?:(?:lg|dark):)?u-[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[0-9]+|%)?)$",
+                    {
+                        "resolveNestedSelectors": true,
+                        "message": "Shared styles must use neutral classes and only the documented open-* host hooks; control internals belong in the UI adapter"
+                    }
+                ],
+                "selector-pseudo-element-disallowed-list": ["part", "slotted"]
+            }
+        }
+    ]
+}

@@ -1,0 +1,122 @@
+.herd-app {
+  --herd-workspace-gutter: max(2rem, 4vw, calc((100vw - var(--herd-workspace-max-width)) / 2));
+
+  background: var(--herd-page-background);
+  color: var(--herd-text);
+  min-height: 100vh;
+}
+
+/**************/
+/* COMPONENTS */
+/**************/
+
+.herd-disclaimer a {
+  color: var(--herd-link);
+}
+
+.herd-skip-navigation a {
+  position: absolute;
+  top: -1000em;
+}
+
+.herd-skip-navigation a:focus {
+  background: var(--ui-color-white);
+  border: 3px solid var(--herd-accent);
+  color: var(--ui-color-slate);
+  left: 1rem;
+  padding: .75rem 1rem;
+  position: fixed;
+  top: 1rem;
+  z-index: 1000;
+}
+
+.herd-navigation-wrapper {
+  background-color: var(--herd-navigation-background);
+  min-height: 60px;
+  top: 0;
+
+  @media (min-width: 1200px) {
+    min-height: 80px;
+  }
+}
+
+.herd-header-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+.herd-content-wrapper {
+  background:
+    radial-gradient(circle at 10% 10%, var(--herd-surface-highlight), transparent 24rem),
+    var(--herd-page-background);
+  outline: none;
+  padding: 3rem var(--herd-workspace-gutter) 4rem;
+}
+
+.herd-information {
+  background: var(--herd-information-background);
+  border-top: 1px solid var(--herd-border);
+  padding: 4rem var(--herd-workspace-gutter);
+}
+
+.herd-eyebrow {
+  color: var(--herd-eyebrow);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.herd-disclaimer {
+  --ui-paragraph-font-size: .9375rem;
+
+  background: var(--herd-disclaimer-background);
+  border: 1px solid var(--herd-border);
+  border-radius: 18px;
+  box-shadow: var(--herd-shadow);
+  box-sizing: border-box;
+  color: var(--herd-muted);
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
+  width: 100%;
+}
+
+.herd-disclaimer > p {
+  color: var(--herd-muted);
+  font-size: .9375rem;
+  line-height: 1.65;
+  margin: 0 0 1rem;
+}
+
+.herd-disclaimer > p:last-child {
+  margin-bottom: 0;
+}
+
+.herd-footer-wrapper {
+  background-color: var(--herd-navigation-background);
+
+  @media (min-width: 1200px) {
+    min-height: 505px;
+  }
+}
+
+@media (max-width: 767px) {
+  .herd-app {
+    --herd-workspace-gutter: 1rem;
+  }
+
+  .herd-content-wrapper {
+    padding-bottom: 3rem;
+    padding-top: 2rem;
+  }
+
+  .herd-information {
+    padding-bottom: 3rem;
+    padding-top: 3rem;
+  }
+
+  .herd-disclaimer {
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+}

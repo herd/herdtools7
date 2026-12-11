@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@herd/ui": ["./src/ui/open/index.tsx"],
+      "@herd/site": ["./src/editions/open/index.tsx"]
+    },
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  },
+  "include": ["src"],
+  "exclude": ["src/**/__tests__/**", "src/__mocks__/**"]
+}
