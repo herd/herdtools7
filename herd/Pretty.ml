@@ -14,7 +14,7 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
-(** Producing .dot output *)
+(** Producing .dot and .json output *)
 
 open Test_herd
 module Misc = Base.Misc
@@ -53,6 +53,17 @@ module type S = sig
   val dump_es_rfm :
       out_channel -> test -> event_structure -> rfmap -> unit
 
+(********************************************************)
+(* Functions generating execution graphs in JSON format *)
+(********************************************************)
+
+  module Json : sig
+    val pretty_conf : Json.t
+    val graph :
+      id:string -> check_result:S.check_result -> satisfies_post_condition:bool ->
+        final_state_id:string -> S.concrete -> S.rel_pp -> Json.t
+  end
+
 (************************************)
 (* Show feature: pop up a gv window *)
 (************************************)
@@ -89,7 +100,7 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
   | MemEvents|NonRegEvents|MemFenceEvents|NonBranchEvents -> false
 
 
-(* Printing the program with the nice_prog field *)
+(* Printing instructions *)
 
 (* Please avoid insterting references to Global in,
    for instance X86Base.ml, since this
@@ -1688,5 +1699,256 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
         let legend = if PC.showlegend then Some legend else None in
         pp_dot_event_structure
           chan test legend conc.S.str conc.S.rfmap sets vbs conc)
+
+  module Json = struct
+    let event_ref e = Json.int e.E.eiid
+
+    let witness_to_json witness =
+      let open CheckResult in
+      let events kind es =
+        Json.assoc ["kind", Json.string kind;
+                    "event_ids", Json.list (List.map event_ref es)] in
+      let classes kind cs =
+        Json.assoc ["kind", Json.string kind;
+                    "event_classes", Json.list
+                      (List.map (fun es -> Json.list (List.map event_ref es)) cs)] in
+      match witness with
+      | Cycle (Events es) -> events "cycle" es
+      | Cycle (Classes cs) -> classes "class_cycle" cs
+      | Reflexive (Event e) -> events "reflexive" [e]
+      | Reflexive (Class es) -> classes "class_reflexive" [es]
+      | Nonempty (Member (Event e)) -> events "member" [e]
+      | Nonempty (Member (Class es)) -> classes "class_member" [es]
+      | Nonempty (Edge (Event a,Event b)) -> events "edge" [a;b]
+      | Nonempty (Edge (Class a,Class b)) -> classes "class_edge" [a;b]
+      | Nonempty (Edge (Event _,Class _))
+      | Nonempty (Edge (Class _,Event _)) -> assert false
+
+    let failure_to_json failure =
+      let open CheckResult in
+      let predicate,negated,witness = match failure.assertion with
+        | FailedYes (predicate,witness) ->
+            predicate,false,witness_to_json witness
+        | FailedNo predicate ->
+            predicate,true,Json.assoc ["kind", Json.string "absence"] in
+      let kind = match predicate with
+        | AST.Acyclic -> "acyclic"
+        | AST.Irreflexive -> "irreflexive"
+        | AST.TestEmpty -> "empty" in
+      let position p =
+        Json.assoc ["line", Json.int p.Lexing.pos_lnum;
+                    "column", Json.int (p.Lexing.pos_cnum - p.Lexing.pos_bol)] in
+      let loc = failure.source in
+      let source =
+        if loc.TxtLoc.loc_ghost then Json.null
+        else Json.assoc
+          ["file", Json.string loc.TxtLoc.loc_start.Lexing.pos_fname;
+           "start", position loc.TxtLoc.loc_start;
+           "end", position loc.TxtLoc.loc_end] in
+      let reason = match failure.check_statement with
+        | AST.Txt text -> Json.string text
+        | AST.Pos loc -> Json.assoc
+            ["pos", Json.int loc.AST.pos; "len", Json.int loc.AST.len] in
+      Json.assoc
+        ["name", (match failure.name with
+          | None -> Json.null | Some name -> Json.string name);
+         "source", source;
+         "reason", reason;
+         "check", Json.assoc ["kind", Json.string kind;
+                              "negated", Json.bool negated];
+         "witness", witness]
+
+    let edge relation source target =
+      Json.assoc
+        ["relation", Json.string relation;
+         "source", source;
+         "target", target]
+
+    let add_instruction iiid value by_proc =
+      let by_poi = IntMap.safe_find IntMap.empty iiid.A.proc by_proc in
+      IntMap.add iiid.A.proc
+        (IntMap.add iiid.A.program_order_index value by_poi) by_proc
+
+    let instructions_to_json all_events events =
+      (* Fetch values have been resolved for this execution. In self-modifying
+         code, iiid.inst still describes the originally loaded instruction.
+         Inspect the full event set before applying display filtering. *)
+      let fetched = E.EventSet.fold
+        (fun e fetched ->
+          match e.E.iiid, E.value_of e with
+          | E.IdSome iiid, Some (A.V.Val (Constant.Instruction inst))
+              when E.is_ifetch e ->
+              add_instruction iiid (A.V.Cst.Instr.to_exec inst) fetched
+          | _ -> fetched)
+        all_events IntMap.empty in
+      let instructions = List.fold_left
+        (fun instructions e -> match e.E.iiid with
+          | E.IdInit | E.IdSpurious -> instructions
+          | E.IdSome iiid -> add_instruction iiid iiid instructions)
+        IntMap.empty events in
+      let instruction_to_json iiid =
+        let inst =
+          let by_poi = IntMap.safe_find IntMap.empty iiid.A.proc fetched in
+          IntMap.safe_find iiid.A.inst iiid.A.program_order_index by_poi in
+        Json.assoc
+          (["instruction", Json.string (A.pp_instruction Ascii inst);
+            (* This identifies a loaded code position, even when its contents
+               were overwritten or it has no printed source row (.pagealign). *)
+            "static_poi", Json.int iiid.A.static_poi] @
+           (if iiid.A.in_handler then
+              ["function", Json.string "fault_handler"]
+            else [])) in
+      let int_map_to_json f m =
+        Json.assoc
+          (List.map (fun (key, value) -> string_of_int key, f value)
+             (IntMap.bindings m)) in
+      int_map_to_json (int_map_to_json instruction_to_json) instructions
+
+    let event_to_json e =
+      let action_details =
+        (* TODO: for now, only memory and register access have action_details, in
+           the future, this should be replaced by Action.pp_action_json *)
+        if not (E.is_access e) then [] else
+        let direction =
+          if E.is_mem e then
+            ["direction", Json.string (Dir.pp_dirn (E.get_mem_dir e))]
+          else if E.is_reg_load_any e then
+            ["direction", Json.string (Dir.pp_dirn Dir.R)]
+          else if E.is_reg_store_any e then
+            ["direction", Json.string (Dir.pp_dirn Dir.W)]
+          else [] in
+        let location = match E.location_of e with
+        | None -> []
+        | Some loc -> ["location", Json.string (A.pp_location loc)] in
+        let size =
+          if E.is_mem e then
+            ["size", Json.string (MachSize.pp (E.get_mem_size e))]
+          else if E.is_reg_any e then
+            ["size", Json.string (MachSize.pp (E.get_reg_size e))]
+          else [] in
+        let value = match E.value_of e with
+        | None -> []
+        | Some value -> ["value", Json.string (A.V.pp_v value)] in
+        ["action_details", Json.assoc (direction @ location @ size @ value)] in
+      let instruction_ref =
+        match e.E.iiid with
+        | E.IdInit | E.IdSpurious -> []
+        | E.IdSome iiid ->
+            ["proc", Json.int iiid.A.proc;
+             "poi", Json.int iiid.A.program_order_index] in
+      Json.assoc
+        (["id", Json.int e.E.eiid;
+          "action", Json.string (E.pp_action e)] @
+         action_details @
+         instruction_ref)
+
+    let pc_showevents = match PC.showevents with
+    | AllEvents -> "all"
+    | MemEvents -> "mem"
+    | NonRegEvents -> "noregs"
+    | MemFenceEvents -> "memf"
+    | NonBranchEvents -> "nobranches"
+
+    let pretty_conf = Json.assoc
+     ["events", Json.assoc
+        ["showevents", Json.string pc_showevents;
+         "showinitwrites", Json.bool PC.showinitwrites];
+      "edges", Json.assoc
+        ["showinitrf", Json.bool PC.showinitrf;
+         "showfinalrf", Json.bool PC.showfinalrf;
+         "showpo", Json.bool PC.showpo;
+         "doshow", Json.list
+           (List.map Json.string (StringSet.elements PC.doshow));
+         "unshow", Json.list
+           (List.map Json.string (StringSet.elements PC.unshow));
+         "showraw", Json.list
+           (List.map Json.string (StringSet.elements PC.showraw));
+         "noid", Json.list
+           (List.map Json.string (StringSet.elements PC.noid));
+         "symetric", Json.list
+           (List.map Json.string (StringSet.elements PC.symetric));
+         "graph", Json.string (Graph.pp PC.graph)]]
+
+    let graph ~id ~check_result ~satisfies_post_condition ~final_state_id
+        conc rels =
+      let es = select_es conc.S.str in
+      let visible = select_event in
+      let events = E.EventSet.elements es.E.events in
+      let edges = ref [] in
+      let add_edge relation e1 e2 =
+        if visible e1 && visible e2 &&
+           (not (StringSet.mem relation PC.unshow)) &&
+           (not (StringSet.mem relation PC.noid && E.event_equal e1 e2))
+        then edges := edge relation (event_ref e1) (event_ref e2) :: !edges in
+      let add_relation (name, rel) =
+        E.EventRel.iter (fun (e1,e2) -> add_edge name e1 e2) rel in
+      let rels =
+        List.filter (fun (name,_) -> not (StringSet.mem name PC.unshow)) rels in
+      List.iter add_relation rels;
+      List.iter
+        (fun (name,rel) ->
+          E.EventRel.iter (fun (e1,e2) -> add_edge name e1 e2) rel)
+        ["iico_data", es.E.intra_causality_data;
+         "iico_ctrl", es.E.intra_causality_control;
+         "iico_order", es.E.intra_causality_order];
+      if PC.showpo && not (StringSet.mem "po" PC.unshow) then begin
+        let by_proc_and_poi = PU.make_by_proc_and_poi es in
+        let po = make_visible_po es by_proc_and_poi in
+        let replaces_po = match PC.graph with
+        | Graph.Free -> E.EventRel.empty
+        | Graph.Cluster|Graph.Columns ->
+            let displayed_rels =
+              List.filter
+                (fun (name,_) -> not (StringSet.mem name PC.unshow)) rels in
+            let all_vbss =
+              E.EventRel.unions (List.map snd displayed_rels) in
+            let rf =
+              S.RFMap.fold
+                (fun wt rf rel -> match wt,rf with
+                | S.Load er,S.Store ew when E.is_mem er ->
+                    E.EventRel.add (ew,er) rel
+                | _ -> rel)
+                (select_rfmap conc.S.rfmap) E.EventRel.empty in
+            let r = E.EventRel.union rf all_vbss in
+            E.EventRel.union r (E.EventRel.inverse r) in
+        let po = E.EventRel.diff po replaces_po in
+        E.EventRel.iter
+          (fun (e1,e2) ->
+            let label = match PC.graph, PC.showthread, E.proc_of e1 with
+            | Graph.Free, true, Some proc -> Printf.sprintf "po:%i" proc
+            | _ -> "po" in
+            add_edge label e1 e2)
+          po
+      end;
+      let show_rf_relation =
+        List.exists (fun (name,_) -> name = "rf") rels in
+      S.RFMap.iter
+        (fun wt rf -> match wt,rf with
+        | S.Load er,S.Store ew when not show_rf_relation ->
+            add_edge "rf" ew er
+        | S.Load er,S.Init when PC.showinitrf && visible er ->
+            if not (StringSet.mem "rf" PC.unshow) then
+              edges := edge "initrf" (Json.string "init") (event_ref er)::!edges
+        | S.Final loc,S.Store ew when PC.showfinalrf && visible ew ->
+            if not (StringSet.mem "rf" PC.unshow) then
+              edges :=
+                edge "finalrf" (event_ref ew)
+                  (Json.assoc
+                     ["final", Json.string (A.pp_location loc)]) :: !edges
+        | _ -> ())
+        (select_rfmap conc.S.rfmap);
+      Json.assoc
+        ["id", Json.string id;
+         "is_valid", Json.bool (CheckResult.is_valid check_result);
+         "failed_checks", Json.list (match check_result with
+           | CheckResult.Valid -> []
+           | CheckResult.Invalid failures -> List.map failure_to_json failures);
+         "satisfies_post_condition", Json.bool satisfies_post_condition;
+         "final_state_id", Json.string final_state_id;
+         "instructions", instructions_to_json conc.S.str.E.events events;
+         "events", Json.list (List.map event_to_json events);
+         "edges", Json.list (List.rev !edges)]
+
+  end
 
 end
