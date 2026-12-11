@@ -179,6 +179,7 @@ module Make (S : SemExtra.S) = struct
     | "EOR" -> Some "Exclusive Or"
     | "ADD" -> Some "Add"
     | "CBNZ" -> Some "Branch"
+    | "SWP" -> Some "Swap"
     | _ -> None
 
   let describe_instruction ctx (ins : LitmusTest.instr) : string =
