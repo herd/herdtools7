@@ -207,40 +207,6 @@ transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
 }
 \end{mathpar}
 
-\ASTRuleDef{GlobalDeclKeyword}
-\NotImportedToASLSpecYet{
-\hypertarget{build-globaldeclkeyword}{}
-The function
-\[
-\begin{array}{r}
-\buildglobaldeclkeyword(\overname{\parsenode{\Nglobaldeclkeyword}}{\vparsednode}) \aslto \\
-  \overname{\globaldeclkeyword}{\vastnode}
-\end{array}
-\]
-transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
-} % END_OF_UNIMPORTED_RELATION
-
-
-\begin{mathpar}
-\inferrule[non\_config]{
-  \vparsednode = \Nglobaldeclkeyword(\punnode{\Nglobaldeclkeywordnonconfig})\\
-  \vastnode \eqdef \astof{\vglobalkeywordnonconfig}
-}{
-  \buildglobaldeclkeyword(\vparsednode) \astarrow \vastnode
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[config]{}{
-  {
-\begin{array}{r}
-  \buildglobaldeclkeyword(\overname{\Nglobaldeclkeyword(\Tconfig)}{\vparsednode}) \astarrow \\
-  \overname{\GDKConfig}{\vastnode}
-\end{array}
-  }
-}
-\end{mathpar}
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \TypeRulesDef[defines the type rules of global storage declarations]{Global Storage Declarations}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
