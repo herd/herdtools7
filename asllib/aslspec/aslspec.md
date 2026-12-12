@@ -286,8 +286,11 @@ Before processing, ASLSpec merges all grammar blocks from the input files into
 one grammar. Productions can therefore refer to tokens and nonterminals declared
 in any block.
 
-ASLSpec currently renders syntax. Result annotations and construction actions
-are parsed and pretty-printed, but are not yet checked.
+ASLSpec checks result annotations for unparameterised definitions and their
+construction actions when they do not use parameterised nonterminals. Empty
+definitions and definitions using parameterised nonterminals have signatures
+without rules, so their callers can still be checked. Construction actions are
+not yet shown by `\RenderNonterminal`.
 
 ## Tokens and nonterminals
 
@@ -376,7 +379,10 @@ grammar {
 ```
 
 Here `check_literal` is an ordinary relation defined elsewhere, and
-`@case checked` names the production.
+`@case checked` names the production. Case names must be unique within a
+nonterminal.
+
+Rule bodies cannot contain case blocks. Put branching in helper relations.
 
 ## Parameterised nonterminals
 
@@ -614,8 +620,8 @@ built-ins and generated definitions:
 aslspec asl.spec --pp-final-spec > processed.txt
 ```
 
-For grammar inputs, `--pp-final-spec` also shows the generated parse-tree types.
-Their names use these prefixes:
+For grammar inputs, `--pp-final-spec` also shows the generated parse-tree types
+and supported build relations. Their names use these prefixes:
 
 1. `Spec_Nonterminal_` names generated parse-tree types, such as
    `Spec_Nonterminal_literal`.
@@ -624,6 +630,7 @@ Their names use these prefixes:
 3. `Spec_Production_` names generated production labels, such as
    `Spec_Production_literal_1`. Productions are numbered from one within each
    nonterminal definition.
+4. `Spec_Build_` names generated build relations, such as `Spec_Build_literal`.
 
 # Using definitions in LaTeX
 Running aslspec with `--render` writes a generated LaTeX file, named

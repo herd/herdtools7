@@ -12,6 +12,12 @@ module Names = struct
   let token_value_prefix = token_prefix ^ "Value_"
   let nonterminal_type_prefix = AST.reserved_prefix ^ "Nonterminal_"
   let production_prefix = AST.reserved_prefix ^ "Production_"
+  let build_relation_prefix = AST.reserved_prefix ^ "Build_"
+  let case_name_prefix = AST.reserved_prefix ^ "case_"
+  let child_node_prefix = AST.reserved_prefix ^ "node_"
+
+  (** The input variable of each generated builder, named [Spec_parsed]. *)
+  let parsed_variable = AST.reserved_prefix ^ "parsed"
 
   (** [token_name_opt id] returns the source token name when [id] names a
       generated token type, for example [Some "INT_LIT"] for
@@ -42,10 +48,25 @@ module Names = struct
       [name], for example ["Spec_Production_value_1"] for ["value"] and [1]. *)
   let production name number =
     Format.sprintf "%s%s_%d" production_prefix name number
+
+  (** [build_relation name] returns the builder name, for example
+      ["Spec_Build_value"] for ["value"]. *)
+  let build_relation name = build_relation_prefix ^ name
+
+  (** [case_name number] returns a generated case name, for example
+      ["Spec_case_1"] for [1]. *)
+  let case_name number = case_name_prefix ^ string_of_int number
+
+  (** [child_node binding_name] returns a child parse-node variable name, for
+      example ["Spec_node_e"] for binding ["e"]. *)
+  let child_node binding_name = child_node_prefix ^ binding_name
 end
 
 let nonterminal_name = Names.nonterminal_name
 let token_name_opt = Names.token_name_opt
+
+type production_case = { build_relation_name : string; case_name : string }
+(** Identifies a production's case in its generated build relation. *)
 
 (** Environment for grammar lowering. *)
 module Env : sig
@@ -68,6 +89,30 @@ module Env : sig
   val parse_types : t -> Type.t list
   (** [parse_types env] returns the generated parse-tree definitions, sorted by
       symbol name. *)
+
+  val add_build_relation : t -> string -> Relation.t -> t
+  (** [add_build_relation env name relation] records the build [relation] for
+      nonterminal [name] in [env]. *)
+
+  val find_build_relation : t -> string -> Relation.t
+  (** [find_build_relation env name] returns the build relation for nonterminal
+      [name]. Raises [Not_found] if no relation has been added. *)
+
+  val find_build_relation_opt : t -> string -> Relation.t option
+  (** [find_build_relation_opt env name] returns the build relation for
+      nonterminal [name], or [None] if no relation has been added. *)
+
+  val build_relations : t -> Relation.t list
+  (** [build_relations env] returns the build relations, sorted by nonterminal
+      name. *)
+
+  val add_production_case : t -> string -> production_case -> t
+  (** [add_production_case env label production_case] records the build-relation
+      case for production [label] in [env]. *)
+
+  val production_cases : t -> production_case StringMap.t
+  (** [production_cases env] returns the map from generated production labels to
+      build-relation cases. *)
 end = struct
   type t = {
     symbol_to_type_name : string StringMap.t;
@@ -78,12 +123,20 @@ end = struct
         (** Generated type definitions: ["INT_LIT"] maps to the definition named
             [Spec_Token_Type_INT_LIT], and ["value"] to the definition named
             [Spec_Nonterminal_value]. *)
+    build_relations : Relation.t StringMap.t;
+        (** Build relations: ["value"] maps to the definition named
+            [Spec_Build_value]. *)
+    production_cases : production_case StringMap.t;
+        (** Production labels to case references: ["Spec_Production_value_1"]
+            maps to relation [Spec_Build_value] and case [Spec_case_1]. *)
   }
 
   let empty =
     {
       symbol_to_type_name = StringMap.empty;
       symbol_to_parse_type = StringMap.empty;
+      build_relations = StringMap.empty;
+      production_cases = StringMap.empty;
     }
 
   let add_type_name env ~symbol_name ~type_name =
@@ -104,6 +157,29 @@ end = struct
 
   let parse_types env =
     StringMap.bindings env.symbol_to_parse_type |> List.map snd
+
+  let add_build_relation env name relation =
+    {
+      env with
+      build_relations = StringMap.add name relation env.build_relations;
+    }
+
+  let find_build_relation env name = StringMap.find name env.build_relations
+
+  let find_build_relation_opt env name =
+    StringMap.find_opt name env.build_relations
+
+  let build_relations env =
+    StringMap.bindings env.build_relations |> List.map snd
+
+  let add_production_case env label production_case =
+    {
+      env with
+      production_cases =
+        StringMap.add label production_case env.production_cases;
+    }
+
+  let production_cases env = env.production_cases
 end
 
 (** [declarations_of ast] returns declarations from all grammar blocks in [ast],
@@ -367,9 +443,21 @@ module Check = struct
     if StringSet.mem name bindings then Error.duplicate_grammar_binding loc name;
     StringSet.add name bindings
 
+  (** [check_no_case_blocks loc action] rejects case blocks in [action] at
+      [loc]. *)
+  let check_no_case_blocks loc = function
+    | ActionExpression _ | ActionTupleLabel _ -> ()
+    | ActionRule elements ->
+        List.iter
+          (function
+            | Rule.Judgment _ -> ()
+            | Rule.Cases _ -> Error.cases_in_grammar_action loc)
+          elements
+
   (** [check_production symbols ~containing_nonterminal production] checks
       symbol references, required bindings, and unique binding names in
-      [production]. For example, [~=value; value=expr] binds [value] twice. *)
+      [production]. For example, [~=value; value=expr] binds [value] twice. The
+      action must not contain case blocks. *)
   let check_production symbols ~containing_nonterminal production =
     let _bindings =
       List.fold_left
@@ -381,7 +469,7 @@ module Check = struct
           | Some name -> add_unique_grammar_binding bindings component.loc name)
         StringSet.empty production.components
     in
-    ()
+    check_no_case_blocks production.loc production.action
 
   (** [add_unique_definition symbols loc name kind] records [name] and [kind],
       or reports a duplicate definition at [loc]. *)
@@ -399,6 +487,25 @@ module Check = struct
         add_unique_definition symbols loc name
           (NonterminalKind { is_parameterised = Option.is_some param_opt })
 
+  (** [check_case_names nonterminal productions] rejects repeated [@case] names
+      within [nonterminal]. (Other nonterminals may reuse these names.) *)
+  let check_case_names nonterminal productions =
+    let _names =
+      List.fold_left
+        (fun seen_names { loc; case_name } ->
+          match case_name with
+          | None ->
+              seen_names
+              (* Unnamed productions are skipped: their generated names
+               are unique via the reserved Spec_ prefix.*)
+          | Some name ->
+              if StringSet.mem name seen_names then
+                Error.duplicate_grammar_case loc nonterminal name;
+              StringSet.add name seen_names)
+        StringSet.empty productions
+    in
+    ()
+
   (** [check declarations] checks declarations for duplicate names, then checks
       the symbols used in productions. *)
   let check declarations =
@@ -410,6 +517,8 @@ module Check = struct
     List.iter
       (function
         | Nonterminal containing_nonterminal ->
+            check_case_names containing_nonterminal.name
+              containing_nonterminal.productions;
             List.iter
               (check_production symbols ~containing_nonterminal)
               containing_nonterminal.productions
@@ -417,12 +526,336 @@ module Check = struct
       declarations
 end
 
+(** Generate ordinary build relations for unparameterised grammars.
+
+    It first creates all build-relation signatures, allowing forward references
+    and mutual recursion, then generates their rules.
+
+    For each production component, [lower_production_component] calls
+    [lower_token_component] or [lower_nonterminal_component] to produce the node
+    pattern, optional child-building premise, and value used by the action.
+    [lower_production] combines these pieces with the authored action to form
+    one rule case. *)
+module Build : sig
+  val lower : Env.t -> declaration list -> Env.t
+  (** [lower env declarations] adds build-relation signatures and supported
+      rules to [env]. *)
+end = struct
+  exception Unsupported_nonterminal
+  (** Raised when a builder needs a parameterised nonterminal. *)
+
+  type lowered_symbol = {
+    node_pattern : Expr.t;
+        (** Matches this symbol's component in the parent parse node. This is
+            used for deconstructing the parse tree node. *)
+    build_premise_opt : Rule.rule_element option;
+        (** Builds the child node, if this component is a nonterminal. *)
+    built_value_opt : Expr.t option;
+        (** The token payload or built child value; [None] for valueless tokens.
+            This is used as an argument for actions of the form [< Label >]. *)
+  }
+  (** The pieces generated for one production component. For [e=expr], the
+      fields represent:
+      {v
+node_pattern        = Spec_node_e
+build_premise_opt   = Some (Spec_Build_expr(Spec_node_e) -> e)
+built_value_opt     = Some e
+      v}
+      [Spec_node_e] is the child parse node; [e] is its built value. *)
+
+  (** [register_signature env loc name result_type] records the builder's
+      signature in [env]. A builder relation accepts one argument - the parse
+      tree node - and returns [result_type]. *)
+  let register_signature env loc nonterminal_name result_type =
+    let nonterminal_parse_type = Names.nonterminal_type nonterminal_name in
+    let input_arg =
+      [
+        (Some Names.parsed_variable, Term.make_label loc nonterminal_parse_type);
+      ]
+    in
+    let relation =
+      Relation.make loc
+        (Names.build_relation nonterminal_name)
+        Relation.RelationProperty_Relation None input_arg [ result_type ] []
+        (* Rules are added in [Build.lower]'s second pass, after all signatures
+           have been registered. *)
+        None
+    in
+    Env.add_build_relation env nonterminal_name relation
+
+  (** [lower_token_component component] returns the token pattern and optional
+      payload value for [component]. For [i=INT_LIT], [i] names the token's
+      payload; a payload-free token such as [LPAR] has no binding.
+
+      Precondition: [Check.check] has ensured that a binding exists exactly when
+      the token carries a payload. *)
+  let lower_token_component ({ loc; symbol } as component) =
+    let bound_var_opt =
+      Option.map (Expr.make_var loc) (binding_name_opt component)
+    in
+    let token_label = Names.token_value symbol.name in
+    (* [LPAR] matches [Spec_Token_Value_LPAR]. A payload token such as
+       [i=INT_LIT] matches [Spec_Token_Value_INT_LIT(i)] and binds [i]. *)
+    let node_pattern =
+      match bound_var_opt with
+      | None -> Expr.make_var loc token_label
+      | Some payload -> Expr.make_labelled_tuple loc token_label [ payload ]
+    in
+    {
+      node_pattern;
+      (* Tokens need no building premise. *)
+      build_premise_opt = None;
+      built_value_opt = bound_var_opt;
+    }
+
+  (** [lower_nonterminal_component relation component] returns the child-node
+      pattern, build premise and built value for [component]. For [e=expr],
+      [relation] is [Spec_Build_expr], [Spec_node_e] names the child parse node,
+      and [e] names its built value. An implicit binding [~=expr] instead uses
+      [Spec_node_expr] and [expr].
+
+      Precondition: [Check.check] has ensured bindings are valid and unique
+      within the production. *)
+  let lower_nonterminal_component relation { loc; binding; symbol } =
+    let binding_name =
+      match binding with
+      | Named name -> name
+      | Implicit -> symbol.name
+      | Unbound -> Error.missing_grammar_binding loc symbol.name
+    in
+    (* Use [Spec_node_e] for this child. The checked bindings ensure child
+       names are distinct. *)
+    let child_node = Expr.make_var loc (Names.child_node binding_name) in
+    (* Construct the call [Spec_Build_expr(Spec_node_e)]. *)
+    let lhs =
+      Expr.make_application loc
+        (Expr.make_var loc relation.Relation.name)
+        [ child_node ]
+    in
+    (* The child builder returns [e], which the action can then use. *)
+    let rhs = Expr.make_var loc binding_name in
+    (* Form the premise [Spec_Build_expr(Spec_node_e) -> e]. *)
+    let expr = Expr.Transition { loc; lhs; rhs; short_circuit = None } in
+    (* Keep this premise for checking, but hide it when rendering actions. *)
+    let premise =
+      Rule.Judgment
+        (Rule.make_judgement expr ~is_output:false
+           [ (AttributeKey.Hide, FlagAttribute) ])
+    in
+    {
+      node_pattern = child_node;
+      build_premise_opt = Some premise;
+      built_value_opt = Some rhs;
+    }
+
+  (** [lower_production_component env component] returns the parse-tree pattern,
+      child-building premise and built value for [component]. For the production
+      [LPAR; e=expr; RPAR; { e }], [LPAR] and [RPAR] contribute only token
+      patterns [Spec_Token_Value_LPAR] and [Spec_Token_Value_RPAR]. The
+      component [e=expr] contributes the pattern [Spec_node_e], the premise
+      [Spec_Build_expr(Spec_node_e) -> e], and the built value [e].
+
+      An implicit binding [~=expr] instead uses [Spec_node_expr] and [expr].
+      Parameterised symbols raise [Unsupported_nonterminal].
+
+      Preconditions:
+
+      1. Checked bindings: [Check.check] has validated symbol references and
+      ensured bindings are valid and unique within the production.
+
+      2. Registered builders: the signature pass of [Build.lower] is complete.
+  *)
+  let lower_production_component env component =
+    let () =
+      match component.symbol.argument_opt with
+      | Some _ -> raise Unsupported_nonterminal
+      | None -> ()
+    in
+    match Env.find_build_relation_opt env component.symbol.name with
+    | None ->
+        (* With symbols checked and signatures registered, only tokens lack a
+           build relation. *)
+        lower_token_component component
+    | Some relation -> lower_nonterminal_component relation component
+
+  (** [lower_action loc components action] expands action shorthands into an
+      ordinary rule body, using built values from [components] for [< Label >]
+      actions. *)
+  let lower_action loc components = function
+    | ActionRule rule -> rule
+    | ActionExpression expr ->
+        [ Rule.Judgment (Rule.make_judgement expr ~is_output:true []) ]
+    | ActionTupleLabel label ->
+        (* Collect token payloads and built nonterminal values, in source order.
+           For [e1=expr; SLICING; e2=expr], this gives [e1; e2]. *)
+        let arguments =
+          List.filter_map
+            (fun { built_value_opt } -> built_value_opt)
+            components
+        in
+        let expr =
+          if Utils.list_is_empty arguments then Expr.make_var loc label
+          else
+            (* [Spec.Check.CheckRules.check_expr_well_formed] checks that
+                 [arguments] has the number of components required by [label]. *)
+            Expr.make_application loc (Expr.make_var loc label) arguments
+        in
+        [ Rule.Judgment (Rule.make_judgement expr ~is_output:true []) ]
+
+  (** [make_match_prmise name number components loc] generates the (hidden)
+      premise that matches [Spec_parsed] against a production. For
+      [name = "pattern"], [number = 2], and components lowered from
+      [e1=expr; SLICING; e2=expr], it produces:
+      {v
+Spec_parsed =: Spec_Production_pattern_2(
+  Spec_node_e1, Spec_Token_Value_SLICING, Spec_node_e2);
+      v} *)
+  let make_match_prmise name number components loc =
+    (* Collect [Spec_node_e1; Spec_Token_Value_SLICING; Spec_node_e2]. *)
+    let node_patterns =
+      List.map (fun { node_pattern; _ } -> node_pattern) components
+    in
+    (* Combine [node_patterns] under the label [Spec_Production_pattern_2]. *)
+    let production_label = Names.production name number in
+    let production_pattern =
+      Expr.make_labelled_tuple loc production_label node_patterns
+    in
+    (* Form [Spec_parsed =: production_pattern]. *)
+    let match_expr =
+      Expr.make_operator_application loc "reverse_assign"
+        [ Expr.make_var loc Names.parsed_variable; production_pattern ]
+    in
+    (* Add the parse node deconstruction premise. *)
+    Rule.Judgment
+      (Rule.make_judgement match_expr ~is_output:false
+         [ (AttributeKey.Hide, FlagAttribute) ])
+
+  (** [lower_production env name number production] generates a rule body.
+
+      We use the following example to demonstrate the construction using inline
+      comments. For [name = "pattern"] and [number = 2], with production:
+      {v
+e1=expr; SLICING; e2=expr; < Pattern_Range >
+      v}
+      the returned body is:
+      {v
+// match_premise
+Spec_parsed =: Spec_Production_pattern_2(
+  Spec_node_e1, Spec_Token_Value_SLICING, Spec_node_e2);
+
+// child_premises
+Spec_Build_expr(Spec_node_e1) -> e1;
+Spec_Build_expr(Spec_node_e2) -> e2;
+
+// lowered_author_action
+--
+Pattern_Range(e1, e2);
+      v}
+      [match_premise] and [child_premises] carry the internal [@hide] flag. *)
+  let lower_production env name number
+      { loc; components = production_components; action } =
+    (* Lower [e1=expr], [SLICING] and [e2=expr] separately. *)
+    let components =
+      List.map (lower_production_component env) production_components
+    in
+    let match_premise = make_match_prmise name number components loc in
+    (* Add the builder calls for each nonterminal symbol, in source order.
+       For example [e1] and [e2]. *)
+    let child_premises =
+      List.filter_map
+        (fun { build_premise_opt } -> build_premise_opt)
+        components
+    in
+    (* Handle shorthand rule expressions and turn [< Pattern_Range >]
+       into the conclusion [Pattern_Range(e1, e2)]. *)
+    let lowered_author_action = lower_action loc components action in
+    (match_premise :: child_premises) @ lowered_author_action
+
+  (** [lower_rule env name productions] generates one case per production,
+      preserving authored [@case] names, and records each production's case in
+      the returned environment. *)
+  let lower_rule env name productions =
+    let numbered_productions =
+      List.mapi (fun i production -> (i + 1, production)) productions
+    in
+    let env, cases =
+      List.fold_left_map
+        (fun env (number, (production : production)) ->
+          let case_name =
+            match production.case_name with
+            | Some name ->
+                (* [Check.check_case_names] rejects duplicates within this rule,
+                   so the authored name can be used directly. *)
+                name
+            | None -> Names.case_name number
+          in
+          let elements = lower_production env name number production in
+          let production_case =
+            { build_relation_name = Names.build_relation name; case_name }
+          in
+          let env =
+            Env.add_production_case env
+              (Names.production name number)
+              production_case
+          in
+          (env, Rule.make_case case_name elements))
+        env numbered_productions
+    in
+    (env, [ Rule.make_cases cases ])
+
+  (** [generate_and_update_rule env nonterminal_name productions] adds rules to
+      the registered builder for the non-parameterised nonterminal
+      [nonterminal_name] with list of [productions]. Empty definitions and
+      definitions using parameterised nonterminals keep their signatures without
+      rules. *)
+  let generate_and_update_rule env nonterminal_name productions =
+    let relation = Env.find_build_relation env nonterminal_name in
+    let env, rule_opt =
+      try
+        if Utils.list_is_empty productions then (env, None)
+        else
+          let env, rule = lower_rule env nonterminal_name productions in
+          (env, Some rule)
+      with Unsupported_nonterminal -> (env, None)
+    in
+    Env.add_build_relation env nonterminal_name
+      { relation with Relation.rule_opt }
+
+  let lower env declarations =
+    (* Register signatures for all non-parameterised nonterminals
+       before generating their rules, allowing mutual recursion. *)
+    let env =
+      List.fold_left
+        (fun env -> function
+          | Nonterminal { loc; name; result_type; param_opt = None } ->
+              register_signature env loc name result_type
+          | Token _ | Nonterminal { param_opt = Some _ } -> env)
+        env declarations
+    in
+    (* Generate rules for nonterminals that do not depend
+       on parameterised nonterminals. *)
+    List.fold_left
+      (fun env -> function
+        | Nonterminal { name; productions; param_opt = None } ->
+            generate_and_update_rule env name productions
+        | Token _ | Nonterminal { param_opt = Some _ } -> env)
+      env declarations
+end
+
 let lower ast =
   let declarations = declarations_of ast in
+  (* Check declarations, symbol references, bindings and case names before
+     lowering. [ParseTrees.lower] then records type names and generates
+     parse-tree types. [Build.lower] registers all builder signatures before
+     generating rules, allowing forward references and mutual recursion. *)
   let () = Check.check declarations in
   let ordinary = ASTUtils.ordinary_elements ast in
   let env = ParseTrees.lower declarations in
-  let generated =
+  let env = Build.lower env declarations in
+  let generated_types =
     Env.parse_types env |> List.map (fun definition -> Elem_Type definition)
   in
-  ordinary @ generated
+  let generated_builders =
+    Env.build_relations env |> List.map (fun relation -> Elem_Relation relation)
+  in
+  (ordinary @ generated_types @ generated_builders, Env.production_cases env)
