@@ -68,7 +68,7 @@ For example, \listingref{NoEmptyBody} shows a subprogram declaration whose body 
 \Nfuncargs          \derives \ & \Tlpar \parsesep \ClistZero{\Ntypedidentifier} \parsesep \Trpar &\\
 \Nreturntype        \derives \ & \Tarrow \parsesep \Nty &\\
 \Nfuncbody          \derives \ & \Tbegin \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon &\\
-\Nstmtlist \derives \ & \emptysentence \;|\; \Nstmtlist &\\
+\Nstmtlist \derives \ & \ListOne{\Nstmt} &\\
   \Naccessors \derives \ &
     \Nisreadonly \parsesep \Tgetter \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon \parsesep \\ & \wrappedline
     \Tsetter \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon &\\
