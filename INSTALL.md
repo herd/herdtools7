@@ -69,3 +69,35 @@ You can change PREFIX by editing the Makefile, or by explicitly defining it
 when calling `make`, like so:
 
     % make PREFIX="$HOME/.local/" install
+
+Relocatable binaries
+------------------------
+
+To build portable herdtools7 and ASLRef executables, run:
+
+    opam exec -- dune build --profile=release herdtools7.install asllib/aslref.install
+    opam exec -- make install-relocatable PREFIX="$HOME/herdtools-bundle"
+
+Now the directory containing `bin/` and `share/` together can be moved
+anywhere in the filesystem. The installed tools find their resources relative
+to the executables, so `herd7` and `litmus7` can use the bundled resources
+without `-set-libdir`.
+
+Be mindful that the executables still use dynamic libraries so if the
+executables are moved across system they might not be able to run.
+
+Static Linux binaries
+---------------------
+
+The [Build static binaries workflow](.github/workflows/static-binaries.yml)
+builds relocatable, static executables.
+
+Download and extract the artifact into a directory on an x86-64 Linux system.
+From that directory, check the executables and their resource paths:
+
+    ./bin/herd7 -libdir
+    ./bin/litmus7 -libdir
+    ./bin/aslref --version
+
+The first two commands should print paths under the extracted directory.
+Running these binaries requires no OCaml installation.

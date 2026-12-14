@@ -44,6 +44,10 @@ just-build:
 
 build: check-deps | just-build
 
+.PHONY: build-static
+build-static:
+	dune build -j $(J) --profile static herdtools7.install asllib/aslref.install
+
 build-aslref:
 	dune build -p aslref --profile $(DUNE_PROFILE)
 
@@ -52,6 +56,11 @@ install-aslref:
 
 install:
 	dune install herdtools7 --prefix=$(PREFIX)
+
+# Keep the staging directory out of the resource paths written by Dune.
+.PHONY: install-relocatable
+install-relocatable:
+	dune install herdtools7 aslref --relocatable --prefix=/ --destdir="$(DESTDIR)$(PREFIX)"
 
 uninstall:
 	dune uninstall herdtools7 --prefix=$(PREFIX)
