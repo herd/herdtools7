@@ -4382,6 +4382,10 @@ Arguments:
         | I_IRG (rd,rn,rm) ->
             check_memtag "IRG" ;
             irg rd rn rm ii
+        | I_ADDG _ ->
+            assert false (* Unsupported *)
+        | I_SUBG _ ->
+            assert false (* Unsupported *)
         | I_STXR(var,t,rr,rs,rd) ->
             stxr (tr_variant var) t rr rs rd ii
         | I_STXRBH(bh,t,rr,rs,rd) ->

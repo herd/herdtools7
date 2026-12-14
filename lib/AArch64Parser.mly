@@ -162,7 +162,7 @@ let check_op3 op e =
 %token MRS MSR TST RBIT ABS
 %token REV16 REV32 REV REV64
 %token EXTR
-%token STG ST2G STZG STZ2G LDG IRG
+%token STG ST2G STZG STZ2G LDG IRG ADDG SUBG
 %token ALIGND ALIGNU BUILD CHKEQ CHKSLD CHKTGD CLRTAG CPY CPYTYPE CPYVALUE CSEAL
 %token LDCT SEAL STCT UNSEAL
 %type <MiscParser.proc list * (AArch64Base.parsedPseudo) list list * MiscParser.extra_data> main
@@ -1329,6 +1329,10 @@ instr:
    { I_IRG ($2,$4,ZR)}
 | IRG xreg COMMA xreg COMMA xreg
    { I_IRG ($2,$4,$6)}
+| ADDG xreg COMMA xreg COMMA k COMMA k
+  { I_ADDG ($2,$4,$6,$8) }
+| SUBG xreg COMMA xreg COMMA k COMMA k
+  { I_SUBG ($2,$4,$6,$8) }
 
 /* Fetch and OP */
 | LDOP wreg COMMA wreg COMMA  LBRK cxreg zeroopt RBRK
