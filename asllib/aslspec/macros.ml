@@ -1,5 +1,19 @@
 (** Constants for LaTeX macro names. *)
 
+(* Rendered definitions *)
+
+let define_constant_macro_name = "DefineConstant"
+let define_relation_macro_name = "DefineRelation"
+let define_type_macro_name = "DefineType"
+let define_render_types_macro_name = "DefineRenderTypes"
+let define_rule_macro_name = "DefineRule"
+let define_prose_macro_name = "DefineProse"
+
+(* ASLSpec symbols *)
+
+let spec_symbol_macro_name = "SpecSymbol"
+let define_spec_symbol_macro_name = "DefineSpecSymbol"
+
 (* Type definitions *)
 
 let derivation_macro_name = "derives"
