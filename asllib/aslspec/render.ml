@@ -44,10 +44,6 @@ module Make (S : SPEC_VALUE) = struct
     (** [pp_definitions fmt] writes each symbol's macro definitions to [fmt],
         including the entry used by [\SpecSymbol]. *)
   end = struct
-    (* These LaTeX commands are provided by the ASLSpec package. *)
-    let spec_symbol_macro_name = "SpecSymbol"
-    let define_spec_symbol_macro_name = "DefineSpecSymbol"
-
     (** [pp_define_spec_symbol fmt id nargs macro_body] writes the
         [\DefineSpecSymbol[nargs]{id}{macro_body}] command followed by a comment
         naming [id]. *)
@@ -326,8 +322,8 @@ module Make (S : SPEC_VALUE) = struct
       pp_print_text instantiated_prose_description
 
   let pp_relation_definition_macro fmt def =
-    fprintf fmt {|\DefineRelation{%s}{@.%a} %% EndDefineRelation|}
-      def.Relation.name pp_relation_definition def
+    fprintf fmt {|\%s{%s}{@.%a} %% End%s|} define_relation_macro_name
+      def.Relation.name pp_relation_definition def define_relation_macro_name
 
   (** [pp_production fmt (term, layout)] renders a grammar production without
       its label or binding names.
@@ -478,11 +474,10 @@ module Make (S : SPEC_VALUE) = struct
         (* A complex type like `typedef A = V1 | ... | Vk` *)
         pp_type_and_variants fmt (def, variants)
 
-  (** [pp_type_definition_macro fmt def] registers the rendering of [def] using
-      [\DefineType]. *)
+  (** [pp_type_definition_macro fmt def] renders [def] using [\DefineType]. *)
   let pp_type_definition_macro fmt def =
-    fprintf fmt {|\DefineType{%s}{%a} %% EndDefineType|} def.Type.name
-      pp_type_definition def
+    fprintf fmt {|\%s{%s}{%a} %% End%s|} define_type_macro_name def.Type.name
+      pp_type_definition def define_type_macro_name
 
   (** A module for rendering subsets of type definitions. *)
   module RenderTypeSubsets : sig
@@ -540,8 +535,8 @@ module Make (S : SPEC_VALUE) = struct
       pp_pointers ~lhs_hypertargets fmt pointers
 
     let pp_render_types_macro fmt def =
-      fprintf fmt {|\DefineRenderTypes{%s}{%a} %% EndDefineRenderTypes|}
-        def.TypesRender.name pp_render_types def
+      fprintf fmt {|\%s{%s}{%a} %% End%s|} define_render_types_macro_name
+        def.TypesRender.name pp_render_types def define_render_types_macro_name
   end
 
   (** A module for rendering rules that comprise relation definitions.*)
@@ -1287,15 +1282,15 @@ module Make (S : SPEC_VALUE) = struct
         [\DefineRule{name}{...}] around the rendering of the mathematical
         inference rules referenced by [def] with the formatter [fmt]. *)
     let pp_render_rule_macro fmt def =
-      fprintf fmt {|\DefineRule{%s}{@.%a@.} %% EndDefineRule|}
-        def.RuleRender.name pp_render_rule def
+      fprintf fmt {|\%s{%s}{@.%a@.} %% End%s|} define_rule_macro_name
+        def.RuleRender.name pp_render_rule def define_rule_macro_name
 
     (** [pp_render_rule_prose_macro fmt def] renders the LaTeX wrapper macro
         [\DefineProse{name}{...}] around the rendering of the prose description
         of the rules referenced by [def] with the formatter [fmt]. *)
     let pp_render_rule_prose_macro fmt def =
-      fprintf fmt {|\DefineProse{%s}{@.%a@.} %% EndDefineProse|}
-        def.RuleRender.name pp_render_rule_prose def
+      fprintf fmt {|\%s{%s}{@.%a@.} %% End%s|} define_prose_macro_name
+        def.RuleRender.name pp_render_rule_prose def define_prose_macro_name
 
     (** [pp_render_rule_math_and_prose_macros fmt def] renders both LaTeX
         wrapper macros for the rendering of the mathematical inference rules and
@@ -1328,8 +1323,9 @@ module Make (S : SPEC_VALUE) = struct
       [def] with the formatter [fmt].*)
   let pp_constant_definition_macro fmt ({ Constant.name } as def) =
     let hyperlink_target = SymbolMacros.hypertarget name in
-    fprintf fmt {|\DefineConstant{%s}{%a%a} %% EndDefineConstant|} name
+    fprintf fmt {|\%s{%s}{%a%a} %% End%s|} define_constant_macro_name name
       pp_texthypertarget hyperlink_target pp_constant_definition def
+      define_constant_macro_name
 
   (** [pp_elem fmt elem] renders an element of the specification. *)
   let pp_elem fmt = function
