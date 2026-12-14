@@ -2587,9 +2587,9 @@ let do_pp_instruction m =
   | I_IRG (rd,rn,rm) ->
       sprintf "IRG %s,%s,%s" (pp_xreg rd) (pp_xreg rn) (pp_xreg rm)
   | I_ADDG (rd,rn,imm6,imm4) ->
-      sprintf "ADDG %s,%s,#%s,#%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
+      sprintf "ADDG %s,%s,%s,%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
   | I_SUBG (rd,rn,imm6,imm4) ->
-      sprintf "SUBG %s,%s,#%s,#%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
+      sprintf "SUBG %s,%s,%s,%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
   | I_UDF k ->
       sprintf "UDF %s" (m.pp_k k)
   (* Pointer Authentication Code *)

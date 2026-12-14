@@ -1,0 +1,35 @@
+AArch64 D003
+Variant=mte
+
+{
+    [tag(x)]     =:green;
+    [tag(x+16)]  =:green;
+    [tag(x+32)]  =:red;
+    [tag(x+64)]  =:magenta;
+    [tag(x+1008)]=:blue;
+
+    uint64_t x[128];
+
+    P0:X0=x:green; P0:X5=x:green; P0:X6=x:red;
+    P0:X7=x:magenta; P0:X8=x:blue;
+}
+
+P0                         ;
+    ADDG X1, X0, #16  , #0 ;
+    ADDG X2, X0, #32  , #1 ;
+    ADDG X3, X0, #64  , #7 ; (* herd does not support 16 colours, only 8 *)
+    ADDG X4, X0, #1008, #2 ;
+
+    (* Needed as herd doesn't support symbolic expressions in post-conditions *)
+    ADD X5, X5, #16        ;
+    ADD X6, X6, #32        ;
+    ADD X7, X7, #64        ;
+    ADD X8, X8, #1008      ;
+
+    (* Checked LDR would fault if mismatch tags *)
+    LDR X9, [X1]           ;
+    LDR X9, [X2]           ;
+    LDR X9, [X3]           ;
+    LDR X9, [X4]           ;
+
+forall (0:X1=0:X5 /\ 0:X2=0:X6 /\ 0:X3=0:X7 /\ 0:X4=0:X8)
