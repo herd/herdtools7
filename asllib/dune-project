@@ -19,7 +19,6 @@
  (synopsis "Architecture Specification Language reference implementation")
  (depends
    (ocaml (>= 4.14))
-   (dune (>= 3.14))
    (menhir (>= 20231231))
    (zarith (>= 1.13))
    (yaml (and (>= 3.2.0) :with-test)))
