@@ -765,6 +765,11 @@ module Make (S : SPEC_VALUE) = struct
       | Some name -> fprintf fmt "[%s]" (StringOps.escape_underscores name)
 
     let pp_math_expanded_rule fmt { ExpandRules.name_opt; judgments } =
+      let judgments =
+        List.filter
+          (fun { Rule.att } -> not (Attributes.has_flag AttributeKey.Hide att))
+          judgments
+      in
       let premises, conclusion = Utils.split_last judgments in
       let pp_premise fmt premise = pp_judgment fmt premise in
       let pp_conclusion fmt conclusion = pp_judgment fmt conclusion in
