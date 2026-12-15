@@ -768,8 +768,7 @@ module Make (S : SPEC_VALUE) = struct
       let premises, conclusion = Utils.split_last judgments in
       let pp_premise fmt premise = pp_judgment fmt premise in
       let pp_conclusion fmt conclusion = pp_judgment fmt conclusion in
-      fprintf fmt {|\begin{mathpar}@.\inferrule%a{%a}{@.%a@.}@.\end{mathpar}|}
-        pp_case_name_opt name_opt
+      fprintf fmt {|\inferrule%a{%a}{@.%a@.}|} pp_case_name_opt name_opt
         (pp_print_list
          (* The quadruple backslash means the next premise definitely starts on a new line. *)
            ~pp_sep:(fun fmt () -> fprintf fmt {|\hva\\@.|})
@@ -781,7 +780,8 @@ module Make (S : SPEC_VALUE) = struct
     let pp_math_expanded_rules fmt expanded_rules =
       pp_print_list
         ~pp_sep:(fun fmt () -> fprintf fmt "@.@.")
-        pp_math_expanded_rule fmt expanded_rules
+        (pp_mathpar pp_math_expanded_rule)
+        fmt expanded_rules
 
     (** [pp_render_rule fmt rule_render] renders the mathematical inference
         rules referenced by [rule_render] with the formatter [fmt]. *)
