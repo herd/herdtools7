@@ -753,7 +753,9 @@ module Make (S : SPEC_VALUE) = struct
       | None -> ()
       | Some name -> fprintf fmt "[%s]" (StringOps.escape_underscores name)
 
-    let pp_math_expanded_rule fmt { ExpandRules.name_opt; judgments } =
+    (** [pp_math_rule_from_judgments ?name fmt judgments] renders [judgments] as
+        an inference rule with optional case name [name]. *)
+    let pp_math_rule_from_judgments ?name fmt judgments =
       let judgments =
         List.filter
           (fun { Rule.att } -> not (Attributes.has_flag AttributeKey.Hide att))
@@ -762,12 +764,16 @@ module Make (S : SPEC_VALUE) = struct
       let premises, conclusion = Utils.split_last judgments in
       let pp_premise fmt premise = pp_judgment fmt premise in
       let pp_conclusion fmt conclusion = pp_judgment fmt conclusion in
-      fprintf fmt {|\inferrule%a{%a}{@.%a@.}|} pp_case_name_opt name_opt
+      fprintf fmt {|\inferrule%a{%a}{@.%a@.}|} pp_case_name_opt name
         (pp_print_list
          (* The quadruple backslash means the next premise definitely starts on a new line. *)
            ~pp_sep:(fun fmt () -> fprintf fmt {|\hva\\@.|})
            pp_premise)
         premises pp_conclusion conclusion
+
+    (** [pp_math_expanded_rule fmt rule] renders the expanded rule [rule]. *)
+    let pp_math_expanded_rule fmt { ExpandRules.name_opt; judgments } =
+      pp_math_rule_from_judgments ?name:name_opt fmt judgments
 
     (** [pp_math_expanded_rules fmt expanded_rules] renders the list of expanded
         rules [expanded_rules] with the formatter [fmt]. *)
