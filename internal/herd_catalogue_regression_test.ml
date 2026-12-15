@@ -211,17 +211,14 @@ let promote_tests ?j flags =
   let catalogue = Filename.basename shelf_dir in
   exit_1_if_any_files_missing ~description:"tests" tests ;
 
-  let kinds =
-    match herd_kinds_of_permutation ?j flags shelf_dir tests cat with
-    | Kinds kinds -> kinds
-    | Timeout litmuses ->
-        Printf.eprintf "Warning: timeout for tests in catalogue %s: %s\n"
-          catalogue (String.concat "; "
-             (List.map short_test_name litmuses)) ;
-        []
-  in
-  Filesystem.write_file flags.kinds_path
-    (fun o -> output_string o (Kinds.to_string kinds))
+  match herd_kinds_of_permutation ?j flags shelf_dir tests cat with
+  | Kinds kinds ->
+      Filesystem.write_file flags.kinds_path
+        (fun o -> output_string o (Kinds.to_string kinds))
+  | Timeout litmuses ->
+      let names = String.concat "; " (List.map short_test_name litmuses) in
+      raise (Error (Printf.sprintf "Timeout for tests in catalogue %s: %s"
+                      catalogue names))
 
 let usage = String.concat "\n" [
   Printf.sprintf "Usage: %s [options] (show|test|promote)" (Filename.basename Sys.argv.(0)) ;
