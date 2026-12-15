@@ -331,9 +331,10 @@ module
   | Val (Symbolic (Virtual ({offset=i;_} as s))) ->
     Val (Symbolic (Virtual {s with offset=i+k}))
   | Val (Symbolic (Physical (s,i))) -> Val (Symbolic (Physical (s,i+k)))
+  | Val (Tag t) -> Val (Tag (Base.Misc.tag_of_int (Base.Misc.int_of_tag t + k)))
   | Val (ConcreteVector _|ConcreteRecord _
        | Symbolic ((TagAddr _|System _))
-       |Tag _|PteVal _|AddrReg _|Instruction _|Frozen _ as c) ->
+       |PteVal _|AddrReg _|Instruction _|Frozen _ as c) ->
       Warn.user_error "Illegal addition on constants %s +%d" (Cst.pp_v c) k
   | Var _ -> raise Undetermined
 
