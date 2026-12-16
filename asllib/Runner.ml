@@ -111,16 +111,7 @@ let run (args : args) : int =
       | NormalV0 | NormalV1 -> List.rev_append this_ast ast
       | PatchV1 | PatchV0 -> ASTUtils.patch ~src:ast ~patches:this_ast
       | PrimitivesV1 ->
-          let to_primitive (decl : AST.decl) =
-            match decl.desc with
-            | D_Func ({ body = SB_ASL _; _ } as func) ->
-                {
-                  decl with
-                  desc = AST.D_Func (ASTUtils.func_to_primitive func);
-                }
-            | _ -> decl
-          in
-          List.rev_append (List.map to_primitive this_ast) ast
+          List.rev_append (ASTUtils.map_func_to_primitive this_ast) ast
     in
     List.fold_right folder args.files []
   in

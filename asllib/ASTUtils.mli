@@ -433,6 +433,9 @@ val func_to_primitive : AST.func -> AST.func
 (** Replace a subprogram's body with a primitive body whose side-effect flag is
     derived from the subprogram's qualifier. *)
 
+val map_func_to_primitive : AST.t -> AST.t
+(** Replace the body of each subprogram in the AST with a primitive body. *)
+
 val plug_primitives : AST.t -> ('f * string) list -> (AST.func * 'f) list
 (** [plug_primitives ast arg primitives] is the list of primitives as accepted
     by [Backend.mli]. *)

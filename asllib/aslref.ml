@@ -123,7 +123,8 @@ let parse_args () =
       ( "--primitive-interface",
         Arg.String (push_file PrimitivesV1),
         "filename Parse an ASL1.0 file and treat its subprograms as primitive \
-         signatures, ignoring the function bodies" );
+         signatures, ignoring the function bodies. Execution of such a \
+         subprogram will cause a runtime error." );
       ( "-0",
         Arg.String (push_file NormalV0),
         "filename Use ASLv0 parser for this file." );

@@ -900,6 +900,15 @@ let func_to_primitive f =
   in
   { f with body = SB_Primitive side_effecting }
 
+let map_func_to_primitive ast =
+  let to_primitive (decl : AST.decl) =
+    match decl.desc with
+    | D_Func ({ body = SB_ASL _; _ } as func) ->
+        { decl with desc = AST.D_Func (func_to_primitive func) }
+    | _ -> decl
+  in
+  List.map to_primitive ast
+
 let plug_primitives ast =
   let signatures =
     ast
