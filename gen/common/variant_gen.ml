@@ -36,6 +36,8 @@ type t =
   | Morello
 (* Explicit virtual memory *)
   | KVM | NoFault
+(* Enhanced Translation Synchronisation *)
+  | ETS2 | ETS3
 (* Synchronisation mode *)
   | Sync | Async
 (* Store-only mode *)
@@ -69,12 +71,12 @@ let tags =
    "Mixed";"FullMixed";"MixedDisjoint"; "MixedStrictOverlap";
    "Ifetch(Self)"; "MemTag";
    "NoVolatile"; "Morello"; "VMSA(KVM)"; "NoFault";
-   "Sync"; "Async"; "StoreOnly"; "Neon"; "ConstrainedUnpredictable"; ]
+   "ETS2"; "ETS3"; "Sync"; "Async"; "StoreOnly"; "Neon"; "ConstrainedUnpredictable"; ]
 
 let all_t =
   [ AsAmo ; ConstsInInit ; Mixed ; FullMixed ; MixedDisjoint ; MixedStrictOverlap ;
     Self ; MemTag ; NoVolatile ; Morello ; KVM ; NoFault ;
-    Sync ; Async ; StoreOnly ; Neon ; SVE ; SME ; ConstrainedUnpredictable ]
+    ETS2 ; ETS3 ; Sync ; Async ; StoreOnly ; Neon ; SVE ; SME ; ConstrainedUnpredictable ]
 
 let parse tag = match Base.Misc.lowercase tag with
 | "asamo" -> Some AsAmo
@@ -89,6 +91,8 @@ let parse tag = match Base.Misc.lowercase tag with
 | "morello" -> Some Morello
 | "kvm" | "vmsa" -> Some KVM
 | "nofault" -> Some NoFault
+| "ets2" -> Some ETS2
+| "ets3" -> Some ETS3
 | "sync" -> Some Sync
 | "async" -> Some Async
 | "storeonly" | "store-only" -> Some StoreOnly
@@ -111,6 +115,8 @@ let pp = function
   | Morello -> "Morello"
   | KVM -> "VMSA"
   | NoFault -> "NoFault"
+  | ETS2 -> "ETS2"
+  | ETS3 -> "ETS3"
   | Sync -> "Sync"
   | Async -> "Async"
   | StoreOnly -> "StoreOnly"
@@ -127,6 +133,8 @@ let pp_herd_variant = function
   | Mixed | FullMixed | MixedDisjoint | MixedStrictOverlap -> Some "mixed"
   | Self -> Some "ifetch"
   | MemTag -> Some "memtag"
+  | ETS2 -> Some "ets2"
+  | ETS3 -> Some "ets3"
   | Sync -> Some "sync"
   | Async -> Some "async"
   | StoreOnly -> Some "store-only"
@@ -141,4 +149,8 @@ let validate variants =
   if (has Sync variants || has Async variants || has StoreOnly variants) &&
      not (has MemTag variants) then
     Warn.user_error
-      "variants `Sync`, `Async` and `StoreOnly` require `MemTag`"
+      "variants `Sync`, `Async` and `StoreOnly` require `MemTag`";
+  if has ETS2 variants && not (has KVM variants) then
+    Warn.user_error "variant `ETS2` requires `VMSA`";
+  if has ETS3 variants && not (has KVM variants || has MemTag variants) then
+    Warn.user_error "variant `ETS3` requires `VMSA` or `MemTag`"

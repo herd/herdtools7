@@ -1,0 +1,5 @@
+(* diyone7 -arch AArch64 -variant memtag,ETS2 -metadata false -oneloc PosRW Rfi *)
+(*
+[2]
+Fatal error: exception Base.Misc.UserError("variant `ETS2` requires `VMSA`")
+*)
