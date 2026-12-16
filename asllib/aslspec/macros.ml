@@ -8,6 +8,7 @@ let define_type_macro_name = "DefineType"
 let define_render_types_macro_name = "DefineRenderTypes"
 let define_rule_macro_name = "DefineRule"
 let define_prose_macro_name = "DefineProse"
+let define_nonterminal_build_macro_name = "DefineNonterminalBuild"
 
 (* ASLSpec symbols *)
 

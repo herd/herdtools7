@@ -1,0 +1,8 @@
+grammar {
+  let value : Bool := {
+    case chosen {
+      --
+      True;
+    }
+  }
+}

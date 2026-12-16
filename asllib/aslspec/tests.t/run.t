@@ -8,8 +8,13 @@
   $ aslspec expressions_correct.spec
   $ aslspec symbol_names.spec --render
 
-# Generated builders support recursive calls, payloads and all action forms.
-  $ aslspec grammar_builders.spec
+# Generated builders and action rendering support recursive calls, payloads and all action forms.
+  $ aslspec grammar_builders.spec --render
+
+# Grammar actions cannot contain case blocks.
+  $ aslspec grammar_action_cases.bad
+  Specification Error: grammar_action_cases.bad:2:23: Grammar actions cannot contain case blocks. Use a helper relation instead.
+  [1]
 
 # A build action must produce the declared result type.
   $ aslspec grammar_build_output.bad

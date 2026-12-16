@@ -193,8 +193,14 @@ grammar {
     | PLUS_PLUS; { STR_CONCAT }
 
   let pattern : pattern := // Temporary: productions not yet migrated.
+  let expr : expr := // Temporary: productions not yet migrated.
 
   let pattern_list : list1(pattern) := ps=clist1(pattern); { ps }
+
+  let slice : slice :=
+    | ~=expr; < Slice_Single >
+    | e1=expr; COLON; e2=expr; < Slice_Range >
+    | e1=expr; PLUS_COLON; e2=expr; < Slice_Length >
 
   let discard_or_identifier : option(Identifier) :=
     | MINUS; { none }

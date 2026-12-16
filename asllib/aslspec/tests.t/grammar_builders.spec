@@ -3,7 +3,6 @@ ast expr = E_Literal(value: literal);
 ast pair = Pair(first: Z, second: Bool);
 ast marker = Marker;
 ast unop = NEG;
-constant zero: Z;
 
 grammar {
   %token <Z> INT_LIT
@@ -25,16 +24,8 @@ grammar {
     | i=INT_LIT; < L_Int >
     | i=INT_LIT; {
         copy := i;
-        case nonnegative {
-          copy >= zero;
-          --
-          L_Int(copy);
-        }
-        case negative {
-          copy < zero;
-          --
-          L_Int(copy);
-        }
+        --
+        L_Int(copy);
       } @case case_1
 
   // Shorthand arguments keep binding order and omit punctuation.
