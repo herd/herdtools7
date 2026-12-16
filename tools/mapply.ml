@@ -67,8 +67,12 @@ module Task(A:TArg) = struct
     (fun n -> if n <> 0 && !exit_status = 0 then exit_status := n),
     (fun () -> !exit_status)
 
-  type task =
-      { idx : int ; chan : in_channel ; buff : Buffer.t; }
+  type task = {
+    idx : int ;
+    chan : in_channel ;
+    buff : Buffer.t ;
+    mutable open_streams : int ;
+  }
 
   let popen idx name =
     let com = quote_command name in
@@ -76,9 +80,9 @@ module Task(A:TArg) = struct
     let chan = Unix.open_process_in com in
     set_nonblock (descr_of_in_channel chan) ;
     let buff = Buffer.create 128 in
-    Some { idx; buff; chan; }
+    Some { idx; buff; chan; open_streams = 1; }
 
-  let table = Hashtbl.create 17
+  let table : (file_descr, task * Buffer.t) Hashtbl.t = Hashtbl.create 17
 
   let get_waiting () = Hashtbl.fold (fun fd _ r -> fd::r) table []
 
@@ -90,7 +94,7 @@ module Task(A:TArg) = struct
         begin match task with
         | Some task ->
             let fd = descr_of_in_channel task.chan in
-            Hashtbl.add table fd task ;
+            Hashtbl.add table fd (task, task.buff) ;
             if A.verbose > 1 then eprintf "Start %02i\n%!" idx ;
             nrun+1,Some iter
         | None ->  start_task idx (nrun,Some iter)
@@ -106,7 +110,7 @@ module Task(A:TArg) = struct
       | WSIGNALED i -> sprintf "signaled %i" i
       | WSTOPPED i -> sprintf "stopped %i" i)
 
-  let to_buff fd t =
+  let to_buff fd t dest =
     let buff = Bytes.create sz in
     let rec to_rec () =
       try
@@ -116,7 +120,7 @@ module Task(A:TArg) = struct
         match nread with
         | 0 -> true
         | n ->
-            Buffer.add_string t.buff (Bytes.sub_string buff 0 n) ;
+            Buffer.add_string dest (Bytes.sub_string buff 0 n) ;
             to_rec ()
       with
       | Unix_error ((EWOULDBLOCK|EAGAIN),_,_) -> false
@@ -124,22 +128,26 @@ module Task(A:TArg) = struct
     to_rec ()
 
   let process_task (nrun,files as k) fd =
-    let task =
+    let task, dest =
       try Hashtbl.find table fd
       with Not_found -> assert false in
-    let is_over = to_buff fd task in
+    let is_over = to_buff fd task dest in
     if is_over then begin
       if A.verbose > 1 then eprintf "Over %02i\n%!" task.idx ;
       Hashtbl.remove table fd ;
-      begin match close_process_in task.chan with
-      | WEXITED n ->
-          update_exit_status n ;
-          Buffer.output_buffer stdout_chan task.buff ;
-          flush stdout_chan
-      | st ->
-          warn_status st
-      end ;
-      start_task task.idx (nrun-1,files)
+      task.open_streams <- task.open_streams - 1 ;
+      if task.open_streams > 0 then k
+      else begin
+        begin match close_process_in task.chan with
+        | WEXITED n ->
+            update_exit_status n ;
+            Buffer.output_buffer stdout_chan task.buff ;
+            flush stdout_chan
+        | st ->
+            warn_status st
+        end ;
+        start_task task.idx (nrun-1,files)
+      end
     end else begin
       if A.verbose > 2 then eprintf "Again %02i\n%!" task.idx ;
       k
@@ -148,7 +156,7 @@ module Task(A:TArg) = struct
   let ppok ok =
      List.iter
       (fun fd ->
-        let {idx=idx;_} =
+        let {idx;_}, _ =
           try Hashtbl.find table fd
           with Not_found -> assert false in
         eprintf " %02i" idx)
@@ -158,7 +166,7 @@ module Task(A:TArg) = struct
   let rec loop (nrun,_ as k) =
     if nrun > 0 then begin
       let fds = get_waiting () in
-      assert (List.length fds = nrun) ;
+      assert (fds <> []) ;
       let ok,_,_ = select fds [] [] (-1.0) in
       if A.verbose > 0 then begin match ok with
       | []|[_] ->
