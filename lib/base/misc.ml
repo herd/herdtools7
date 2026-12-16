@@ -587,14 +587,10 @@ let clean_iter (chans,_) =
 
 let open_arobase name =
   let dir = Filename.dirname name in
-  try
-    let chan =
-      try open_in name
-      with Sys_error msg ->
-        eprintf "Warning: %s\n%!" msg ;
-        raise Exit in
-    Some ((dir,name),chan)
-  with Exit -> None
+  let chan =
+    try open_in name
+    with Sys_error msg -> raise (Fatal (sprintf "open_in failed: %s" msg)) in
+  (dir,name),chan
 
 let rec next_iter st =
   match st with
@@ -603,6 +599,7 @@ let rec next_iter st =
   | ((dir,name),chan)::chans,ns ->
       begin try
         begin match input_line chan with
+        | Some line when ignore_line line -> next_iter st
         | Some line -> go dir line st
         | None ->
             close_in chan ;
@@ -612,11 +609,9 @@ let rec next_iter st =
       end
 
 and go dir line (chans,ns as st) =
-  if ignore_line line then next_iter st
-  else if is_list line then
-    match open_arobase (fconcat dir line) with
-    | Some p -> next_iter (p::chans,ns)
-    | None -> next_iter st
+  if is_list line then
+    let p = open_arobase (fconcat dir line) in
+    next_iter (p::chans,ns)
   else Some (fconcat dir line,st)
 
 (*******************)
