@@ -96,7 +96,7 @@ end = struct
   let nregs = function
     | SmV | SmH
     | SvV | Sv1 | Ne1 -> 1
-    | Sv2i | Ne2 | Ne2i -> 2
+    | Sv2i | Ne2 | Ne2i | NePa | NePaN -> 2
     | Sv3i | Ne3 | Ne3i -> 3
     | Sv4i | Ne4 | Ne4i -> 4
     | _ -> 1
@@ -105,7 +105,7 @@ end = struct
     | SmV|SmH
     | SvV|Sv1|Sv2i|Sv3i|Sv4i
     | Ne1|Ne2|Ne2i|Ne3|Ne3i|Ne4|Ne4i -> 4
-    | NePa|NePaN -> 2
+    | NePa|NePaN -> 1
     | NeP | NeAcqPc | NeRel -> 1
 
   let pp_opt = function

@@ -1002,7 +1002,7 @@ let check_cycle c =
     let check_fault = Value.need_check_fault n.evt.atom in
     let st = CoSt.set_pte_value !st check_fault pte_val in
     let v = Value.from_pte pte_val in
-    n.evt <- {n.evt with v; pa=CoSt.get_physical_address st; check_value};
+    n.evt <- {n.evt with v; check_value};
     !init_env,!next_value,st
 
   let set_write_val_ord st n =
@@ -1040,7 +1040,10 @@ let check_cycle c =
     and next_value = ref next_value in
     let _,st = List.fold_left ( fun (next_x_ok, st) n ->
     (* Update the `cell` in `st` if there is a `.store *)
-      let st = if n.store == nil then st else set_write_val_ord st n.store in
+      let st = if n.store == nil then st else
+        let st = set_write_val_ord st n.store in
+        sync_physical_address st n.store;
+        st in
       (* Update tag and instruction value in `st` no matter `W`, `R` etc. *)
       (* TODO: potentially rework the if-elseif-else here as it is confused *)
       begin if Code.is_data n.evt.loc then
@@ -1075,7 +1078,7 @@ let check_cycle c =
          the read. *)
       let fault_update_without_rmw st =
         if n.evt.rmw then n.evt.check_fault,st else CoSt.fault_update st W in
-      match n.evt.loc,n.evt.dir,bank with
+      let next_x_ok,st = match n.evt.loc,n.evt.dir,bank with
       | Data _,Some W,Instr ->
         Warn.fatal "instruction annotation on a data location is not possible"
       | Data _,Some W,Ord ->
@@ -1085,7 +1088,6 @@ let check_cycle c =
           if do_morello then None, st
           else fault_update_without_rmw st in
         n.evt <- { n.evt with check_fault; check_value; };
-        sync_physical_address st n;
         (next_x_ok, st)
       | Data _,Some W,Pair ->
         (* Same code as for Ord, however notice that
@@ -1098,7 +1100,6 @@ let check_cycle c =
         let st = CoSt.implicit_pte_update st W in
         let check_fault, st = fault_update_without_rmw st in
         n.evt <- { n.evt with check_fault; check_value; };
-        sync_physical_address st n;
         (next_x_ok, st)
       | Data _,Some W,Tag ->
         let st = CoSt.next_co st bank |> CoSt.set_check_fault in
@@ -1165,14 +1166,12 @@ let check_cycle c =
             | _ -> CoSt.fault_update st W
           else CoSt.fault_update st R in
         n.evt <- { n.evt with check_fault };
-        sync_physical_address st n;
         (next_x_ok, st)
       | _,Some R,Pair ->
         let st = CoSt.implicit_pte_update st R in
         set_read_pair_v n cell check_value;
         let check_fault, st = CoSt.fault_update st R in
         n.evt <- { n.evt with check_fault };
-        sync_physical_address st n;
         (next_x_ok, st)
       | _,Some R,VecReg a ->
         let st = CoSt.implicit_pte_update st R in
@@ -1201,6 +1200,9 @@ let check_cycle c =
         n.evt <- { n.evt with v; };
         (next_x_ok, st)
       | _,None,_ -> (next_x_ok, st)
+      in
+      sync_physical_address st n;
+      next_x_ok,st
       ) (* END of the function applying to `fold_left` *) (false,st) nss in
     !init_env,!next_value,st
 
