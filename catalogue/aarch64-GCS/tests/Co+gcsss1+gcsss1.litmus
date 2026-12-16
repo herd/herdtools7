@@ -6,12 +6,11 @@ variant=shadowstack
 
   0:GCSPR_EL1=&x[1];
   0:X1=&y[1];
-  0:X2=y;
+  0:X3=SSCap(y,valid);
 }
 
 P0             ;
 GCSSS1 X1      ; (* GCSSS1 Memory effect, GCSPR = y[1], y[1] = SSCap(x[1],5)   *)
-ADD X3,X2,#1   ; (* Synthesize "valid" cap                                     *)
 GCSSTR X3,[X1] ; (* GCS (Write) effect                                         *)
 GCSSS1 X1      ; (* GCSSS1 Memory effect, GCSPR = y[1], y[1] = SSCap(y[1],5) q *)
 

@@ -8,8 +8,8 @@ SS(k,1);
 
 [PTE(z)]=(oa:PA(k)); (* Alias z to k, otherwise STR would fault *)
 
+0:X0=SSCap(k,valid);
 0:X2=y;
-0:X3=k;
 0:X4=z;
 
 1:X2=y;
@@ -18,7 +18,7 @@ SS(k,1);
 }
 
 P0            | P1                                  ;
-ADD X0,X3,#1  | LDR W1,[X2] (* Memory Read effect *);
+              | LDR W1,[X2] (* Memory Read effect *);
 STR X0,[X4]   | DMB LD                              ;
 DMB ST        | GCSSS1 X3   (* GCSSS1 effect      *);
 MOV W1,#1     |                                     ;
