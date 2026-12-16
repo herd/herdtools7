@@ -107,3 +107,7 @@ val action_rule_for_variant : t -> TypeVariant.t -> Rule.judgment list
     For example, a variant labelled [Spec_Production_value_1] selects case
     [Spec_case_1] of [Spec_Build_value], unless the production supplies an
     explicit [@case] name. *)
+
+val has_build_rules : t -> Type.t -> bool
+(** [has_build_rules spec def] returns [true] if [def] is a grammar type with
+    generated build rules. *)

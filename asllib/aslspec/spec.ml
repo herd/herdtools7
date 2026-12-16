@@ -754,6 +754,16 @@ let action_rule_for_variant spec variant =
           | Rule.Judgment judgment -> judgment | Rule.Cases _ -> assert false)
         elements
 
+let has_build_rules spec { Type.type_kind; variants } =
+  match (type_kind, variants) with
+  | Term.TypeKind_Grammar _, first :: _ ->
+      (* Lowering generates build rules for all productions
+         or none, so checking the first production is enough. *)
+      not (Utils.list_is_empty (action_rule_for_variant spec first))
+  | Term.TypeKind_Grammar _, [] | (Term.TypeKind_Generic | Term.TypeKind_AST), _
+    ->
+      false
+
 module Check = struct
   (** [check spec] checks that all math layout attributes in [spec] match the
       structure of their respective AST nodes, raising a [SpecError] if any
