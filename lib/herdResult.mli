@@ -28,3 +28,21 @@ type t = {
 
 val write : out_channel -> t -> unit
 (** [write channel frame] writes [frame] to [channel] and flushes [channel]. *)
+
+type 'error read_error =
+  | Source_error of 'error
+  | Frame_error of string
+  | Callback_exception of exn
+
+val read :
+  with_lines:((string -> unit) -> (unit, 'error) result) ->
+  on_frame:(t -> (unit, string) result) ->
+  (unit, 'error read_error) result
+(** [read ~with_lines ~on_frame] calls [with_lines] with a function that
+    accepts one line at a time and calls [on_frame frame] for each complete
+    frame.
+
+    If [with_lines] returns [Error e], [read] returns
+    [Error (Source_error e)]. Otherwise, a malformed or incomplete
+    frame or an error returned by [on_frame] produces [Frame_error].
+    An exception raised by either callback produces [Callback_exception]. *)

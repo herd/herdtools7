@@ -211,9 +211,10 @@ let full_path_of exe_name = Filename.(concat (dirname Sys.argv.(0))) exe_name
  *   wrapper [options and token(s)] -- [wrapped command with options].
  *)
 
-let mapply_args ?(litmuses=[]) ?(exits=true) ~j ~com args =
+let mapply_args ?(litmuses=[]) ?(exits=true) ?(result=false) ~j ~com args =
+  let result = if result then ["-result"] else [] in
   let exit = if exits then ["-exit"; "true"] else [] in
-  exit
+  result @ exit
   @ "-j" :: string_of_int j :: "-token-position" :: "first":: litmuses
   @ "--" :: com :: args
 
@@ -325,6 +326,45 @@ let run_herd_concurrent ?verbose ~bell ~cat ~conf ~variants ~libdir herd ~j litm
   let mapply = Filename.concat (Filename.dirname herd) "mapply7" in
   let args = mapply_herd_redirect_args ?verbose ~j ~herd ~litmuses:[] args in
   Command.NonBlock.run_status ~stdin:litmuses mapply args
+
+let run_herd_parallel ?(verbose=false) ~herd ~args ~j litmuses =
+  (* mapply assigns task IDs after expanding @ files. *)
+  let litmuses = List.concat_map Index.of_file litmuses in
+  let mapply = Filename.concat (Filename.dirname herd) "mapply7" in
+  let args = mapply_args ~exits:false ~result:true ~j ~com:herd args in
+  let stdin = Internal.Base.Iter.of_list litmuses in
+  let litmuses = Array.of_list litmuses in
+  let results = Array.make (Array.length litmuses) None in
+  let record_result HerdResult.{id; status; stdout; stderr} =
+    if id < 0 || id >= Array.length results then
+      Error (Printf.sprintf "Unexpected mapply task ID %d" id)
+    else if results.(id) <> None then
+      Error (Printf.sprintf "Duplicate mapply result for task ID %d" id)
+    else begin
+      if verbose then List.iter check stdout ;
+      results.(id) <- Some {
+        litmus=litmuses.(id) ;
+        status ;
+        stdout=without_unstable_lines stdout ;
+        stderr ;
+      } ;
+      Ok ()
+    end
+  in
+  let with_lines stdout = Command.NonBlock.run ~stdin ~stdout mapply args in
+  let ( let* ) = Result.bind in
+  let* () = HerdResult.read ~with_lines ~on_frame:record_result in
+  let missing id =
+    HerdResult.Frame_error
+      (Printf.sprintf "Missing mapply result for task ID %d" id)
+  in
+  let rec collect id acc =
+    if id = Array.length results then Ok (List.rev acc)
+    else match results.(id) with
+      | Some result -> collect (id + 1) (result :: acc)
+      | None -> Error (missing id)
+  in
+  collect 0 []
 
 type run_error =
   | Expected_missing

@@ -1,0 +1,7 @@
+(test
+ (name testHerd_parallel_test)
+ (libraries internal_lib unix)
+ (package herdtools7)
+ (modes native)
+ (action
+  (run %{test} %{bin:mapply7})))

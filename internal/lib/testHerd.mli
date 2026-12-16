@@ -151,6 +151,14 @@ val run_herd_concurrent :
   variants : string list ->
   libdir   : path ->
      path -> j:int-> path list -> (int, Command.error) result
+
+val run_herd_parallel :
+  ?verbose:bool -> herd:path -> args:string list -> j:int -> path list ->
+  (run_result list, Command.error HerdResult.read_error) result
+(** [run_herd_parallel ~herd ~args ~j litmuses] runs herd directly through
+    mapply and returns one result per litmus in input order after expanding
+    [@] index files. *)
+
 val run_herd_one : ?verbose:bool -> herd:path -> args:string list -> path
   -> (run_result, Command.error) result
 (** [run_herd_one ?verbose ~herd ~args litmus] is similar in functionality to
