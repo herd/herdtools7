@@ -62,6 +62,9 @@ module Names = struct
     else None
 end
 
+type production_case = { build_relation_name : string; case_name : string }
+(** Identifies a production's case in its generated build relation. *)
+
 type env = {
   symbol_to_type_reference : Term.t StringMap.t;
       (** Type references: ["INT_LIT"] maps to a [Term.Label] for
@@ -74,10 +77,13 @@ type env = {
   build_relations : Relation.t StringMap.t;
       (** Build relations: ["value"] maps to the definition named
           [Spec_Build_value]. *)
+  production_cases : production_case StringMap.t;
+      (** Production labels to case references: ["Spec_Production_value_1"] maps
+          to relation [Spec_Build_value] and case [Spec_case_1]. *)
 }
-(** Generated definitions and type references. All maps use source grammar names
-    as keys. Parameterised definitions use names without arguments, such as
-    ["clist"]. *)
+(** Generated definitions and type references. Symbol maps use source grammar
+    names as keys. Parameterised definitions use names without arguments, such
+    as ["clist"]. *)
 
 let nonterminal_name = Names.nonterminal_name
 let token_name_opt = Names.token_name_opt
@@ -319,10 +325,21 @@ module Check = struct
           if not requires_binding then
             Error.unexpected_grammar_binding loc symbol.name
 
+  (** [check_no_case_blocks loc action] rejects case blocks in [action] at
+      [loc]. *)
+  let check_no_case_blocks loc = function
+    | ActionExpression _ | ActionTupleLabel _ -> ()
+    | ActionRule elements ->
+        List.iter
+          (function
+            | Rule.Judgment _ -> ()
+            | Rule.Cases _ -> Error.cases_in_grammar_action loc)
+          elements
+
   (** [check_production symbols ~param_name_opt ~containing_nonterminal
        production] checks symbol references, required bindings, and unique
       binding names in [production]. For example, [~=value; value=expr] binds
-      [value] twice. *)
+      [value] twice. The action must not contain case blocks. *)
   let check_production symbols ~param_name_opt ~containing_nonterminal
       production =
     let _bindings =
@@ -345,7 +362,7 @@ module Check = struct
               StringSet.add name bindings)
         StringSet.empty production.symbols
     in
-    ()
+    check_no_case_blocks production.loc production.action
 
   (** [add_unique_definition symbols loc name kind] records [name] and [kind],
       or reports a duplicate definition at [loc]. *)
@@ -364,17 +381,20 @@ module Check = struct
           (NonterminalKind { is_parameterised = Option.is_some param_opt })
 
   (** [check_case_names nonterminal productions] rejects repeated [@case] names
-      within [nonterminal]. Other nonterminals may reuse these names. *)
+      within [nonterminal]. (Other nonterminals may reuse these names.) *)
   let check_case_names nonterminal productions =
     let _names =
       List.fold_left
-        (fun names { loc; case_name } ->
+        (fun seen_names { loc; case_name } ->
           match case_name with
-          | None -> names
+          | None ->
+              seen_names
+              (* Unnamed productions are skipped: their generated names
+               are unique via the reserved Spec_ prefix.*)
           | Some name ->
-              if StringSet.mem name names then
+              if StringSet.mem name seen_names then
                 Error.duplicate_grammar_case loc nonterminal name;
-              StringSet.add name names)
+              StringSet.add name seen_names)
         StringSet.empty productions
     in
     ()
@@ -648,38 +668,56 @@ Pattern_Range(e1, e2);
     (match_premise :: child_premises) @ lowered_author_action
 
   (** [lower_rule env name productions] generates one case per production,
-      preserving authored [@case] names. *)
+      preserving authored [@case] names, and records each production's case in
+      the returned environment. *)
   let lower_rule env name productions =
-    let cases =
-      List.mapi
-        (fun i production ->
+    let numbered_productions =
+      List.mapi (fun i production -> (i + 1, production)) productions
+    in
+    let env, cases =
+      List.fold_left_map
+        (fun env (number, (production : production)) ->
           let case_name =
             match production.case_name with
             | Some name ->
                 (* [Check.check_case_names] rejects duplicates within this rule,
                    so the authored name can be used directly. *)
                 name
-            | None -> Names.case_name (i + 1)
+            | None -> Names.case_name number
           in
-          let elements = lower_production env name (i + 1) production in
-          Rule.make_case case_name elements)
-        productions
+          let elements = lower_production env name number production in
+          let production_case =
+            { build_relation_name = Names.build_relation name; case_name }
+          in
+          let env =
+            {
+              env with
+              production_cases =
+                StringMap.add
+                  (Names.production name number)
+                  production_case env.production_cases;
+            }
+          in
+          (env, Rule.make_case case_name elements))
+        env numbered_productions
     in
-    [ Rule.make_cases cases ]
+    (env, [ Rule.make_cases cases ])
 
-  (** [lower_nonterminal env nonterminal_name productions] adds rules to the
-      registered builder for the non-parameterised nonterminal
+  (** [generate_and_update_rule env nonterminal_name productions] adds rules to
+      the registered builder for the non-parameterised nonterminal
       [nonterminal_name] with list of [productions]. Empty definitions and
       definitions using parameterised nonterminals keep their signatures without
       rules. *)
   let generate_and_update_rule env nonterminal_name productions =
     let relation = build_relation_for_nonterminal env nonterminal_name in
-    let rule_opt =
+    let env, rule_opt =
       try
         match productions with
-        | [] -> None
-        | _ :: _ -> Some (lower_rule env nonterminal_name productions)
-      with Unsupported_nonterminal -> None
+        | [] -> (env, None)
+        | _ :: _ ->
+            let env, rule = lower_rule env nonterminal_name productions in
+            (env, Some rule)
+      with Unsupported_nonterminal -> (env, None)
     in
     {
       env with
@@ -726,6 +764,7 @@ let lower ast =
       symbol_to_type_reference = StringMap.empty;
       symbol_to_parse_type = StringMap.empty;
       build_relations = StringMap.empty;
+      production_cases = StringMap.empty;
     }
   in
   let env = ParseTrees.lower empty_env declarations in
@@ -738,4 +777,4 @@ let lower ast =
     StringMap.bindings env.build_relations
     |> List.map (fun (_, relation) -> Elem_Relation relation)
   in
-  ordinary @ generated_types @ generated_builders
+  (ordinary @ generated_types @ generated_builders, env.production_cases)

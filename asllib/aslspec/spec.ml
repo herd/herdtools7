@@ -200,6 +200,9 @@ type t = {
       (** Associates field names with the variant containing them. Since field
           names are unique, there is only one variant containing a given field.
       *)
+  production_cases : Grammar.production_case StringMap.t;
+      (** Associates generated production labels with build-relation case names.
+      *)
   assign : Relation.t;
   reverse_assign : Relation.t;
   bottom_constant : Constant.t;
@@ -733,6 +736,33 @@ let filter_rule_for_path { Relation.name; rule_opt; loc } path_str =
         filtered_case_elements @ filter_rule_elements rest []
   in
   filter_rule_elements (Option.get rule_opt) path
+
+(** [action_rule_for_variant spec variant] returns the judgments of the action
+    rule for grammar variant [variant], or an empty list if no build rule was
+    generated for it. *)
+let action_rule_for_variant spec variant =
+  (* Every grammar variant has a generated production label. *)
+  let production_label = Option.get (variant_to_label_opt variant) in
+  match StringMap.find_opt production_label spec.production_cases with
+  | None -> []
+  | Some { Grammar.build_relation_name; case_name } ->
+      let relation = relation_for_id spec build_relation_name in
+      let elements = filter_rule_for_path relation case_name in
+      (* Grammar checks reject internal case blocks. *)
+      List.map
+        (function
+          | Rule.Judgment judgment -> judgment | Rule.Cases _ -> assert false)
+        elements
+
+let has_build_rules spec { Type.type_kind; variants } =
+  match (type_kind, variants) with
+  | Term.TypeKind_Grammar _, first :: _ ->
+      (* Lowering generates build rules for all productions
+         or none, so checking the first production is enough. *)
+      not (Utils.list_is_empty (action_rule_for_variant spec first))
+  | Term.TypeKind_Grammar _, [] | (Term.TypeKind_Generic | Term.TypeKind_AST), _
+    ->
+      false
 
 module Check = struct
   (** [check spec] checks that all math layout attributes in [spec] match the
@@ -3788,6 +3818,7 @@ let make_spec_with_builtins ast =
   {
     ast;
     id_to_defining_node;
+    production_cases = StringMap.empty;
     bottom_constant = Constant.make missing_location "bot" None None [];
     bottom_term = Label { loc = missing_location; label = "bot" };
     none_constant = get_builtin_constant "none";
@@ -3818,8 +3849,9 @@ let remove_bottom_constant spec =
   { spec with ast }
 
 let from_ast ast =
-  let ast = Grammar.lower ast in
+  let ast, production_cases = Grammar.lower ast in
   let spec = make_spec_with_builtins ast in
+  let spec = { spec with production_cases } in
   let () = Check.check_no_undefined_ids spec in
   let () = Check.check_relation_outputs spec in
   let () = Check.CheckTypeInstantiations.check spec in
