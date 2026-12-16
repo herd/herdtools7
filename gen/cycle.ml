@@ -1392,6 +1392,12 @@ let finish n =
     debug_cycle stderr start_node
   end ;
   propagate_fault by_loc;
+  (* Do this after fault propagation, which can add positive fault checks to
+     reads. A faulting read does not produce a value to check. *)
+  iter (fun n ->
+    match n.evt.dir,n.evt.check_fault with
+    | Some R,Some (_,true) -> n.evt <- {n.evt with check_value=Some false}
+    | _ -> ()) start_node;
 (* Set dependency values *)
   (if do_morello then set_dep_v by_loc) ;
   if O.debug.Debug_gen.cycle then begin
