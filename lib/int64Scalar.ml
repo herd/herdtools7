@@ -29,6 +29,8 @@ let addk x k = match k with
   | 1 -> succ x
   | _ -> add x (of_int k)
 
+let modk x k = rem x (of_int k)
+
 let machsize = MachSize.Quad
 
 let pp hexa v =

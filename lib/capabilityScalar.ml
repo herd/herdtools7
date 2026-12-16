@@ -69,6 +69,8 @@ let addk (t,x) k = match k with
   | 1 -> false, Uint128.succ x
   | _ -> false, Uint128.add x (Uint128.of_int k)
 
+let modk (_,x) k = false, Uint128.rem x (Uint128.of_int k)
+
 let machsize = MachSize.S128
 
 let pp hexa (t,v) =

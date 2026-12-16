@@ -338,6 +338,18 @@ module
       Warn.user_error "Illegal addition on constants %s +%d" (Cst.pp_v c) k
   | Var _ -> raise Undetermined
 
+  and mod_konst k v = match v with
+  | Val (Concrete v) -> Val (Concrete (Cst.Scalar.modk v k))
+  | Val (Symbolic (Virtual ({offset=i;_} as s))) ->
+    Val (Symbolic (Virtual {s with offset=i mod k}))
+  | Val (Symbolic (Physical (s,i))) -> Val (Symbolic (Physical (s,i mod k)))
+  | Val (Tag t) -> Val (Tag (Base.Misc.tag_of_int (Base.Misc.int_of_tag t mod k)))
+  | Val (ConcreteVector _|ConcreteRecord _
+       | Symbolic ((TagAddr _|System _))
+       |PteVal _|AddrReg _|Instruction _|Frozen _ as c) ->
+      Warn.user_error "Illegal modulo on constants %s %% %d" (Cst.pp_v c) k
+  | Var _ -> raise Undetermined
+
   and orop v1 v2 =
     if protect_is is_zero v1 then v2
     else if protect_is is_zero v2 then v1
@@ -515,6 +527,17 @@ module
   let op_tagloc f {name=a;_} _ =
     Symbolic (Virtual {default_symbolic_data with name=Symbol.map f a;})
   let capatagloc = op_tagged "capatagloc" (op_tagloc Base.Misc.add_ctag)
+
+  (* Extract a numerical value from a tag location *)
+  let tagvalue = function
+   | Val (Tag c) -> intToV (Base.Misc.int_of_tag c)
+   | Var _ -> raise Undetermined
+   | Val c -> Warn.user_error "Illegal tagvalue on %s" (Cst.pp_v c)
+
+  let tagfromvalue = function
+   | Val (Concrete c) -> Val (Tag (Base.Misc.tag_of_int (Cst.Scalar.to_int c)))
+   | Var _ -> raise Undetermined
+   | Val c -> Warn.user_error "Illegal tagfromvalue on %s" (Cst.pp_v c)
 
   let tagloc v =  match v with
     | Val (Symbolic (Virtual {name=a;offset=o;_}))
@@ -889,6 +912,7 @@ module
         unop op (fun s -> Cst.Scalar.shift_right_arithmetic s k)
     | AddK k -> add_konst k
     | AndK k -> unop op (fun s -> Cst.Scalar.logand s (Cst.Scalar.of_string k))
+    | ModK k -> mod_konst k
     | Mask sz -> maskop op sz
     | Sxt sz -> sxtop op sz
     | Rbit sz ->
@@ -901,6 +925,8 @@ module
     | Abs -> unop op Cst.Scalar.abs
     | TagLoc -> tagloc
     | CapaTagLoc -> capatagloc
+    | TagValue -> tagvalue
+    | TagFromValue -> tagfromvalue
     | TagExtract -> tagextract
     | LocExtract -> locextract
     | UnSetXBits (nb, k) ->
