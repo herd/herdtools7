@@ -120,6 +120,11 @@ let parse_args () =
       ( "--patch0",
         Arg.String (push_file PatchV0),
         "patch_file Pass patches to the built AST." );
+      ( "--primitive-interface",
+        Arg.String (push_file PrimitivesV1),
+        "filename Parse an ASL1.0 file and treat its subprograms as primitive \
+         signatures, ignoring the function bodies. Execution of such a \
+         subprogram will cause a runtime error." );
       ( "-0",
         Arg.String (push_file NormalV0),
         "filename Use ASLv0 parser for this file." );
@@ -205,7 +210,8 @@ let parse_args () =
   let all_v1 =
     List.for_all
       (function
-        | (NormalV1 | PatchV1), _ -> true | (NormalV0 | PatchV0), _ -> false)
+        | (NormalV1 | PatchV1 | PrimitivesV1), _ -> true
+        | (NormalV0 | PatchV0), _ -> false)
       args.files
   in
   let args = { args with no_stdlib0 = args.no_stdlib0 || all_v1 } in
