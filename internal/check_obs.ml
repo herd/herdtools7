@@ -65,9 +65,7 @@ let observed =
   Channel.fold_lines
     (fun k line ->
        if verbose && TestHerd.check_tags line then print_endline line ;
-       let ws =
-         try String.split_on_char ' ' line
-         with Not_found -> [line] in
+       let ws = String.split_on_char ' ' line in
        match ws with
        | "Observation"::name::_ -> StringSet.add name k
        | _ -> k)

@@ -38,9 +38,10 @@ let do_run flags =
   let cycles = ref [] in
   (* we record the cycle *)
   let read_line line =
-    let cycle = String.split_on_char ':' line
-    |> Fun.flip List.nth 1
-    |> String.trim in
+    let cycle =
+      match String.split_on_char ':' line with
+      | _::c::_ -> String.trim c
+      | _ -> failwith ("Invalid line format: " ^ line) in
     cycles := cycle :: !cycles in
   let ignore _ = () in
   let raise_e e = failwith (Command.string_of_error e) in
