@@ -33,7 +33,8 @@ let AQ = (Acq|AcqRel)
 and RL = (Rel|AcqRel)
 (* All AMO ops have RCsc annotations *)
 let AMO=X and SC=EX&W
-let RCsc = (Acq|Rel|AcqRel|AMO) & (X|EX)
+let RCsc = (Acq|Rel|AcqRel|AMO)
+
 (*************)
 (* ppo rules *)
 (*************)

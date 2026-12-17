@@ -1,0 +1,12 @@
+Test A026 Allowed
+States 3
+0:x7=0; 1:x7=1;
+0:x7=1; 1:x7=0;
+0:x7=1; 1:x7=1;
+No
+Witnesses
+Positive: 0 Negative: 3
+Condition exists (0:x7=0 /\ 1:x7=0)
+Observation A026 Never 0 3
+Hash=1d977adbc2c52f57ac0e9fbefdb2f71c
+
