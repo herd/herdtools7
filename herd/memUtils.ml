@@ -579,7 +579,12 @@ let group_by_po es =
 (* Alignment check *)
   let is_aligned tenv senv e =
     let loc = Misc.as_some (E.location_of e) in
-    let si = Misc.as_some (S.A.symbolic_data loc) in
+    let si =
+      let open Constant in
+      match A.symbol loc with
+      | Some (Physical (name, offset)) ->
+          { default_symbolic_data with name = Symbol.of_string name; offset; }
+      | _ -> Misc.as_some (A.symbolic_data loc) in
     let loc0 = S.A.of_symbolic_data {si with Constant.offset=0;} in
     let t = S.A.look_type tenv loc0 in
     let open TestType in

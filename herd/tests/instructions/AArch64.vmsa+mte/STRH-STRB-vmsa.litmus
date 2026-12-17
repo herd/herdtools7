@@ -1,0 +1,10 @@
+AArch64 STRH-STRB-vmsa
+Variant=vmsa,mte,mixed
+{
+  uint32_t x=0x10000;
+  0:X0=x; 0:X1=0x203; 0:X2=4;
+}
+P0           ;
+STRH W1,[X0] ;
+STRB W2,[X0] ;
+forall (x=0x10204)
