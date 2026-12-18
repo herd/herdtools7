@@ -131,6 +131,8 @@ module type S = sig
 
   val pp_global : global_loc -> string
   val pp_location_old : location -> string
+  val pp_action_kind : string -> Json.t
+  val pp_access_json : Dir.dirn -> location -> v -> MachSize.sz -> Json.t
 
   val symbol : location -> Constant.symbol option
   val offset : location -> int option
@@ -453,6 +455,16 @@ module Make(C:Config) (I:I) : S with module I = I
 (* This redefines pp_location from Base.Location.Make ... *)
       let pp_location = do_pp_location do_brackets
       and pp_location_old = do_pp_location Misc.identity
+
+      let pp_action_kind kind = Json.assoc ["kind", Json.string kind]
+
+      let pp_access_json dir loc value size =
+        Json.assoc
+          ["kind", Json.string "access";
+           "direction", Json.string (Dir.pp_dirn dir);
+           "location", Json.string (pp_location loc);
+           "size", Json.string (MachSize.pp size);
+           "value", Json.string (I.V.pp_v value)]
 
       let some_undetermined_vars_in_loc l =  match l with
       | Location_reg _ ->  false

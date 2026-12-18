@@ -1806,30 +1806,9 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
 
     let event_to_json e =
       let action_details =
-        (* TODO: for now, only memory and register access have action_details, in
-           the future, this should be replaced by Action.pp_action_json *)
-        if not (E.is_access e) then [] else
-        let direction =
-          if E.is_mem e then
-            ["direction", Json.string (Dir.pp_dirn (E.get_mem_dir e))]
-          else if E.is_reg_load_any e then
-            ["direction", Json.string (Dir.pp_dirn Dir.R)]
-          else if E.is_reg_store_any e then
-            ["direction", Json.string (Dir.pp_dirn Dir.W)]
-          else [] in
-        let location = match E.location_of e with
+        match E.Act.pp_action_json e.E.action with
         | None -> []
-        | Some loc -> ["location", Json.string (A.pp_location loc)] in
-        let size =
-          if E.is_mem e then
-            ["size", Json.string (MachSize.pp (E.get_mem_size e))]
-          else if E.is_reg_any e then
-            ["size", Json.string (MachSize.pp (E.get_reg_size e))]
-          else [] in
-        let value = match E.value_of e with
-        | None -> []
-        | Some value -> ["value", Json.string (A.V.pp_v value)] in
-        ["action_details", Json.assoc (direction @ location @ size @ value)] in
+        | Some details -> ["action_details", details] in
       let instruction_ref =
         match e.E.iiid with
         | E.IdInit | E.IdSpurious -> []

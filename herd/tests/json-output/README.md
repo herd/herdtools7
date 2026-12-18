@@ -11,15 +11,10 @@ With `-o <directory>`, each test produces a `.json` file and the usual text
 report on stdout. With `-o -`, stdout contains one JSON document per reported
 test and can be piped directly to `jq`.
 
-The intended design is that `-output-format json` uses the latest schema
-version, while `-output-format json.1` uses `schema-v1.json` and so on. This is
-not implemented yet.
-
-## Schema versions
-
-Across the schema, optional fields may be absent or `null`.
-
-- [Version 1 Schema](schema-v1.json)
+Each document records its `schema_version` (currently `1`). Each checkout
+supports a single [JSON schema](schema.json). To validate older output, use a
+revision of the repository whose schema matches the document's `schema_version`.
+Optional fields may be absent or `null`.
 
 ## Implementation
 
@@ -39,7 +34,7 @@ dune runtest herd/tests/json-output
 For individual runs, invoke the same OCaml executable from the repository root.
 
 ```sh
-dune exec herd/tests/json-output/validate_schema.exe -- --schema-version 1 \
+dune exec herd/tests/json-output/validate_schema.exe -- \
   herd/tests/json-output/fixtures/self-modifying.litmus -- -variant self -show all
 ```
 
@@ -48,7 +43,5 @@ With no litmus path, the validator recursively discovers `.litmus` files under
 required variant explicitly. Additional arguments after `--` go to `herd7`.
 The validator always requests JSON on standard output.
 
-The default schema is `schema-v1.json`. Use `--schema-version N` to select
-`schema-vN.json`, or `--herd7 EXE` to override the checkout's executable.
-
-Use `-v` or `--verbose` to print each fixture name after it passes validation.
+Use `--herd7 EXE` to override the checkout's executable and `-v` or
+`--verbose` to print each fixture name after it passes validation.

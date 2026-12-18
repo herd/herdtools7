@@ -113,6 +113,7 @@
             "id": 0,
             "action": "W[PTE(x)]q=(oa:PA(x))",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -125,6 +126,7 @@
             "id": 1,
             "action": "R[PTE(y)]NExpq=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -137,6 +139,7 @@
             "id": 2,
             "action": "W[PA(y)]=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(y)]",
               "size": "word",
@@ -149,6 +152,7 @@
             "id": 3,
             "action": "R[PTE(y)]NExpq=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -161,6 +165,7 @@
             "id": 4,
             "action": "R[PA(y)]=6",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PA(y)]",
               "size": "word",
@@ -173,6 +178,7 @@
             "id": 5,
             "action": "R[PTE(x)]NExpq=(oa:PA(x), af:0)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -185,6 +191,7 @@
             "id": 6,
             "action": "W[PTE(y)]q=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -195,6 +202,7 @@
             "id": 7,
             "action": "W[PTE(x)]q=(oa:PA(x), af:0)",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -205,6 +213,7 @@
             "id": 8,
             "action": "W[PA(y)]=5",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(y)]",
               "size": "word",
@@ -215,6 +224,7 @@
             "id": 9,
             "action": "W[PA(x)]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(x)]",
               "size": "word",
@@ -225,6 +235,7 @@
             "id": 10,
             "action": "R0:X0q=PTE(x)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -237,6 +248,7 @@
             "id": 11,
             "action": "R0:X1q=(oa:PA(x))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X1",
               "size": "quad",
@@ -249,6 +261,7 @@
             "id": 12,
             "action": "R0:X4q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X4",
               "size": "quad",
@@ -261,6 +274,7 @@
             "id": 13,
             "action": "W0:X5q=TLB(x)",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X5",
               "size": "quad",
@@ -269,11 +283,18 @@
             "proc": 0,
             "poi": 1
           },
-          { "id": 14, "action": "DSB ISH", "proc": 0, "poi": 2 },
+          {
+            "id": 14,
+            "action": "DSB ISH",
+            "action_details": { "kind": "barrier" },
+            "proc": 0,
+            "poi": 2
+          },
           {
             "id": 15,
             "action": "R0:X5q=TLB(x)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X5",
               "size": "quad",
@@ -282,12 +303,25 @@
             "proc": 0,
             "poi": 3
           },
-          { "id": 16, "action": "TLBI(VAAE1IS,[TLB(x)])", "proc": 0, "poi": 3 },
-          { "id": 17, "action": "DSB ISH", "proc": 0, "poi": 4 },
+          {
+            "id": 16,
+            "action": "TLBI(VAAE1IS,[TLB(x)])",
+            "action_details": { "kind": "inv" },
+            "proc": 0,
+            "poi": 3
+          },
+          {
+            "id": 17,
+            "action": "DSB ISH",
+            "action_details": { "kind": "barrier" },
+            "proc": 0,
+            "poi": 4
+          },
           {
             "id": 18,
             "action": "W0:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X2",
               "size": "quad",
@@ -300,6 +334,7 @@
             "id": 19,
             "action": "R0:X3q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X3",
               "size": "quad",
@@ -311,6 +346,7 @@
           {
             "id": 20,
             "action": "Branching(pred)(valid:1 && af:1 && db:1)",
+            "action_details": { "kind": "commit" },
             "proc": 0,
             "poi": 6
           },
@@ -318,6 +354,7 @@
             "id": 21,
             "action": "R0:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X2",
               "size": "quad",
@@ -330,6 +367,7 @@
             "id": 22,
             "action": "R1:X3q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X3",
               "size": "quad",
@@ -341,6 +379,7 @@
           {
             "id": 23,
             "action": "Branching(pred)(valid:1 && af:1)",
+            "action_details": { "kind": "commit" },
             "proc": 1,
             "poi": 0
           },
@@ -348,6 +387,7 @@
             "id": 24,
             "action": "W1:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X2",
               "size": "quad",
@@ -360,6 +400,7 @@
             "id": 25,
             "action": "R1:X4q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X4",
               "size": "quad",
@@ -368,11 +409,18 @@
             "proc": 1,
             "poi": 1
           },
-          { "id": 26, "action": "Branching(pred)", "proc": 1, "poi": 1 },
+          {
+            "id": 26,
+            "action": "Branching(pred)",
+            "action_details": { "kind": "commit" },
+            "proc": 1,
+            "poi": 1
+          },
           {
             "id": 27,
             "action": "W1:ELR_EL1q=label:\"P1:L00\"",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:ELR_EL1",
               "size": "quad",
@@ -384,6 +432,7 @@
           {
             "id": 28,
             "action": "ExcEntry(R,loc:x,D-MMU:AccessFlag)",
+            "action_details": { "kind": "fault" },
             "proc": 1,
             "poi": 1
           }
@@ -463,6 +512,7 @@
             "id": 0,
             "action": "W[PTE(x)]q=(oa:PA(x))",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -475,6 +525,7 @@
             "id": 1,
             "action": "R[PTE(y)]NExpq=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -487,6 +538,7 @@
             "id": 2,
             "action": "W[PA(y)]=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(y)]",
               "size": "word",
@@ -499,6 +551,7 @@
             "id": 3,
             "action": "R[PTE(y)]NExpq=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -511,6 +564,7 @@
             "id": 4,
             "action": "R[PA(y)]=6",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PA(y)]",
               "size": "word",
@@ -523,6 +577,7 @@
             "id": 5,
             "action": "R[PTE(x)]NExpq=(oa:PA(x), af:0)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -535,6 +590,7 @@
             "id": 6,
             "action": "W[PTE(y)]q=(oa:PA(y))",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(y)]",
               "size": "quad",
@@ -545,6 +601,7 @@
             "id": 7,
             "action": "W[PTE(x)]q=(oa:PA(x), af:0)",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PTE(x)]",
               "size": "quad",
@@ -555,6 +612,7 @@
             "id": 8,
             "action": "W[PA(y)]=5",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(y)]",
               "size": "word",
@@ -565,6 +623,7 @@
             "id": 9,
             "action": "W[PA(x)]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[PA(x)]",
               "size": "word",
@@ -575,6 +634,7 @@
             "id": 10,
             "action": "R0:X0q=PTE(x)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -587,6 +647,7 @@
             "id": 11,
             "action": "R0:X1q=(oa:PA(x))",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X1",
               "size": "quad",
@@ -599,6 +660,7 @@
             "id": 12,
             "action": "R0:X4q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X4",
               "size": "quad",
@@ -611,6 +673,7 @@
             "id": 13,
             "action": "W0:X5q=TLB(x)",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X5",
               "size": "quad",
@@ -619,11 +682,18 @@
             "proc": 0,
             "poi": 1
           },
-          { "id": 14, "action": "DSB ISH", "proc": 0, "poi": 2 },
+          {
+            "id": 14,
+            "action": "DSB ISH",
+            "action_details": { "kind": "barrier" },
+            "proc": 0,
+            "poi": 2
+          },
           {
             "id": 15,
             "action": "R0:X5q=TLB(x)",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X5",
               "size": "quad",
@@ -632,12 +702,25 @@
             "proc": 0,
             "poi": 3
           },
-          { "id": 16, "action": "TLBI(VAAE1IS,[TLB(x)])", "proc": 0, "poi": 3 },
-          { "id": 17, "action": "DSB ISH", "proc": 0, "poi": 4 },
+          {
+            "id": 16,
+            "action": "TLBI(VAAE1IS,[TLB(x)])",
+            "action_details": { "kind": "inv" },
+            "proc": 0,
+            "poi": 3
+          },
+          {
+            "id": 17,
+            "action": "DSB ISH",
+            "action_details": { "kind": "barrier" },
+            "proc": 0,
+            "poi": 4
+          },
           {
             "id": 18,
             "action": "W0:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X2",
               "size": "quad",
@@ -650,6 +733,7 @@
             "id": 19,
             "action": "R0:X3q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X3",
               "size": "quad",
@@ -661,6 +745,7 @@
           {
             "id": 20,
             "action": "Branching(pred)(valid:1 && af:1 && db:1)",
+            "action_details": { "kind": "commit" },
             "proc": 0,
             "poi": 6
           },
@@ -668,6 +753,7 @@
             "id": 21,
             "action": "R0:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X2",
               "size": "quad",
@@ -680,6 +766,7 @@
             "id": 22,
             "action": "R1:X3q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X3",
               "size": "quad",
@@ -691,6 +778,7 @@
           {
             "id": 23,
             "action": "Branching(pred)(valid:1 && af:1)",
+            "action_details": { "kind": "commit" },
             "proc": 1,
             "poi": 0
           },
@@ -698,6 +786,7 @@
             "id": 24,
             "action": "W1:X2q=6",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X2",
               "size": "quad",
@@ -710,6 +799,7 @@
             "id": 25,
             "action": "R1:X4q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X4",
               "size": "quad",
@@ -718,11 +808,18 @@
             "proc": 1,
             "poi": 1
           },
-          { "id": 26, "action": "Branching(pred)", "proc": 1, "poi": 1 },
+          {
+            "id": 26,
+            "action": "Branching(pred)",
+            "action_details": { "kind": "commit" },
+            "proc": 1,
+            "poi": 1
+          },
           {
             "id": 27,
             "action": "W1:ELR_EL1q=label:\"P1:L00\"",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:ELR_EL1",
               "size": "quad",
@@ -734,6 +831,7 @@
           {
             "id": 28,
             "action": "ExcEntry(R,loc:x,D-MMU:AccessFlag)",
+            "action_details": { "kind": "fault" },
             "proc": 1,
             "poi": 1
           }

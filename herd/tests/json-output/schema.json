@@ -406,10 +406,53 @@
       "description": "Map from processor number to (dynamic) poi (program order index), both decimal-string keys, and finally to the dynamic instruction. Dynamic poi distinguishes loop iterations and continues through fault handlers (in contrast with static poi)."
     },
     "actionDetails": {
+      "description": "Structured details for actions. Currently for non-access actions, only the kind is printed.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/accessDetails"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "amo",
+                "arch",
+                "barrier",
+                "branching",
+                "cmo",
+                "commit",
+                "cutoff",
+                "fault",
+                "fence",
+                "inv",
+                "lock",
+                "no_action",
+                "read_lock",
+                "rmw",
+                "srcu",
+                "try_lock",
+                "unlock"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "accessDetails": {
       "type": "object",
-      "description": "Structured information of some actions, mainly focused on read and write actions. Currently the pretty printed \"action\" string contains more information, but not all information.",
-      "required": [],
+      "description": "Structured details for memory and register accesses.",
+      "required": [
+        "kind"
+      ],
       "properties": {
+        "kind": {
+          "const": "access"
+        },
         "direction": {
           "enum": [
             "R",

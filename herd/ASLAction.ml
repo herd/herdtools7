@@ -92,6 +92,14 @@ module Make (C: Config) (A : S) = struct
     | CutOff msg -> Printf.sprintf "CutOff:%s" msg
     | NoAction -> ""
 
+  let pp_action_json = function
+    | Access (d, l, v, sz, _) -> Some (A.pp_access_json d l v sz)
+    | Fault _ -> Some (A.pp_action_kind "fault")
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Branching _ -> Some (A.pp_action_kind "branching")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+    | NoAction -> Some (A.pp_action_kind "no_action")
+
   let is_local = function
     | Access (_, A.Location_reg (_, r), _, _, _) -> A.is_local r
     | Access _|Fault _|Barrier _|Branching _|CutOff _|NoAction
@@ -159,10 +167,6 @@ module Make (C: Config) (A : S) = struct
   let is_additional_mem_load = function
     | Access _|Fault _|Branching _|Barrier _|CutOff _|NoAction
       -> false
-
-  let is_access = function
-    | Access _ -> true
-    | _ -> false
 
   let is_mem = function
     | Access (_, A.Location_global _, _, _, _) -> true
@@ -239,11 +243,6 @@ module Make (C: Config) (A : S) = struct
     | Access (_, A.Location_reg (p, _), _, _, _) -> Proc.equal p
     | Access _|Fault _|Barrier _|Branching _|CutOff _|NoAction
       -> fun _ -> false
-
-  let get_reg_size = function
-    | Access (_, A.Location_reg _, _, sz, _) -> sz
-    | Access _|Fault _|Branching _|Barrier _|CutOff _|NoAction
-      -> assert false
 
   (* Reg events, proc not specified *)
   let is_reg_store_any = function

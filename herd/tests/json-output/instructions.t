@@ -31,8 +31,12 @@ from events.
             "proc": 1,
             "poi": 0
             "action": "W[label:\"P0:L1\"]=instr:\"B .+8\"",
-          { "id": 3, "action": "Branching(pred)(decode)", "proc": 0, "poi": 0 },
-          { "id": 4, "action": "Empty", "proc": 0, "poi": 0 },
+            "action": "Branching(pred)(decode)",
+            "proc": 0,
+            "poi": 0
+            "action": "Empty",
+            "proc": 0,
+            "poi": 0
             "action": "R1:X1q=label:\"P0:L1\"",
             "proc": 1,
             "poi": 0
@@ -46,8 +50,12 @@ from events.
             "proc": 1,
             "poi": 0
             "action": "W[label:\"P0:L1\"]=instr:\"B .+8\"",
-          { "id": 3, "action": "Branching(pred)(decode)", "proc": 0, "poi": 0 },
-          { "id": 4, "action": "Empty", "proc": 0, "poi": 0 },
+            "action": "Branching(pred)(decode)",
+            "proc": 0,
+            "poi": 0
+            "action": "Empty",
+            "proc": 0,
+            "poi": 0
             "action": "W0:X2q=1",
             "proc": 0,
             "poi": 1

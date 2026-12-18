@@ -63,6 +63,12 @@ end = struct
                 (V.pp_v v2))
     | CutOff m -> (sprintf "CutOff: %s" m)
 
+  let pp_action_json = function
+    | Access (d, l, v, _, sz) -> Some (A.pp_access_json d l v sz)
+    | Fence _ -> Some (A.pp_action_kind "fence")
+    | RMW _ -> Some (A.pp_action_kind "rmw")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+
   let is_isync _ = raise Base.Misc.NoIsync
   let pp_isync = "???"
 
@@ -77,17 +83,9 @@ end = struct
   | RMW _ -> true
   | _ -> false
 
-  let is_access = function
-    | Access _ -> true
-    | _ -> false
-
   let is_reg a (p:int) = match a with
   | Access (_,A.Location_reg (q,_),_,_,_) -> p = q
   | _ -> false
-
-  let get_reg_size a = match a with
-  | Access (_,A.Location_reg _,_,_,sz) -> sz
-  | _ -> assert false
 
   let is_mem a = match a with
   | Access (_,A.Location_global _,_,_,_) -> true

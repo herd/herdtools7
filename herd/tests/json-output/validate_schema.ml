@@ -1,20 +1,19 @@
 let ( / ) = Filename.concat
 
 let usage =
-  "validate_schema [-v|--verbose] [--schema-version N] [--herd7 EXE] [LITMUS] [--] [HERD_ARGS ...]"
+  "validate_schema [-v|--verbose] [--herd7 EXE] [LITMUS] [--] [HERD_ARGS ...]"
 
 let arguments () =
-  let rec parse verbose version herd fixture = function
-    | ("-v" | "--verbose") :: rest -> parse true version herd fixture rest
-    | "--schema-version" :: n :: rest -> parse verbose (int_of_string n) herd fixture rest
-    | "--herd7" :: exe :: rest -> parse verbose version (Some exe) fixture rest
-    | ["--schema-version"] | ["--herd7"] -> failwith usage
+  let rec parse verbose herd fixture = function
+    | ("-v" | "--verbose") :: rest -> parse true herd fixture rest
+    | "--herd7" :: exe :: rest -> parse verbose (Some exe) fixture rest
+    | ["--herd7"] -> failwith usage
     | "--help" :: _ | "-h" :: _ -> print_endline usage; exit 0
-    | "--" :: rest -> verbose, version, herd, fixture, rest
+    | "--" :: rest -> verbose, herd, fixture, rest
     | path :: rest when fixture = None && not (String.starts_with ~prefix:"-" path) ->
-        parse verbose version herd (Some path) rest
-    | rest -> verbose, version, herd, fixture, rest in
-  parse false 1 None None (List.tl (Array.to_list Sys.argv))
+        parse verbose herd (Some path) rest
+    | rest -> verbose, herd, fixture, rest in
+  parse false None None (List.tl (Array.to_list Sys.argv))
 
 let rec fixtures path =
   if Sys.is_directory path then
@@ -44,11 +43,11 @@ let message = function
 
 
 let run () =
-  let verbose, version, herd, fixture, extra = arguments () in
+  let verbose, herd, fixture, extra = arguments () in
   let dir =
     if Sys.file_exists "herd/tests/json-output/dune" then "herd/tests/json-output"
     else "." in
-  let schema = Printf.sprintf "schema-v%d.json" version in
+  let schema = "schema.json" in
   let validator =
     let schema = Yojson.Basic.from_file (dir / schema) in
     match Jsonschema.create_validator_from_json ~schema () with

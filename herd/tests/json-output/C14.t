@@ -1,5 +1,4 @@
-Combined C RMW events retain their action text but omit action_details, which
-currently only describes plain memory and register accesses.
+Combined C RMW events report only their kind in action_details.
 
   $ herd7 -set-libdir ../../libdir -show all -o - -output-format json fixtures/C14.litmus
   {
@@ -87,12 +86,25 @@ currently only describes plain memory and register accesses.
           }
         },
         "events": [
-          { "id": 0, "action": "RMW(Rlx)[y](0>1)", "proc": 0, "poi": 1 },
-          { "id": 1, "action": "RMW(Rlx)[y](1>2)", "proc": 1, "poi": 1 },
+          {
+            "id": 0,
+            "action": "RMW(Rlx)[y](0>1)",
+            "action_details": { "kind": "rmw" },
+            "proc": 0,
+            "poi": 1
+          },
+          {
+            "id": 1,
+            "action": "RMW(Rlx)[y](1>2)",
+            "action_details": { "kind": "rmw" },
+            "proc": 1,
+            "poi": 1
+          },
           {
             "id": 2,
             "action": "W[y]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -132,12 +144,25 @@ currently only describes plain memory and register accesses.
           }
         },
         "events": [
-          { "id": 0, "action": "RMW(Rlx)[y](1>2)", "proc": 0, "poi": 1 },
-          { "id": 1, "action": "RMW(Rlx)[y](0>1)", "proc": 1, "poi": 1 },
+          {
+            "id": 0,
+            "action": "RMW(Rlx)[y](1>2)",
+            "action_details": { "kind": "rmw" },
+            "proc": 0,
+            "poi": 1
+          },
+          {
+            "id": 1,
+            "action": "RMW(Rlx)[y](0>1)",
+            "action_details": { "kind": "rmw" },
+            "proc": 1,
+            "poi": 1
+          },
           {
             "id": 2,
             "action": "W[y]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",

@@ -189,6 +189,18 @@ end = struct
   | NoAction -> "Empty"
   | Arch a -> A.ArchAction.pp a
 
+  let pp_action_json = function
+    | Access (d,l,v,_,_,sz,_) -> Some (A.pp_access_json d l v sz)
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Commit _ -> Some (A.pp_action_kind "commit")
+    | Amo _ -> Some (A.pp_action_kind "amo")
+    | Fault _ -> Some (A.pp_action_kind "fault")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+    | Inv _ -> Some (A.pp_action_kind "inv")
+    | CMO _ -> Some (A.pp_action_kind "cmo")
+    | NoAction -> Some (A.pp_action_kind "no_action")
+    | Arch _ -> Some (A.pp_action_kind "arch")
+
 (* Utility functions to pick out components *)
   let access_of = function
     | Access (_,_,_,_,_,_,ac) -> Some ac
@@ -234,11 +246,6 @@ end = struct
   | Barrier _ |Commit _ | CutOff _ | Fault (_,None,_,_,_,_,_)
   | Inv (_,None) | CMO (_,None) | NoAction
     -> None
-
-(* access to memory or register *)
-  let is_access = function
-    | Access _ -> true
-    | _ -> false
 
 (* relative to memory *)
   let is_mem_arch_action a =
@@ -413,10 +420,6 @@ end = struct
   let is_reg a (p:int) = match a with
   | Access (_,A.Location_reg (q,_),_,_,_,_,_) -> p = q
   | _ -> false
-
-  let get_reg_size a = match a with
-  | Access (_,A.Location_reg _,_,_,_,sz,_) -> sz
-  | _ -> assert false
 
 (* Store/Load anywhere *)
   let is_store a = match a with

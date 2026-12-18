@@ -25,6 +25,7 @@ module type S = sig
   val mk_init_write : A.location -> MachSize.sz -> A.V.v -> action
 
   val pp_action : action -> string
+  val pp_action_json : action -> Json.t option
 
 (* Some architecture-specific sets and relations, with their definitions *)
   val arch_sets : (string * (action -> bool)) list
@@ -50,9 +51,6 @@ module type S = sig
 (* Predicates on events *)
 (************************)
 
-(* access to memory or register *)
-  val is_access : action -> bool
-
 (* relative to memory *)
   val is_mem_store : action -> bool
   val is_mem_load : action ->  bool
@@ -75,7 +73,6 @@ module type S = sig
   val is_reg_store : action -> A.proc -> bool
   val is_reg_load : action -> A.proc -> bool
   val is_reg : action -> A.proc -> bool
-  val get_reg_size : action -> MachSize.sz
 
 (* Reg events, proc not specified *)
   val is_reg_store_any : action -> bool

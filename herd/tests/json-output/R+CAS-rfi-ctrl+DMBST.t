@@ -134,6 +134,7 @@
             "id": 0,
             "action": "R[x]*=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[x]",
               "size": "word",
@@ -146,6 +147,7 @@
             "id": 1,
             "action": "W[x]*=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -158,6 +160,7 @@
             "id": 2,
             "action": "R[x]=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[x]",
               "size": "word",
@@ -170,6 +173,7 @@
             "id": 3,
             "action": "W[y]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -182,6 +186,7 @@
             "id": 4,
             "action": "W[y]=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -194,6 +199,7 @@
             "id": 5,
             "action": "W[x]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -206,6 +212,7 @@
             "id": 6,
             "action": "W[y]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -216,6 +223,7 @@
             "id": 7,
             "action": "W[x]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -226,6 +234,7 @@
             "id": 8,
             "action": "W0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X1",
               "size": "quad",
@@ -238,6 +247,7 @@
             "id": 9,
             "action": "W0:X2q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X2",
               "size": "quad",
@@ -250,6 +260,7 @@
             "id": 10,
             "action": "R0:X0q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -262,6 +273,7 @@
             "id": 11,
             "action": "R0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X1",
               "size": "quad",
@@ -274,6 +286,7 @@
             "id": 12,
             "action": "R0:X2q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X2",
               "size": "quad",
@@ -286,6 +299,7 @@
             "id": 13,
             "action": "W0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X1",
               "size": "quad",
@@ -297,6 +311,7 @@
           {
             "id": 14,
             "action": "Branching(pred)([x]==0:X1)",
+            "action_details": { "kind": "commit" },
             "proc": 0,
             "poi": 2
           },
@@ -304,6 +319,7 @@
             "id": 15,
             "action": "R0:X0q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -316,6 +332,7 @@
             "id": 16,
             "action": "W0:X3q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X3",
               "size": "quad",
@@ -328,6 +345,7 @@
             "id": 17,
             "action": "R0:X3q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X3",
               "size": "quad",
@@ -336,11 +354,18 @@
             "proc": 0,
             "poi": 4
           },
-          { "id": 18, "action": "Branching(bcc)", "proc": 0, "poi": 4 },
+          {
+            "id": 18,
+            "action": "Branching(bcc)",
+            "action_details": { "kind": "commit" },
+            "proc": 0,
+            "poi": 4
+          },
           {
             "id": 19,
             "action": "W0:X4q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X4",
               "size": "quad",
@@ -353,6 +378,7 @@
             "id": 20,
             "action": "R0:X5q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X5",
               "size": "quad",
@@ -365,6 +391,7 @@
             "id": 21,
             "action": "R0:X4q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X4",
               "size": "quad",
@@ -377,6 +404,7 @@
             "id": 22,
             "action": "W1:X0q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X0",
               "size": "quad",
@@ -389,6 +417,7 @@
             "id": 23,
             "action": "R1:X1q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X1",
               "size": "quad",
@@ -401,6 +430,7 @@
             "id": 24,
             "action": "R1:X0q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X0",
               "size": "quad",
@@ -409,11 +439,18 @@
             "proc": 1,
             "poi": 1
           },
-          { "id": 25, "action": "DMB ST", "proc": 1, "poi": 2 },
+          {
+            "id": 25,
+            "action": "DMB ST",
+            "action_details": { "kind": "barrier" },
+            "proc": 1,
+            "poi": 2
+          },
           {
             "id": 26,
             "action": "W1:X2q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X2",
               "size": "quad",
@@ -426,6 +463,7 @@
             "id": 27,
             "action": "R1:X3q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X3",
               "size": "quad",
@@ -438,6 +476,7 @@
             "id": 28,
             "action": "R1:X2q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X2",
               "size": "quad",
@@ -551,6 +590,7 @@
             "id": 0,
             "action": "R[x]*=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[x]",
               "size": "word",
@@ -563,6 +603,7 @@
             "id": 1,
             "action": "W[x]*=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -575,6 +616,7 @@
             "id": 2,
             "action": "R[x]=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "[x]",
               "size": "word",
@@ -587,6 +629,7 @@
             "id": 3,
             "action": "W[y]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -599,6 +642,7 @@
             "id": 4,
             "action": "W[y]=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -611,6 +655,7 @@
             "id": 5,
             "action": "W[x]=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -623,6 +668,7 @@
             "id": 6,
             "action": "W[y]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[y]",
               "size": "word",
@@ -633,6 +679,7 @@
             "id": 7,
             "action": "W[x]=0",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "[x]",
               "size": "word",
@@ -643,6 +690,7 @@
             "id": 8,
             "action": "W0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X1",
               "size": "quad",
@@ -655,6 +703,7 @@
             "id": 9,
             "action": "W0:X2q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X2",
               "size": "quad",
@@ -667,6 +716,7 @@
             "id": 10,
             "action": "R0:X0q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -679,6 +729,7 @@
             "id": 11,
             "action": "R0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X1",
               "size": "quad",
@@ -691,6 +742,7 @@
             "id": 12,
             "action": "R0:X2q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X2",
               "size": "quad",
@@ -703,6 +755,7 @@
             "id": 13,
             "action": "W0:X1q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X1",
               "size": "quad",
@@ -714,6 +767,7 @@
           {
             "id": 14,
             "action": "Branching(pred)([x]==0:X1)",
+            "action_details": { "kind": "commit" },
             "proc": 0,
             "poi": 2
           },
@@ -721,6 +775,7 @@
             "id": 15,
             "action": "R0:X0q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X0",
               "size": "quad",
@@ -733,6 +788,7 @@
             "id": 16,
             "action": "W0:X3q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X3",
               "size": "quad",
@@ -745,6 +801,7 @@
             "id": 17,
             "action": "R0:X3q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X3",
               "size": "quad",
@@ -753,11 +810,18 @@
             "proc": 0,
             "poi": 4
           },
-          { "id": 18, "action": "Branching(bcc)", "proc": 0, "poi": 4 },
+          {
+            "id": 18,
+            "action": "Branching(bcc)",
+            "action_details": { "kind": "commit" },
+            "proc": 0,
+            "poi": 4
+          },
           {
             "id": 19,
             "action": "W0:X4q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "0:X4",
               "size": "quad",
@@ -770,6 +834,7 @@
             "id": 20,
             "action": "R0:X5q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X5",
               "size": "quad",
@@ -782,6 +847,7 @@
             "id": 21,
             "action": "R0:X4q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "0:X4",
               "size": "quad",
@@ -794,6 +860,7 @@
             "id": 22,
             "action": "W1:X0q=2",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X0",
               "size": "quad",
@@ -806,6 +873,7 @@
             "id": 23,
             "action": "R1:X1q=y",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X1",
               "size": "quad",
@@ -818,6 +886,7 @@
             "id": 24,
             "action": "R1:X0q=2",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X0",
               "size": "quad",
@@ -826,11 +895,18 @@
             "proc": 1,
             "poi": 1
           },
-          { "id": 25, "action": "DMB ST", "proc": 1, "poi": 2 },
+          {
+            "id": 25,
+            "action": "DMB ST",
+            "action_details": { "kind": "barrier" },
+            "proc": 1,
+            "poi": 2
+          },
           {
             "id": 26,
             "action": "W1:X2q=1",
             "action_details": {
+              "kind": "access",
               "direction": "W",
               "location": "1:X2",
               "size": "quad",
@@ -843,6 +919,7 @@
             "id": 27,
             "action": "R1:X3q=x",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X3",
               "size": "quad",
@@ -855,6 +932,7 @@
             "id": 28,
             "action": "R1:X2q=1",
             "action_details": {
+              "kind": "access",
               "direction": "R",
               "location": "1:X2",
               "size": "quad",

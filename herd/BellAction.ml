@@ -80,6 +80,12 @@ end = struct
   | Commit -> "Commit"
   | CutOff msg -> "CutOff:" ^ msg
 
+  let pp_action_json = function
+    | Access (d,l,v,_,_,sz) -> Some (A.pp_access_json d l v sz)
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Commit -> Some (A.pp_action_kind "commit")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+
 (* Utility functions to pick out components *)
 
   let access_of _ = None
@@ -94,12 +100,6 @@ end = struct
   let location_of a = match a with
   | Access (_,loc, _,_,_,_) -> Some loc
   | _ -> None
-
-
-(* access to memory or register *)
-  let is_access = function
-    | Access _ -> true
-    | _ -> false
 
 (* relative to memory *)
   let is_mem_store a = match a with
@@ -162,10 +162,6 @@ end = struct
   let is_reg a (p:int) = match a with
   | Access (_,A.Location_reg (q,_),_,_,_,_) -> p = q
   | _ -> false
-
-  let get_reg_size a = match a with
-  | Access (_,A.Location_reg _,_,_,_,sz) -> sz
-  | _ -> assert false
 
 
 (* Store/Load anywhere *)

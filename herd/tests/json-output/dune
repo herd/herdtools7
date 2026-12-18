@@ -13,7 +13,7 @@
 (rule
  (alias runtest)
  (deps
-  schema-v1.json
+  schema.json
   (source_tree fixtures)
   (source_tree libdir)
   (source_tree ../../libdir))
