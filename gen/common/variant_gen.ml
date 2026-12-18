@@ -39,7 +39,7 @@ type t =
 (* Enhanced Translation Synchronisation *)
   | ETS2 | ETS3
 (* Synchronisation mode *)
-  | Sync | Async
+  | Sync | Async | Asym
 (* Store-only mode *)
   | StoreOnly
 (* Neon AArch64 extension *)
@@ -71,12 +71,12 @@ let tags =
    "Mixed";"FullMixed";"MixedDisjoint"; "MixedStrictOverlap";
    "Ifetch(Self)"; "MemTag";
    "NoVolatile"; "Morello"; "VMSA(KVM)"; "NoFault";
-   "ETS2"; "ETS3"; "Sync"; "Async"; "StoreOnly"; "Neon"; "ConstrainedUnpredictable"; ]
+   "ETS2"; "ETS3"; "Sync"; "Async"; "Asym"; "StoreOnly"; "Neon"; "ConstrainedUnpredictable"; ]
 
 let all_t =
   [ AsAmo ; ConstsInInit ; Mixed ; FullMixed ; MixedDisjoint ; MixedStrictOverlap ;
     Self ; MemTag ; NoVolatile ; Morello ; KVM ; NoFault ;
-    ETS2 ; ETS3 ; Sync ; Async ; StoreOnly ; Neon ; SVE ; SME ; ConstrainedUnpredictable ]
+    ETS2 ; ETS3 ; Sync ; Async ; Asym ; StoreOnly ; Neon ; SVE ; SME ; ConstrainedUnpredictable ]
 
 let parse tag = match Base.Misc.lowercase tag with
 | "asamo" -> Some AsAmo
@@ -95,6 +95,7 @@ let parse tag = match Base.Misc.lowercase tag with
 | "ets3" -> Some ETS3
 | "sync" -> Some Sync
 | "async" -> Some Async
+| "asym" | "asymmetric" -> Some Asym
 | "storeonly" | "store-only" -> Some StoreOnly
 | "neon" -> Some Neon
 | "sve" -> Some SVE
@@ -119,6 +120,7 @@ let pp = function
   | ETS3 -> "ETS3"
   | Sync -> "Sync"
   | Async -> "Async"
+  | Asym -> "Asym"
   | StoreOnly -> "StoreOnly"
   | Neon -> "Neon"
   | SVE -> "sve"
@@ -137,6 +139,7 @@ let pp_herd_variant = function
   | ETS3 -> Some "ets3"
   | Sync -> Some "sync"
   | Async -> Some "async"
+  | Asym -> Some "asym"
   | StoreOnly -> Some "store-only"
   | Morello -> Some "morello"
   | KVM  -> Some "vmsa"
@@ -146,10 +149,13 @@ let is_mixed variants = has Mixed variants || has FullMixed variants
 let is_kvm variants = has KVM variants
 
 let validate variants =
-  if (has Sync variants || has Async variants || has StoreOnly variants) &&
-     not (has MemTag variants) then
+  if List.length (List.filter (fun v -> has v variants) [Sync; Async; Asym]) > 1 then
     Warn.user_error
-      "variants `Sync`, `Async` and `StoreOnly` require `MemTag`";
+      "variants `Sync`, `Async` and `Asym` are mutually exclusive" ;
+  if (has Sync variants || has Async variants || has Asym variants ||
+      has StoreOnly variants) && not (has MemTag variants) then
+    Warn.user_error
+      "variants `Sync`, `Async`, `Asym` and `StoreOnly` require `MemTag`";
   if has ETS2 variants && not (has KVM variants) then
     Warn.user_error "variant `ETS2` requires `VMSA`";
   if has ETS3 variants && not (has KVM variants || has MemTag variants) then
