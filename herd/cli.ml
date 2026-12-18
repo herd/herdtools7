@@ -194,9 +194,7 @@ end) = struct
         executions := exec :: !executions in
     let execution_graph_count, c = iter_count result.TR.exec_iter collect_execution in
     let outcome =
-      if TR.positive c = 0 then "Never"
-      else if TR.negative c = 0 then "Always"
-      else "Sometimes" in
+      PP.observation test.Test_herd.cond ~pos:(TR.positive c) ~neg:(TR.negative c) in
     let states = A.StateSet.elements (TR.states c) in
     let state_ids =
       List.mapi

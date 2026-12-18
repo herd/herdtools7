@@ -256,7 +256,7 @@
             "Always",
             "Sometimes"
           ],
-          "description": "Never if positive is zero; otherwise Always if negative is zero; otherwise Sometimes."
+          "description": "Matches the text report. By default, Never if positive is zero, otherwise Always if negative is zero, otherwise Sometimes. With -speedcheck true or fast, forall reports Always if negative is zero and Sometimes otherwise. Both exists and ~exists report Never if positive is zero and Sometimes otherwise."
         },
         "positive": {
           "$ref": "#/$defs/index",
