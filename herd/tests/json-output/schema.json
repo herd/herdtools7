@@ -396,6 +396,17 @@
           "$ref": "#/$defs/index",
           "description": "Original loaded code position within its function. Generated instructions, such as from .pagealign padding, may have no matching source row. For the same reason, the numbers may not be continuous."
         },
+        "fetch_proc": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/index"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Processor whose code contains the loaded instruction. Absent or null means it's the same as the executing processor. Together with function and static_poi, this identifies the loaded instruction."
+        },
         "function": {
           "enum": [
             "fault_handler",
@@ -420,7 +431,7 @@
           "$ref": "#/$defs/instruction"
         }
       },
-      "description": "Map from processor number to (dynamic) poi (program order index), both decimal-string keys, and finally to the dynamic instruction. Dynamic poi distinguishes loop iterations and continues through fault handlers (in contrast with static poi)."
+      "description": "Map from executing processor number to (dynamic) poi (program order index), both decimal-string keys, and finally to the dynamic instruction. Dynamic poi distinguishes loop iterations and continues through fault handlers (in contrast with static poi)."
     },
     "actionDetails": {
       "description": "Structured details for actions. Currently for non-access actions, only the kind is printed.",

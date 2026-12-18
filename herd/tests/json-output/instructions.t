@@ -117,6 +117,38 @@ Only handler entries have a function marker.
         },
         "events": [
 
+P0 calls P1's code, enters its own handler and resumes P1's code after ERET.
+Only the instructions from P1 carry fetch_proc under P0.
+This distinguishes SVC and MOV W1,#2 even though both have static_poi 1.
+
+  $ herd7 -set-libdir ./libdir -show all -showevents all -o - -output-format json fixtures/cross-thread-handler.litmus > cross-thread.json
+  $ sed -n '/"instructions": {/,/"events": \[/p' cross-thread.json
+        "instructions": {
+          "0": {
+            "0": { "instruction": "BLR X8", "static_poi": 0 },
+            "1": { "instruction": "SVC #0", "static_poi": 1, "fetch_proc": 1 },
+            "2": {
+              "instruction": "MOV W2,#10",
+              "static_poi": 0,
+              "function": "fault_handler"
+            },
+            "3": {
+              "instruction": "ERET",
+              "static_poi": 1,
+              "function": "fault_handler"
+            },
+            "4": {
+              "instruction": "MOV W0,#1",
+              "static_poi": 2,
+              "fetch_proc": 1
+            },
+            "5": { "instruction": "RET", "static_poi": 3, "fetch_proc": 1 },
+            "6": { "instruction": "MOV W1,#2", "static_poi": 1 }
+          },
+          "1": { "0": { "instruction": "B .+16", "static_poi": 0 } }
+        },
+        "events": [
+
 Loop iterations have distinct dynamic entries with repeated static indices.
 
   $ herd7 -set-libdir ./libdir -unroll 3 -show all -showevents all -o - -output-format json fixtures/unrolling-limit.litmus > loop.json

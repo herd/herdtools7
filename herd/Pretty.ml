@@ -1795,6 +1795,8 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
             (* This identifies a loaded code position, even when its contents
                were overwritten or it has no printed source row (.pagealign). *)
             "static_poi", Json.int iiid.A.static_poi] @
+           (if Proc.equal iiid.A.fetch_proc iiid.A.proc then []
+            else ["fetch_proc", Json.int iiid.A.fetch_proc]) @
            (if iiid.A.in_handler then
               ["function", Json.string "fault_handler"]
             else [])) in
