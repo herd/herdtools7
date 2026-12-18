@@ -176,6 +176,17 @@
           "type": "string",
           "description": "Pretty printed initial state."
         },
+        "locations": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/stringList"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Entries from the explicit locations clause in source order, including type annotations, faults and duplicates."
+        },
         "post_condition": {
           "type": "string",
           "description": "Pretty printed post condition, including its quantifier."

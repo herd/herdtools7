@@ -153,12 +153,25 @@ end) = struct
                "source_instructions", Json.list (instruction_rows code)])
           test.Test_herd.annotated_prog in
       let tr_out = OutMapping.info_to_tr test.Test_herd.info in
-      let filter = match test.Test_herd.filter with
-      | None -> []
-      | Some prop ->
-          ["filter", Json.string
-             (C.do_constraints_to_string tr_out
-                (ConstrGen.ExistsState prop))] in
+      let locations =
+        match test.Test_herd.locations with
+        | [] -> []
+        | items ->
+          let dump_location_item item =
+            Json.string
+              (DumpUtils.dump_location_item
+                MiscParser.dump_location
+                MiscParser.dump_value
+                MiscParser.dump_fault_type
+                item) in
+          ["locations", Json.list (List.map dump_location_item items)] in
+      let filter =
+        match test.Test_herd.filter with
+        | None -> []
+        | Some prop ->
+            ["filter", Json.string
+               (C.do_constraints_to_string tr_out
+                  (ConstrGen.ExistsState prop))] in
       Json.assoc
         (["name", Json.string test.Test_herd.name.Name.name;
          "kind", Json.string (C.dump_as_kind test.Test_herd.cond);
@@ -171,8 +184,9 @@ end) = struct
                   ["key", Json.string key; "value", Json.string value])
               test.Test_herd.info);
          "program", Json.list program;
-         "init", Json.string (A.dump_state test.Test_herd.init_state);
-         "post_condition", Json.string
+         "init", Json.string (A.dump_state test.Test_herd.init_state)] @
+         locations @
+         ["post_condition", Json.string
            (C.do_constraints_to_string tr_out test.Test_herd.cond)] @ filter) in
     let executions = ref [] in
     let collect_execution exec =
