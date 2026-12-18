@@ -1,0 +1,6 @@
+AArch64 pagealign
+{}
+P0         | P0.F ;
+MOV W0,#1  | ERET ;
+.pagealign |      ;
+NOP        |      ;
