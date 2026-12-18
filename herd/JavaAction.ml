@@ -63,6 +63,12 @@ end = struct
                 (V.pp_v v2))
     | CutOff m -> (sprintf "CutOff: %s" m)
 
+  let pp_action_json = function
+    | Access (d, l, v, _, sz) -> Some (A.pp_access_json d l v sz)
+    | Fence _ -> Some (A.pp_action_kind "fence")
+    | RMW _ -> Some (A.pp_action_kind "rmw")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+
   let is_isync _ = raise Base.Misc.NoIsync
   let pp_isync = "???"
 
@@ -70,7 +76,7 @@ end = struct
   | Fence _ -> true
   | _ -> false
 
-  let barrier_of _ = assert false
+  let barrier_of _ = None
   let same_barrier_id _ _ = assert false
 
   let is_rmw a = match a with

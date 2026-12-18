@@ -152,6 +152,7 @@ module Printer (O : PrinterConfig) (S : SemExtra.S) : sig
 
   val dump_final_state : S.test -> S.A.final_state -> string
   val verdict : S.constr -> stats -> string
+  val observation : S.constr -> pos:int -> neg:int -> string
   val pp_stats : ?time:float -> S.test -> stats -> Format.formatter -> unit
   val dump_exec_graph : Model.t -> S.test -> execution -> out_channel -> unit
   val dump_exec_graphs :

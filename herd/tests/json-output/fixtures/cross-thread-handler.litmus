@@ -1,0 +1,12 @@
+AArch64 cross-thread-handler
+
+(* minimised from L023 *)
+
+{ 0:X8=P1:L0; }
+ P0        | P1         | P0.F       ;
+ BLR X8    | B end      | MOV W2,#10 ;
+ MOV W1,#2 | L0: SVC #0 | ERET       ;
+           | MOV W0,#1  |            ;
+           | RET        |            ;
+           | end:       |            ;
+exists (0:X0=1 /\ 0:X1=2 /\ 0:X2=10)
