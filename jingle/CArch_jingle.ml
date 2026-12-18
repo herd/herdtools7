@@ -156,7 +156,7 @@ include Arch.MakeArch(struct
       | Const
           (Concrete _|ConcreteVector _|ConcreteRecord _
            |Tag _|Symbolic _|PteVal _|AddrReg _
-           |Instruction _|Frozen _)
+           |Instruction _|Frozen _|SSCap _)
         as e -> unitT e
       | LoadReg r -> conv_reg r >! fun r -> LoadReg r
       | LoadMem (loc,mo) -> expl_expr loc >! fun loc -> LoadMem (loc,mo)

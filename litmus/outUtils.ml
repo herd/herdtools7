@@ -78,6 +78,7 @@ module Make(O:Config)(V:Constant.S) = struct
   | PteVal _
   | AddrReg _
   | Frozen _
+  | SSCap _
     -> assert false
 
   let dump_v_kvm v = match v with

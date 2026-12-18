@@ -191,10 +191,12 @@ struct
     let nolabel_value () = Warn.user_error "No label value for %s" Sys.argv.(0)
     let notag_value () = Warn.user_error "No tag value for %s" Sys.argv.(0)
     let nopte_value () = Warn.user_error "No pteval_t value for %s" Sys.argv.(0)
+    let no_sscap_value () = Warn.user_error "No SSCap value for %s" Sys.argv.(0)
     let noaddrreg_value () = Warn.user_error "No parel1_t value for %s" Sys.argv.(0)
     let noinstr_value () = Warn.user_error "No instruction value for %s" Sys.argv.(0)
 
     let rec collect_value f v k = match v with
+    | SSCap _ -> no_sscap_value ()
     | Symbolic (Virtual {name=Symbol.Label _; _}) -> nolabel_value ()
     | Symbolic (Virtual {name=s;_}) -> f (Symbol.pp s) k
     | Symbolic (System ((PTE|PTE2),s)) -> f s k
@@ -208,15 +210,13 @@ struct
     | AddrReg _ -> noaddrreg_value ()
     | Instruction _ -> noinstr_value ()
     | Symbolic (Physical _|TagAddr _|System (TLB,_))
-    | Frozen _
-      -> assert false
-
+    | Frozen _ -> assert false
 
     let rec map_value f v = match v with
+    | SSCap _ -> no_sscap_value ()
     | Symbolic (Virtual {name=Symbol.Label _; _}) -> nolabel_value ()
-    | Symbolic (Virtual sym) -> Symbolic (Virtual {sym with name=Symbol.map f sym.name; })
-    | Symbolic (System (PTE,s)) ->  Symbolic (System (PTE,f s))
-    | Symbolic (System (PTE2,s)) ->  Symbolic (System (PTE2,f s))
+    | Symbolic (Virtual sym) -> Symbolic (Virtual {sym with name=Symbol.map f sym.name})
+    | Symbolic (System ((PTE|PTE2 as kind),s)) -> Symbolic (System (kind,f s))
     | Concrete _ -> v
     | ConcreteVector vs ->
        ConcreteVector (List.map (map_value f) vs)
@@ -226,8 +226,7 @@ struct
     | PteVal _ -> nopte_value ()
     | AddrReg _ -> noaddrreg_value ()
     | Instruction _ -> noinstr_value ()
-    | Frozen _|Symbolic (Physical _|TagAddr _|System (TLB,_))
-      -> assert false
+    | Frozen _|Symbolic (Physical _|TagAddr _|System (TLB,_)) -> assert false
 
 
     let collect_pseudo f =

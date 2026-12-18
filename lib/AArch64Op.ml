@@ -15,6 +15,12 @@
 (****************************************************************************)
 module Misc = Base.Misc
 
+(** Unary operations on GCS cap records. *)
+type ss_unop =
+  | MakeSSCap of Constant.SSCap.token
+  | InProgressDataCheck
+  | Uncap
+  | PCAlignedDataCheck
 
 type 'op1 unop =
   | AF (* get AF from PTE entry *)
@@ -31,6 +37,7 @@ type 'op1 unop =
   | Tagged (* get Tag attribute from PTE entry *)
   | MakeCanonical (* Make a virtual address canonical *)
   | AddErrorCode of PAC.key (* Add a PAC error code in a virtual address *)
+  | SS_unop of ss_unop
   | Extra1 of 'op1
 
 type 'op binop =
@@ -70,6 +77,12 @@ module
             Printf.sprintf "AddPAC:%s" (PAC.pp_upper_key key)
       | CollisionPossible -> "CollisionPossible"
 
+    let pp_ss_unop = function
+      | MakeSSCap token -> "MakeSSCap:" ^ Constant.SSCap.pp_token token
+      | InProgressDataCheck -> "InProgressDataCheck"
+      | Uncap -> "Uncap"
+      | PCAlignedDataCheck -> "PCAlignedDataCheck"
+
     let pp_op1 hexa = function
       | AF -> "AF"
       | SetAF -> "SetAF"
@@ -84,6 +97,7 @@ module
       | SetF -> "SetF"
       | Tagged -> "Tagged"
       | MakeCanonical -> "MakeCanonical"
+      | SS_unop op -> pp_ss_unop op
       | Extra1 op1 -> Extra.pp_op1 hexa op1 |> Printf.sprintf "Extra:%s"
       | AddErrorCode k -> Printf.sprintf "ErrorCode:%s" (PAC.pp_upper_key k)
 
@@ -231,6 +245,40 @@ module
         with Exit -> None
 
 
+    let make_sscap token =
+      let open Constant in
+      function
+      | Symbolic ((Virtual _ | Physical _) as address) ->
+          Some (SSCap (SSCap.make token address))
+      | _ -> None
+
+    let pc_aligned_data_check =
+      let open Constant in
+      let result ok = Concrete (if ok then S.s_true else S.s_false) in
+      function
+      | SSCap _ -> Some (result false)
+      | Concrete a -> Some (result (S.equal (S.logand a (S.of_int 3)) S.zero))
+      (* Program labels are 4-byte aligned in AArch64, so it suffices to look at
+         the offset to check if the address is PC-aligned. For other
+         symbolic addresses `base+offset`, we'd need further assumptions on the
+         alignment of `base`. *)
+      | Symbolic (Virtual {name=Symbol.Label _; offset; _}) ->
+          Some (result (offset land 3 = 0))
+      | _ -> None
+
+    let do_ss_unop = function
+      | MakeSSCap token -> make_sscap token
+      | InProgressDataCheck ->
+          (function
+           | Constant.SSCap cap when Constant.SSCap.token cap = Constant.SSCap.In_progress ->
+               Some (Constant.Concrete S.s_true)
+           | _ -> Some (Constant.Concrete S.zero))
+      | Uncap ->
+          (function
+           | Constant.SSCap cap -> Some (Constant.Symbolic (Constant.SSCap.uncap cap))
+           | v -> Some v)
+      | PCAlignedDataCheck -> pc_aligned_data_check
+
     let do_op1 op =
       match op with
       | AF -> getaf
@@ -246,6 +294,7 @@ module
       | SetF -> setf
       | Tagged -> gettagged
       | MakeCanonical -> makeCanonical
+      | SS_unop op -> do_ss_unop op
       | AddErrorCode k -> addErrorCode k
       | Extra1 op1 ->
           fun cst ->

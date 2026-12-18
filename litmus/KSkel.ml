@@ -343,7 +343,7 @@ module Make
           Warn.user_error "No tag, indexed access, pteval nor addrreg for klitmus"
       | Instruction _ ->
           Warn.fatal "FIXME: dump_a_v functionality for -variant self"
-      | Frozen _ -> assert false
+      | Frozen _ | SSCap _ -> assert false
 
     let is_align_effective mts env s =
       U.is_aligned s env && Misc.is_none (Misc.Simple.assoc_opt s mts)

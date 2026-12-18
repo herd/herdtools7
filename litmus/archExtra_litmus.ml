@@ -119,7 +119,7 @@ module Make(O:Config)(I:I) : S with module I = I
     | Symbolic sym when not (is_label c) -> Global_litmus.tr_symbol sym
     | Symbolic _| Tag _| Concrete _| ConcreteVector _| ConcreteRecord _
     | PteVal _| AddrReg _| Instruction _
-    | Frozen _
+    | Frozen _ | SSCap _
       ->
        Warn.fatal "Constant %s cannot be translated to a litmus adress"
          (ParsedConstant.pp O.hexa c)

@@ -264,7 +264,7 @@ include Pseudo.Make
           | Const(Concrete _|ConcreteVector _) as k -> k
           | Const
               (Symbolic _|Tag _|ConcreteRecord _
-              |PteVal _|AddrReg _ |Instruction _|Frozen _ as v) ->
+              |PteVal _|AddrReg _ |Instruction _|Frozen _|SSCap _ as v) ->
              Warn.fatal "No constant '%s' allowed" (ParsedConstant.pp_v v)
           | LoadReg _ as l -> l
           | LoadMem (l,mo) ->
