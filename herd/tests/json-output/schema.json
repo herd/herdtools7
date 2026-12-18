@@ -205,6 +205,11 @@
       },
       "additionalProperties": false
     },
+    "finalStateId": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Zero-based index in result.final_states as a decimal string."
+    },
     "finalState": {
       "type": "object",
       "required": [
@@ -213,12 +218,11 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^state-[0-9]+$"
+          "$ref": "#/$defs/finalStateId"
         },
         "value": {
           "type": "string",
-          "description": "Pretty printed final state."
+          "description": "Pretty-printed final state. Distinct states can have the same printed value."
         }
       },
       "additionalProperties": false
@@ -666,8 +670,7 @@
           "description": "Indicates if the execution satisfies the post condition, regardless of whether the execution is allowed by the cat model. Not to be confused with is_valid."
         },
         "final_state_id": {
-          "type": "string",
-          "pattern": "^state-[0-9]+$",
+          "$ref": "#/$defs/finalStateId",
           "description": "Reference to result.final_states[].id. Several execution graphs may refer to the same state."
         },
         "instructions": {

@@ -58,7 +58,7 @@ Combined C RMW events report only their kind in action_details.
       "candidates": 2,
       "failed_candidates": 4,
       "execution_graph_count": 2,
-      "final_states": [ { "id": "state-0", "value": "[y]=2;" } ],
+      "final_states": [ { "id": "0", "value": "[y]=2;" } ],
       "invoked_with_cli": [
         "-set-libdir", "../../libdir", "-show", "all", "-o", "-",
         "-output-format", "json", "fixtures/C14.litmus"
@@ -70,7 +70,7 @@ Combined C RMW events report only their kind in action_details.
         "is_valid": true,
         "failed_checks": [],
         "satisfies_post_condition": true,
-        "final_state_id": "state-0",
+        "final_state_id": "0",
         "instructions": {
           "0": {
             "1": {
@@ -128,7 +128,7 @@ Combined C RMW events report only their kind in action_details.
         "is_valid": true,
         "failed_checks": [],
         "satisfies_post_condition": true,
-        "final_state_id": "state-0",
+        "final_state_id": "0",
         "instructions": {
           "0": {
             "1": {

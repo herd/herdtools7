@@ -69,16 +69,10 @@
       "failed_candidates": 0,
       "execution_graph_count": 2,
       "final_states": [
-        { "id": "state-0", "value": "1:X2=5; ~Fault(P1:L00,x);" },
-        {
-          "id": "state-1",
-          "value": "1:X2=5; Fault(P1:L00,x,D-MMU:AccessFlag);"
-        },
-        { "id": "state-2", "value": "1:X2=6; ~Fault(P1:L00,x);" },
-        {
-          "id": "state-3",
-          "value": "1:X2=6; Fault(P1:L00,x,D-MMU:AccessFlag);"
-        }
+        { "id": "0", "value": "1:X2=5; ~Fault(P1:L00,x);" },
+        { "id": "1", "value": "1:X2=5; Fault(P1:L00,x,D-MMU:AccessFlag);" },
+        { "id": "2", "value": "1:X2=6; ~Fault(P1:L00,x);" },
+        { "id": "3", "value": "1:X2=6; Fault(P1:L00,x,D-MMU:AccessFlag);" }
       ],
       "invoked_with_cli": [
         "-set-libdir", "./libdir", "-variant", "vmsa", "-show", "prop",
@@ -92,7 +86,7 @@
         "is_valid": true,
         "failed_checks": [],
         "satisfies_post_condition": true,
-        "final_state_id": "state-3",
+        "final_state_id": "3",
         "instructions": {
           "0": {
             "0": { "instruction": "STR X1,[X0]", "static_poi": 0 },
@@ -491,7 +485,7 @@
           }
         ],
         "satisfies_post_condition": true,
-        "final_state_id": "state-3",
+        "final_state_id": "3",
         "instructions": {
           "0": {
             "0": { "instruction": "STR X1,[X0]", "static_poi": 0 },

@@ -196,11 +196,9 @@ end) = struct
     let outcome =
       PP.observation test.Test_herd.cond ~pos:(TR.positive c) ~neg:(TR.negative c) in
     let states = A.StateSet.elements (TR.states c) in
-    let state_ids =
-      List.mapi
-        (fun i state ->
-          PP.dump_final_state test state, Printf.sprintf "state-%i" i)
-        states in
+    (* Distinct states can have the same typed, pretty-printed value. *)
+    let numbered_states = List.mapi (fun i state -> state,string_of_int i) states in
+    let state_ids = A.StateMap.of_list numbered_states in
     (* The aggregate outcomes already contain the final -outcomereads
        projection. Use their locations to apply it to individual executions. *)
     let displayed_locations =
@@ -217,8 +215,7 @@ end) = struct
           let state =
             A.rstate_filter
               (fun loc -> A.RLocSet.mem loc displayed_locations) state in
-          let state_text = PP.dump_final_state test (state,faults,solver) in
-          let final_state_id = List.assoc state_text state_ids in
+          let final_state_id = A.StateMap.find (state,faults,solver) state_ids in
           Pretty.Json.graph ~id:(Printf.sprintf "execution-%i" i)
             ~check_result:(TR.check_result exec)
             ~satisfies_post_condition:(TR.passes_check exec)
@@ -226,9 +223,10 @@ end) = struct
         (List.rev !executions) in
     let final_states =
       List.map
-        (fun (value,id) ->
+        (fun (state,id) ->
+          let value = PP.dump_final_state test state in
           Json.assoc ["id", Json.string id; "value", Json.string value])
-        state_ids in
+        numbered_states in
     let module TRS = TR.Make(S) in
     let model_name = match M.model with
     | Model.Generic (file,_) | Model.File file -> Filename.basename file

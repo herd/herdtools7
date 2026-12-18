@@ -196,8 +196,9 @@ module type S = sig
     type_env -> FaultAtomSet.t ->
     (string -> string) -> final_state -> string
 
-  (* Set of final states *)
+  (* Sets and maps of final states *)
   module StateSet : MySet.S with type elt = final_state
+  module StateMap : MyMap.S with type key = final_state
 
 (*********)
 (* State *)
@@ -1027,20 +1028,21 @@ module Make(C:Config) (I:I) : S with module I = I
           String.concat "" noflts ^
           pp_solver
 
-      module StateSet =
-        MySet.Make
-          (struct
-            type t = final_state
+      module FinalState = struct
+        type t = final_state
 
-            let compare (st1,flt1,solver1) (st2,flt2,solver2) =
-              match RState.compare I.V.compare st1 st2 with
-              | 0 -> begin
-                match FaultSet.compare flt1 flt2 with
-                | 0 -> I.CS.compare_solver_state solver1 solver2
-                | r -> r
-              end
-              | r -> r
-          end)
+        let compare (st1,flt1,solver1) (st2,flt2,solver2) =
+          match RState.compare I.V.compare st1 st2 with
+          | 0 -> begin
+            match FaultSet.compare flt1 flt2 with
+            | 0 -> I.CS.compare_solver_state solver1 solver2
+            | r -> r
+          end
+          | r -> r
+      end
+
+      module StateSet = MySet.Make(FinalState)
+      module StateMap = MyMap.Make(FinalState)
 
       module Mixed (SZ : ByteSize.S) = struct
 

@@ -65,26 +65,26 @@
       "failed_candidates": 0,
       "execution_graph_count": 2,
       "final_states": [
-        { "id": "state-0", "value": "0:X1=0; 0:X3=0; [x]=0; [y]=1;" },
-        { "id": "state-1", "value": "0:X1=0; 0:X3=0; [x]=0; [y]=2;" },
-        { "id": "state-2", "value": "0:X1=0; 0:X3=0; [x]=1; [y]=1;" },
-        { "id": "state-3", "value": "0:X1=0; 0:X3=0; [x]=1; [y]=2;" },
-        { "id": "state-4", "value": "0:X1=0; 0:X3=1; [x]=0; [y]=1;" },
-        { "id": "state-5", "value": "0:X1=0; 0:X3=1; [x]=0; [y]=2;" },
-        { "id": "state-6", "value": "0:X1=0; 0:X3=1; [x]=1; [y]=1;" },
-        { "id": "state-7", "value": "0:X1=0; 0:X3=1; [x]=1; [y]=2;" },
-        { "id": "state-8", "value": "0:X1=1; 0:X3=0; [x]=1; [y]=1;" },
-        { "id": "state-9", "value": "0:X1=1; 0:X3=0; [x]=1; [y]=2;" },
-        { "id": "state-10", "value": "0:X1=1; 0:X3=0; [x]=2; [y]=1;" },
-        { "id": "state-11", "value": "0:X1=1; 0:X3=0; [x]=2; [y]=2;" },
-        { "id": "state-12", "value": "0:X1=1; 0:X3=1; [x]=1; [y]=1;" },
-        { "id": "state-13", "value": "0:X1=1; 0:X3=1; [x]=1; [y]=2;" },
-        { "id": "state-14", "value": "0:X1=1; 0:X3=1; [x]=2; [y]=1;" },
-        { "id": "state-15", "value": "0:X1=1; 0:X3=1; [x]=2; [y]=2;" },
-        { "id": "state-16", "value": "0:X1=1; 0:X3=2; [x]=1; [y]=1;" },
-        { "id": "state-17", "value": "0:X1=1; 0:X3=2; [x]=1; [y]=2;" },
-        { "id": "state-18", "value": "0:X1=1; 0:X3=2; [x]=2; [y]=1;" },
-        { "id": "state-19", "value": "0:X1=1; 0:X3=2; [x]=2; [y]=2;" }
+        { "id": "0", "value": "0:X1=0; 0:X3=0; [x]=0; [y]=1;" },
+        { "id": "1", "value": "0:X1=0; 0:X3=0; [x]=0; [y]=2;" },
+        { "id": "2", "value": "0:X1=0; 0:X3=0; [x]=1; [y]=1;" },
+        { "id": "3", "value": "0:X1=0; 0:X3=0; [x]=1; [y]=2;" },
+        { "id": "4", "value": "0:X1=0; 0:X3=1; [x]=0; [y]=1;" },
+        { "id": "5", "value": "0:X1=0; 0:X3=1; [x]=0; [y]=2;" },
+        { "id": "6", "value": "0:X1=0; 0:X3=1; [x]=1; [y]=1;" },
+        { "id": "7", "value": "0:X1=0; 0:X3=1; [x]=1; [y]=2;" },
+        { "id": "8", "value": "0:X1=1; 0:X3=0; [x]=1; [y]=1;" },
+        { "id": "9", "value": "0:X1=1; 0:X3=0; [x]=1; [y]=2;" },
+        { "id": "10", "value": "0:X1=1; 0:X3=0; [x]=2; [y]=1;" },
+        { "id": "11", "value": "0:X1=1; 0:X3=0; [x]=2; [y]=2;" },
+        { "id": "12", "value": "0:X1=1; 0:X3=1; [x]=1; [y]=1;" },
+        { "id": "13", "value": "0:X1=1; 0:X3=1; [x]=1; [y]=2;" },
+        { "id": "14", "value": "0:X1=1; 0:X3=1; [x]=2; [y]=1;" },
+        { "id": "15", "value": "0:X1=1; 0:X3=1; [x]=2; [y]=2;" },
+        { "id": "16", "value": "0:X1=1; 0:X3=2; [x]=1; [y]=1;" },
+        { "id": "17", "value": "0:X1=1; 0:X3=2; [x]=1; [y]=2;" },
+        { "id": "18", "value": "0:X1=1; 0:X3=2; [x]=2; [y]=1;" },
+        { "id": "19", "value": "0:X1=1; 0:X3=2; [x]=2; [y]=2;" }
       ],
       "invoked_with_cli": [
         "-set-libdir", "./libdir", "-show", "prop", "-through", "all",
@@ -110,7 +110,7 @@
           }
         ],
         "satisfies_post_condition": true,
-        "final_state_id": "state-19",
+        "final_state_id": "19",
         "instructions": {
           "0": {
             "0": { "instruction": "MOV W1,#1", "static_poi": 0 },
@@ -566,7 +566,7 @@
           }
         ],
         "satisfies_post_condition": true,
-        "final_state_id": "state-19",
+        "final_state_id": "19",
         "instructions": {
           "0": {
             "0": { "instruction": "MOV W1,#1", "static_poi": 0 },
