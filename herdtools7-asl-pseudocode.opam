@@ -1,5 +1,5 @@
 opam-version: "2.0"
-synopsis: "Arm machine-readable archives for herdtools7 ASL pseudocode"
+synopsis: "Arm ASL pseudocode for herdtools7"
 maintainer: [
   "Pau Ruiz Safont <pau.ruizsafont@arm.com>"
 ]
@@ -10,13 +10,39 @@ dev-repo: "git+https://github.com/herd/herdtools7.git"
 # Archive URLs deliberately have no checksum field, so opam admin cache does
 # not mirror these proprietary archives.
 license: "LicenseRef-Arm-Proprietary"
-depends: ["conf-python-3" {>= "9.0.0"}] # Needed for `make asl-pseudocode` in herdtools7
-extra-source "ISA_A64_xml_A_profile-2026-06.tar.gz" {
+depends: ["conf-python-3" {>= "9.0.0" & build}]
+available: os-distribution != "msys2"
+build: [
+  [make "-C" "herd/libdir/asl-pseudocode" "build"
+    "ISA_A64_SHA256=63a01a1696483bbe2edfef9e0f0cd053d6c1c619ec0587876cb7a60bb344f354"
+    "SYSREGS_SHA256=a2c13d741e608272db0cba36d651ac0401a3905ff70c2166f7b337c2274bf0e9"
+    "FEATURES_SHA256=c9a187b6a0da7674f1628bb10d0987ac3e83dffddab4f3aea92790b7b057fc67"
+  ]
+  ["rm" "-f"
+    "herd/libdir/asl-pseudocode/ISA_A64_xml_A_profile-2026-06.tar.gz"
+    "herd/libdir/asl-pseudocode/SysReg_xml_A_profile_FAT-2026-06.tar.gz"
+    "herd/libdir/asl-pseudocode/AARCHMRS_A_profile_FAT-2026-06.tar.gz"
+  ]
+]
+install: [
+  ["mkdir" "-p" "%{prefix}%/share/herdtools7/herd/asl-pseudocode"]
+  ["cp" "-R"
+    "herd/libdir/asl-pseudocode/aarch64"
+    "herd/libdir/asl-pseudocode/shared_pseudocode.asl"
+    "herd/libdir/asl-pseudocode/system_registers.asl"
+    "herd/libdir/asl-pseudocode/features.asl"
+    "herd/libdir/asl-pseudocode/notice.html"
+    "herd/libdir/asl-pseudocode/aarch64-notice.html"
+    "herd/libdir/asl-pseudocode/registers-notice.html"
+    "%{prefix}%/share/herdtools7/herd/asl-pseudocode/"
+  ]
+]
+extra-source "herd/libdir/asl-pseudocode/ISA_A64_xml_A_profile-2026-06.tar.gz" {
   src: "https://developer.arm.com/-/cdn-downloads/permalink/Exploration-Tools-A64-ISA/ISA_A64/ISA_A64_xml_A_profile-2026-06.tar.gz"
 }
-extra-source "SysReg_xml_A_profile_FAT-2026-06.tar.gz" {
+extra-source "herd/libdir/asl-pseudocode/SysReg_xml_A_profile_FAT-2026-06.tar.gz" {
   src: "https://developer.arm.com/-/cdn-downloads/permalink/Exploration-Tools-Arm-Architecture-System-Registers/SysReg/SysReg_xml_A_profile_FAT-2026-06.tar.gz"
 }
-extra-source "AARCHMRS_A_profile_FAT-2026-06.tar.gz" {
+extra-source "herd/libdir/asl-pseudocode/AARCHMRS_A_profile_FAT-2026-06.tar.gz" {
   src: "https://developer.arm.com/-/cdn-downloads/permalink/Exploration-Tools-Arm-Architecture-Features/AARCHMRS/AARCHMRS_A_profile_FAT-2026-06.tar.gz"
 }
