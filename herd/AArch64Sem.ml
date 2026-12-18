@@ -101,6 +101,16 @@ module Make
         Warn.user_error
           "Pauth instruction %s requires -variant pauth1 or pauth2"
           (AArch64.dump_instruction inst)
+    (* MTE immediate addr operations require us to check immediate alignment to tag granule + range *)
+    let check_tag_offset offset tag_offset ins =
+      if (offset mod 16 <> 0 || 1008 < offset) then
+        Warn.fatal
+          "Invalid offset for instruction %s. Immediate offset expected to be aligned to 16 and not exceeding 1008"
+          ins;
+      if (15 < tag_offset) then
+                Warn.fatal
+          "Invalid tag offset for instruction %s. Tag must fall in range 0..15"
+          ins
 
 (* Barrier pretty print *)
     let barriers =
@@ -3735,6 +3745,18 @@ Arguments:
           M.op Op.Eq exclude (V.intToV 0xffff) >>= fun ones ->
             M.choiceT ones (set 0) (iter_tags 7) >>= M.ignore >>= B.next1T
 
+      let addg rd rn offset tag_offset ii =
+        let open Constant in
+        (* Adds an immediate value to a tagged address *)
+        read_reg_ord rn ii >>= (fun operand1 -> 
+          let* rtag = MTE.tag_extract operand1 >>= (fun tag ->
+            M.op1 Op.TagValue tag >>= M.op1 (Op.AddK tag_offset) >>= M.op1 (Op.ModK 8) >>= M.op1 (Op.TagFromValue)
+          ) in
+          let* result = M.op1 (Op.AddK offset) operand1 in
+          (* Overwrite addr in result with rtag and write to destination register *)
+          M.op Op.SetTag result rtag >>= fun v -> write_reg_dest rd v ii >>= M.ignore >>= B.next1T
+        )
+
 (*********************)
 (* Instruction fetch *)
 (*********************)
@@ -4382,6 +4404,14 @@ Arguments:
         | I_IRG (rd,rn,rm) ->
             check_memtag "IRG" ;
             irg rd rn rm ii
+        | I_ADDG (rd,rn,offset,tag_offset) ->
+            check_tag_offset offset tag_offset "ADDG";
+            check_memtag "ADDG";
+            addg rd rn offset tag_offset ii
+        | I_SUBG (rd,rn,offset,tag_offset) ->
+            check_tag_offset offset tag_offset "SUBG";
+            check_memtag "ADDG";
+            addg rd rn (-offset) tag_offset ii
         | I_STXR(var,t,rr,rs,rd) ->
             stxr (tr_variant var) t rr rs rd ii
         | I_STXRBH(bh,t,rr,rs,rd) ->

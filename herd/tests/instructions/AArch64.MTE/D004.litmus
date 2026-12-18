@@ -1,0 +1,13 @@
+AArch64 D004
+Variant=mte
+
+{
+    [tag(x)]   =:red;
+
+    uint64_t x[4] = {1, 2, 3, 4};
+
+    P0:X0=x:red;
+}
+
+P0                       ;
+ADDG X0, X0, #1024, #1 ;

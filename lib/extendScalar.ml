@@ -159,6 +159,10 @@ module
          Narrow.addk (Translate.demote i) k
          |> widePromote
 
+    let modk s k = match s with
+      | Narrow i -> Narrow (Narrow.modk i k)
+      | Wide i -> Narrow.modk (Translate.demote i) k |> widePromote
+
     let lt = choose2 Narrow.lt Wide.lt
     and le = choose2 Narrow.le Wide.le
 

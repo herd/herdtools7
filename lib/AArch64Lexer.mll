@@ -457,6 +457,8 @@ let keyword_list = [
   "stz2g", STZ2G;
   "ldg", LDG;
   "irg", IRG;
+  "addg", ADDG;
+  "subg", SUBG;
   (* Operations *)
   "ubfm", UBFM;
   "sbfm", SBFM;

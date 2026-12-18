@@ -1795,6 +1795,10 @@ type 'k kinstruction =
   | I_LDG of reg * reg * 'k
 (* IRG <Xd|SP>, <Xn|SP>{, <Xm>} *)
   | I_IRG of reg * reg * reg
+(* ADDG <Xd|SP> <Xn|SP>, #<uimm6>, #<uimm4> *)
+  | I_ADDG of reg * reg * 'k * 'k
+(* SUBG <Xd|SP> <Xn|SP>, #<uimm6>, #<uimm4> *)
+  | I_SUBG of reg * reg * 'k * 'k
   | I_UDF of 'k
 (* Pointer Authentication Code: Basic instruction only
    See ARM Arm Issue K.a, C3.1.10 for the complete list of instructions
@@ -2582,6 +2586,10 @@ let do_pp_instruction m =
       sprintf "IRG %s,%s" (pp_xreg rd) (pp_xreg rn)
   | I_IRG (rd,rn,rm) ->
       sprintf "IRG %s,%s,%s" (pp_xreg rd) (pp_xreg rn) (pp_xreg rm)
+  | I_ADDG (rd,rn,imm6,imm4) ->
+      sprintf "ADDG %s,%s,%s,%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
+  | I_SUBG (rd,rn,imm6,imm4) ->
+      sprintf "SUBG %s,%s,%s,%s" (pp_xreg rd) (pp_xreg rn) (m.pp_k imm6) (m.pp_k imm4)
   | I_UDF k ->
       sprintf "UDF %s" (m.pp_k k)
   (* Pointer Authentication Code *)
@@ -2703,6 +2711,7 @@ let fold_regs (f_regs,f_sregs) =
   | I_STUR_SIMD (_,r1,r2,_) | I_STLUR_SIMD (_,r1,r2,_)
   | I_LDG (r1,r2,_) | I_STZG (r1,r2,_)
   | I_STZ2G (r1,r2,_) | I_STG (r1,r2,_) | I_ST2G (r1,r2,_)
+  | I_ADDG (r1,r2,_,_) | I_SUBG (r1,r2,_,_)
   | I_ALIGND (r1,r2,_) | I_ALIGNU (r1,r2,_)
   | I_ADDVL (r1,r2,_) | I_CTERM (_,_,r1,r2)
   | I_GCSSTR (r1,r2)
@@ -3169,6 +3178,10 @@ let map_regs f_reg f_symb =
       I_LDG (map_reg r1,map_reg r2, k)
   | I_IRG (r1,r2,r3_opt) ->
       I_IRG (map_reg r1,map_reg r2,map_reg r3_opt)
+  | I_ADDG (r1,r2,k1,k2) ->
+      I_ADDG (map_reg r1,map_reg r2,k1,k2)
+  | I_SUBG (r1,r2,k1,k2) ->
+      I_SUBG (map_reg r1,map_reg r2,k1,k2)
   (* Pointer Authentication code *)
   | I_PAC (key, r1, r2) ->
       I_PAC (key, map_reg r1, map_reg r2)
@@ -3253,6 +3266,7 @@ let get_next =
   | I_AT _
   | I_MRS _ | I_MSR _
   | I_STG _|I_ST2G _|I_STZG _|I_STZ2G _|I_LDG _|I_IRG _
+  | I_ADDG _|I_SUBG _
   | I_ALIGND _| I_ALIGNU _|I_BUILD _|I_CHKEQ _|I_CHKSLD _|I_CHKTGD _|I_CLRTAG _
   | I_CPYTYPE _|I_CPYVALUE _|I_CSEAL _|I_GC _|I_LDCT _|I_SC _|I_SEAL _|I_STCT _
   | I_UNSEAL _
@@ -3729,6 +3743,8 @@ module PseudoI = struct
         | I_STZG (r1,r2,k) -> I_STZG (r1,r2,idx_tr k)
         | I_STZ2G (r1,r2,k) -> I_STZ2G (r1,r2,idx_tr k)
         | I_LDG (r1,r2,k) -> I_LDG (r1,r2,k_tr k)
+        | I_ADDG (r1,r2,k1,k2) -> I_ADDG (r1,r2,k_tr k1,k_tr k2)
+        | I_SUBG (r1,r2,k1,k2) -> I_SUBG (r1,r2,k_tr k1,k_tr k2)
         | I_LDRBH (v,r1,r2,idx) -> I_LDRBH (v,r1,r2,ext_tr idx)
         | I_STRBH (v,r1,r2,idx) -> I_STRBH (v,r1,r2,ext_tr idx)
         | I_SBFM (v,r1,r2,k1,k2) ->
@@ -3908,6 +3924,7 @@ module PseudoI = struct
         | I_RDVL _ | I_ADDVL _ | I_CNT_INC_SVE _
         | I_MOV_SV _ | I_MOVA_TV _ | I_MOVA_VT _ | I_ADDA _
         | I_SMSTART _ | I_SMSTOP _ | I_CTERM _| I_IRG _
+        | I_ADDG _ | I_SUBG _
           -> 0
         | I_LD1M (rs, _, _)
         | I_LD2M (rs, _, _)

@@ -597,6 +597,18 @@ include Arch.MakeArch(struct
         conv_reg r2 >> fun r2 ->
         conv_reg r3 >! fun r3 ->
         I_IRG (r1,r2,r3)
+    | I_ADDG (r1, r2, imm1, imm2) ->
+        conv_reg r1 >> fun r1 ->
+        conv_reg r2 >> fun r2 ->
+        find_cst imm1 >> fun imm1 ->
+        find_cst imm2 >! fun imm2 ->
+        I_ADDG (r1, r2, imm1, imm2)
+    | I_SUBG (r1, r2, imm1, imm2) ->
+        conv_reg r1 >> fun r1 ->
+        conv_reg r2 >> fun r2 ->
+        find_cst imm1 >> fun imm1 ->
+        find_cst imm2 >! fun imm2 ->
+        I_SUBG (r1, r2, imm1, imm2)
     | I_ALIGND(r1,r2,k) ->
         conv_reg r1 >> fun r1 ->
         conv_reg r2 >> fun r2 ->

@@ -2015,6 +2015,8 @@ module Make(V:Constant.S)(C:Config) =
         inputs = [r1;r2]@r3;
         outputs = [r1];
         reg_env = (add_q ([r1;r2]@r3))}::k
+    | I_ADDG (_, _, _, _) -> assert false (* TODO *)
+    | I_SUBG (_, _, _, _) -> assert false (* TODO *)
     | I_GCSPOPM _ | I_GCSPUSHM _ | I_GCSSTR _ | I_GCSSS1 _ | I_GCSSS2 _
     | I_ALIGND _|I_ALIGNU _|I_BUILD _|I_CHKEQ _|I_CHKSLD _|I_CHKTGD _|
       I_CLRTAG _|I_CPYTYPE _|I_CPYVALUE _|I_CSEAL _|I_GC _|I_LDCT _|I_SC _|

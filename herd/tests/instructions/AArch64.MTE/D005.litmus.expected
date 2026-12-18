@@ -1,0 +1,10 @@
+Test D005 Required
+States 1
+0:X0=x:yellow; 0:X1=x:cyan;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition forall (0:X0=x:yellow /\ 0:X1=x:cyan)
+Observation D005 Always 1 0
+Hash=03cae70d5dc793d4118a1669e2e1ed5c
+

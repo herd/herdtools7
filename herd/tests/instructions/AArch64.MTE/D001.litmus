@@ -1,0 +1,21 @@
+AArch64 D001
+Variant=mte,vmsa
+
+{
+    [PTE(x)] =(attrs:(TaggedNormal), valid:1, af:1, db:0);
+
+    [tag(x)]   =:green;
+    [tag(x+16)]=:red;
+
+    uint64_t x[3] = {1, 2, 3};
+
+    P0:X0=x:red;
+}
+
+P0                       ;
+    ADDG X0, X0, #16, #0 ;
+    LDR  X1, [X0]        ;
+    SUBG X0, X0, #16, #0 ;
+L0: LDR  X2, [X0]        ; (* will fail as tag(x) is green *)
+
+forall (0:X1=3 /\ fault(P0:L0,x,TagCheck))

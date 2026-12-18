@@ -1,0 +1,10 @@
+Test D003 Required
+States 1
+0:X1=x:green+16; 0:X2=x:red+32; 0:X3=x:magenta+64; 0:X4=x:blue+1008; 0:X5=x:green+16; 0:X6=x:red+32; 0:X7=x:magenta+64; 0:X8=x:blue+1008;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition forall (0:X1=0:X5 /\ 0:X2=0:X6 /\ 0:X3=0:X7 /\ 0:X4=0:X8)
+Observation D003 Always 1 0
+Hash=c157af164ba65255b9b81cdf93070a15
+

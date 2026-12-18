@@ -34,6 +34,8 @@ let addk x k = match k with
   | 1 -> succ x
   | _ -> add x (of_int k)
 
+let modk x k = rem x (of_int k)
+
 let machsize = MachSize.S128
 let pp hexa v =
   Printf.sprintf "%s" (if hexa then (Uint128.to_string_hex v) else (Uint128.to_string v))

@@ -1333,6 +1333,7 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
               | ArithRightShift i -> ArithRightShift i
               | AddK i -> AddK i
               | AndK i -> AndK i
+              | ModK i -> ModK i
               | Inv -> Inv
               | Abs -> Abs
               | Mask sz -> Mask sz
@@ -1341,6 +1342,8 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
               | RevBytes (csz, sz) -> RevBytes (csz, sz)
               | TagLoc -> TagLoc
               | CapaTagLoc -> CapaTagLoc
+              | TagValue -> TagValue
+              | TagFromValue -> TagFromValue
               | TagExtract -> TagExtract
               | LocExtract -> LocExtract
               | UnSetXBits (nbBits, from) -> UnSetXBits (nbBits, from)

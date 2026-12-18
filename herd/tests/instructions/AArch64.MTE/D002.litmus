@@ -1,0 +1,20 @@
+AArch64 D002
+Variant=mte,vmsa
+
+{
+    [PTE(x)] =(attrs:(TaggedNormal), valid:1, af:1, db:0);
+
+    [tag(x)]   =:green;
+    [tag(x+16)]=:red;
+
+    uint64_t x[3] = {1, 2, 3};
+
+    P0:X0=x:red;
+}
+
+P0                      ;
+    ADDG X1, X0, #0, #1 ;
+    ADDG X2, X0, #0, #2 ;
+    SUBG X3, X0, #0, #3 ; (* imm4 is an offset unrelated to ADDG / SUBG, hence we should apply to offset *)
+
+forall (0:X1=x:blue /\ 0:X2=x:black /\ 0:X3=x:white)
