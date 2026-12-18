@@ -4,11 +4,22 @@ on:
   pull_request:
     paths:
       - 'VERSION.txt'
-      - 'version-gen.sh'
-      - '.github/workflows/check-build-www.yml'
-      - 'asllib/aslref.ml'
+      - 'dune'
+      - 'dune-project'
+      - 'herdtools7*.opam'
+      - 'asllib/**'
       - 'asllib/asllib-www/**'
+      - 'lib/**'
+      - 'herd/**'
+      - 'tools/dune'
+      - 'tools/cat2html.ml'
       - 'herd-www/**'
+      - 'catalogue/aarch64*/**'
+      - 'catalogue/bpf/**'
+      - 'catalogue/linux/**'
+      - 'catalogue/x86/**'
+      - '.github/actions/setup-opam/**'
+      - '.github/workflows/check-build-www.yml'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -41,13 +52,12 @@ jobs:
       - name: Set up OCaml
         uses: ./.github/actions/setup-opam
         with:
-          ocaml-compiler: dune,menhir,zarith,js_of_ocaml,js_of_ocaml-ppx,zarith_stubs_js,logs
+          ocaml-compiler: 5
           install-dependencies: "false"
       - name: Install herd-www dependencies
         working-directory: herd-www
         run: opam install . --deps-only --yes
       - run: |
-          opam exec -- make Version.ml
           opam exec -- dune build tools/cat2html.exe
           opam exec -- make -C herd-www
       - name: Upload www artifact (manual only)
@@ -68,9 +78,12 @@ jobs:
       - name: Set up OCaml
         uses: ./.github/actions/setup-opam
         with:
-          ocaml-compiler: dune,menhir,zarith,js_of_ocaml,js_of_ocaml-ppx,zarith_stubs_js,logs
+          ocaml-compiler: 5
           install-dependencies: "false"
 
+      - name: Install asllib-www dependencies
+        working-directory: asllib
+        run: opam list --short --required-by=aslref --depopts --color=never | xargs opam install
+
       - run: |
-          opam exec -- make Version.ml
           opam exec -- dune build --profile=release asllib/asllib-www
