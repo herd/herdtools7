@@ -13,6 +13,10 @@
 (* license as circulated by CEA, CNRS and INRIA at the following URL        *)
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
+
+let logs_src = Logs.Src.create "litmus2desc.top"
+
+module Log = (val Logs.src_log logs_src : Logs.LOG)
 module Misc = Base.Misc
 open Herd_core
 module TestResult = Top_herd.TestResult
@@ -28,10 +32,11 @@ module InternalError = struct
   let fail e = raise (E e)
 
   let to_string = function
-    | Unsupported_variant variant -> Printf.sprintf "variant `%s`" variant
+    | Unsupported_variant variant ->
+        Printf.sprintf "unsupported variant `%s`" variant
     | Missing_relation name ->
         Printf.sprintf "cat model does not expose relation %S" name
-    | Unsupported_event event -> Printf.sprintf "event %S" event
+    | Unsupported_event event -> Printf.sprintf "unsupported event %S" event
 end
 
 module Located = struct
@@ -178,6 +183,7 @@ module Make (S : SemExtra.S) = struct
     | "EOR" -> Some "Exclusive Or"
     | "ADD" -> Some "Add"
     | "CBNZ" -> Some "Branch"
+    | "SWP" -> Some "Swap"
     | _ -> None
 
   let describe_instruction ctx (ins : LitmusTest.instr) : string =
@@ -729,11 +735,11 @@ let format_description ~latex_compat items =
   items |> format_line_endings |> format_bullets ~latex_compat
 
 let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
-    contents =
+    contents : (string list, string) result =
   let open Misc.Result.Syntax in
   let* parsed =
     try Ok (LitmusTest.from_string contents)
-    with Invalid_argument msg -> Error msg
+    with Invalid_argument msg -> Error ("unsupported: " ^ msg)
   in
   let info = parsed.MiscParser.info in
   let* () =
@@ -744,20 +750,41 @@ let explain_test ?libdir ?(latex_compat = false) ?(describe_dep_path = false)
   in
   let proc_count = List.length parsed.MiscParser.prog in
   let code = LitmusTest.collect_instructions parsed in
-  let outcome = HerdDriver.top ~libdir contents in
-  let module R = (val outcome : RunTest.Outcome) in
-  let module Expl = Make (R.M.S) in
-  try
-    let descriptions_rev, _ =
-      HerdDriver.fold_execs
-        (fun exec acc ->
-          let descr =
-            Expl.describe_execution ~latex_compat ~describe_dep_path ~proc_count
-              code R.test exec
-            |> format_description ~latex_compat
-          in
-          descr :: acc)
-        [] R.result
-    in
-    Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
-  with InternalError.E e -> Error (InternalError.to_string e)
+  let run_with_config config =
+    Log.debug (fun m ->
+        m "Running herd with config: %a@." HerdDriver.Config.pp config);
+    let outcome = HerdDriver.top ~config contents in
+    let module R = (val outcome : RunTest.Outcome) in
+    let module Expl = Make (R.M.S) in
+    try
+      let descriptions_rev, _ =
+        HerdDriver.fold_execs
+          (fun exec acc ->
+            let descr =
+              Expl.describe_execution ~latex_compat ~describe_dep_path
+                ~proc_count code R.test exec
+              |> format_description ~latex_compat
+            in
+            descr :: acc)
+          [] R.result
+      in
+      Ok (descriptions_rev |> List.rev |> Util.List.uniq ~eq:String.equal)
+    with InternalError.E e -> Error (InternalError.to_string e)
+  in
+  let configs =
+    let through = Model.ThroughInvalid in
+    HerdDriver.Config.
+      [
+        make ?libdir ~skipped_checks:[ "external" ] ();
+        make ?libdir ~through ();
+        make ?libdir ~through ~candidate_pruning:False ();
+      ]
+  in
+  let rec try_configs = function
+    | [] -> Error "no candidate executions satisfy the post-condition"
+    | cfg :: rest -> (
+        match run_with_config cfg with
+        | Ok [] -> try_configs rest
+        | result -> result)
+  in
+  try_configs configs

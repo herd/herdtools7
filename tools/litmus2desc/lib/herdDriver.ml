@@ -23,7 +23,6 @@ module DefaultConfig = struct
   let collect_graph_data = true
   let model = None
   let archcheck = false
-  let through = Model.ThroughInvalid
   let strictskip = false
   let cycles = StringSet.empty
   let bell_model_info = None
@@ -38,7 +37,6 @@ module DefaultConfig = struct
   let badexecs = true
   let throughflag = None
   let verbose = 0
-  let optace = OptAce.Iico
   let unroll = None
   let speedcheck = Speed.False
   let debug = Debug_herd.none
@@ -50,7 +48,6 @@ module DefaultConfig = struct
   let fault_handling = Fault.Handling.default
   let mte_precision = Precision.default
   let mte_store_only = false
-  let skipchecks = StringSet.empty
   let statelessrc11 = false
   let dumpallfaults = false
   let endian = None
@@ -130,14 +127,39 @@ module DefaultConfig = struct
   end
 end
 
-let top ~libdir str =
+module Config = struct
+  type t = {
+    libdir : string option;
+    through : Model.through;
+    skipped_checks : string list;
+    candidate_pruning : OptAce.t;
+  }
+
+  let make ?libdir ?(through = Model.ThroughNone) ?(skipped_checks = [])
+      ?(candidate_pruning = OptAce.Iico) () : t =
+    { libdir; through; skipped_checks; candidate_pruning }
+
+  let pp fmt t =
+    let open Format in
+    fprintf fmt "{ ";
+    fprintf fmt "libdir: %a; " (pp_print_option pp_print_string) t.libdir;
+    fprintf fmt "through: %s; " (Model.pp_through t.through);
+    fprintf fmt "skipped_checks: %a; "
+      (pp_print_list pp_print_string)
+      t.skipped_checks;
+    fprintf fmt "candidate_pruning: %s; " (OptAce.pp t.candidate_pruning);
+    fprintf fmt "}";
+    ()
+end
+
+let top ~config str =
   let libfind =
     let module ML = MyLib.Make (struct
       let includes = []
       let env = Some "HERDLIB"
 
       let libdir =
-        match libdir with
+        match config.Config.libdir with
         | Some libdir -> libdir
         | None -> Filename.concat Version.libdir "herd"
 
@@ -149,6 +171,9 @@ let top ~libdir str =
     include DefaultConfig
 
     let libfind = libfind
+    let through = config.Config.through
+    let skipchecks = StringSet.of_list config.Config.skipped_checks
+    let optace = config.Config.candidate_pruning
   end in
   let module T = ParseTest.Top (C) in
   let _, results = T.from_string ~filename:None ~contents:str StringMap.empty in
