@@ -38,6 +38,8 @@ type t =
   | KVM
 (* Do not  observe faults, in KVM mode *)
   | NoFault
+(* Enhanced Translation Synchronisation *)
+  | ETS2 | ETS3
 (* Synchronisation mode *)
   | Sync | Async
 (* Store-only mode *)
