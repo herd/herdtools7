@@ -6,9 +6,12 @@ on:
       - 'VERSION.txt'
       - 'version-gen.sh'
       - '.github/workflows/check-build-www.yml'
+      - '.pre-commit-config.yaml'
       - 'asllib/aslref.ml'
       - 'asllib/asllib-www/**'
       - 'herd-www/**'
+      - 'catalogue/**'
+      - 'herd/libdir/**'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -16,7 +19,7 @@ on:
         required: false
         type: string
       upload_artifact:
-        description: "Upload www artifact"
+        description: "Upload the simulator site and combined source/runtime archive"
         required: false
         type: boolean
         default: false
@@ -24,7 +27,27 @@ on:
       - cron: '0 8 * * 0'
 
 jobs:
+  test-simulator:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout PR head ref (if provided)
+        if: ${{ github.event.inputs.pr_number != '' }}
+        uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ github.event.inputs.pr_number }}/head
+      - name: Checkout default branch
+        if: ${{ github.event.inputs.pr_number == '' }}
+        uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: herd-www/frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: herd-www/frontend/package-lock.json
+      - name: Lint and test simulator sources
+        run: |
+          make -C herd-www lint-simulator test-simulator test-simulator-frontend
   build:
+    needs: test-simulator
     runs-on: ubuntu-24.04
 
     steps:
@@ -38,6 +61,11 @@ jobs:
         if: ${{ github.event.inputs.pr_number == '' }}
         uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: herd-www/frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: herd-www/frontend/package-lock.json
       - name: Set up OCaml
         uses: ./.github/actions/setup-opam
         with:
@@ -46,17 +74,40 @@ jobs:
       - name: Install herd-www dependencies
         working-directory: herd-www
         run: opam install . --deps-only --yes
-      - run: |
+      - name: Build the combined archive
+        id: package
+        run: |
           opam exec -- make Version.ml
-          opam exec -- dune build tools/cat2html.exe
-          opam exec -- make -C herd-www
-      - name: Upload www artifact (manual only)
+          simulator_revision=$(git rev-parse HEAD)
+          package_output=$(mktemp -d "$RUNNER_TEMP/simulator-package.XXXXXX")
+          opam exec -- make -C herd-www simulator-bundle \
+            SIMULATOR_PACKAGE_OUT="$package_output" \
+            SIMULATOR_UI_REVISION="$simulator_revision" \
+            SIMULATOR_RUNTIME_REVISION="$simulator_revision"
+          archives=("$package_output"/www-frontend-*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          test -f "${archives[0]}"
+          echo "archive=${archives[0]}" >> "$GITHUB_OUTPUT"
+      - name: Verify and build the extracted archive
+        env:
+          SIMULATOR_ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: bash herd-www/tests/check_simulator_bundle.sh "$SIMULATOR_ARCHIVE" "$RUNNER_TEMP/simulator-check"
+      - name: Upload simulator artifact (manual only)
         if: ${{ inputs.upload_artifact }}
         uses: actions/upload-artifact@v7
         with:
-          name: www
+          name: simulator
+          path: ${{ runner.temp }}/simulator-check/extracted/dist
+          if-no-files-found: error
+      - name: Upload combined source/runtime archive (manual only)
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulator-bundle
           path: |
-            herd-www/www
+            ${{ steps.package.outputs.archive }}
+            ${{ steps.package.outputs.archive }}.sha256
+          if-no-files-found: error
 
   build-aslref-js:
     runs-on: ubuntu-24.04

@@ -1,0 +1,19 @@
+digraph G {
+splines=spline;
+pad="0.100000";
+proc0_label_node [shape=none, fontsize=6, label="Thread 0", pos="1.000000,2.137500!", fixedsize=true, width=0.812500, height=0.187500]
+eiid0 [label="a: R[x]*h=0xeeff", shape="none", fontsize=6, pos="1.000000,1.500000!", fixedsize="false", height="0.083333", width="1.083333"];
+eiid1 [label="b: W[x]*h=0x2a", shape="none", fontsize=6, pos="1.000000,0.750000!", fixedsize="false", height="0.083333", width="0.916667"];
+eiid2 [label="c: R[x]Acqh=0x2a", shape="none", fontsize=6, pos="0.687500,0.187500!", fixedsize="false", height="0.083333", width="1.083333"];
+eiid3 [label="d: R[x+2]Acqh=0xccdd", shape="none", fontsize=6, pos="1.312500,-0.187500!", fixedsize="false", height="0.083333", width="1.416667"];
+proc1_label_node [shape=none, fontsize=6, label="Thread 1", pos="2.250000,2.137500!", fixedsize=true, width=0.812500, height=0.187500]
+eiid4 [label="e: W[x]h=0xeeff", shape="none", fontsize=6, pos="1.937500,1.500000!", fixedsize="false", height="0.083333", width="1.000000"];
+eiid5 [label="f: W[x+2]h=0xccdd", shape="none", fontsize=6, pos="2.562500,1.875000!", fixedsize="false", height="0.083333", width="1.166667"];
+eiid0 -> eiid1 [label="iico_order", color="darkgrey", fontcolor="darkgrey", fontsize=6, arrowsize="0.500000"];
+eiid1 -> eiid3 [label="po", color="black", fontcolor="black", fontsize=6, arrowsize="0.500000"];
+eiid1 -> eiid2 [label="rf", color="red", fontcolor="red", fontsize=6, arrowsize="0.500000"];
+eiid4 -> eiid0 [label="rf", color="red", fontcolor="red", fontsize=6, arrowsize="0.500000"];
+eiid5 -> eiid3 [label="rf", color="red", fontcolor="red", fontsize=6, arrowsize="0.500000"];
+eiid0 -> eiid1 [label="ca", color="blue", fontcolor="blue", fontsize=6, arrowsize="0.500000"];
+eiid4 -> eiid1 [label="ca", color="blue", fontcolor="blue", fontsize=6, arrowsize="0.500000"];
+}
