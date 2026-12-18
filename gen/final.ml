@@ -115,6 +115,10 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
     (* If the effect of a node `n` should be checked in final condition *)
     let show_in_cond n =
+      match n.C.C.evt.C.C.dir,n.C.C.evt.C.C.check_fault with
+      (* A faulting read produces no value, even with -nooptcond. *)
+      | Some Dir.R,Some (_,true) -> false
+      | _ ->
       if O.optcond then
         let valid_edge m =
           let e = m.C.C.edge in

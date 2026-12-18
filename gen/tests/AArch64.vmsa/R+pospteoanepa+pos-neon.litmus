@@ -1,0 +1,16 @@
+(* diyone7 -arch AArch64 -variant vmsa -variant neon -metadata false -oneloc PteOA PosWW NePa Coe PosWR Fre *)
+AArch64 R+pospteoanepa+pos
+Variant=neon vmsa
+{
+ int x[2]={1,1};
+ int y[2]={5,5};
+ 0:X0=PTE(x); 0:X1=(oa:PA(y)); 0:X2=x;
+ 1:X2=x;
+}
+ P0             | P1          ;
+ STR X1,[X0]    | MOV W3,#8   ;
+ MOVI V0.4S,#6  | STR W3,[X2] ;
+ MOVI V1.4S,#7  | LDR W4,[X2] ;
+ STP S0,S1,[X2] |             ;
+
+exists (y={8,7} /\ 1:X4=1)
