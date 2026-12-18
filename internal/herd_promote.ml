@@ -38,11 +38,10 @@ let () =
   if false then
     Printf.eprintf "%s called with com: %s and args: [%s]\n%!"
       Sys.argv.(0) com (String.concat "; " wrapped)
-
 let () =
    let ok =
-    TestHerd.run_herd_args com wrapped litmus
-     |> Result.map (TestHerd.promote litmus)
+    TestHerd.run_herd_one ~herd:com ~args:wrapped litmus
+     |> Result.map TestHerd.promote
    in
    let err_code = match ok with
      | Ok true -> 0

@@ -22,15 +22,13 @@ type path = string
 
 type stdout_lines = string list
 type stderr_lines = string list
+type run_result = {
+  litmus : path ;
+  status : int ;
+  stdout : stdout_lines ;
+  stderr : stderr_lines ;
+}
 type speedcheck = [`True | `False | `Fast]
-
-let outname l = l ^ ".out"
-and errname l = l ^ ".err"
-
-let read_file name =
-  if Sys.file_exists name then
-    Filesystem.read_file name Channel.read_lines
-  else []
 
 (*****************************)
 (* Log "complete" comparison *)
@@ -205,9 +203,10 @@ let full_path_of exe_name = Filename.(concat (dirname Sys.argv.(0))) exe_name
  *   wrapper [options and token(s)] -- [wrapped command with options].
  *)
 
-let mapply_args ?(litmuses=[]) ?(exits=true) ~j ~com args =
+let mapply_args ?(litmuses=[]) ?(exits=true) ?(result=false) ~j ~com args =
+  let result = if result then ["-result"] else [] in
   let exit = if exits then ["-exit"; "true"] else [] in
-  exit
+  result @ exit
   @ "-j" :: string_of_int j :: "-token-position" :: "first":: litmuses
   @ "--" :: com :: args
 
@@ -216,10 +215,6 @@ let mapply_herd_wrapper_args ?(verbose=false) ?(nohash=false) ~litmuses ~j
 =
   let args = herd_wrapper_args ~nohash ~verbose ~check ~herd args in
   mapply_args ~exits ~litmuses ~j ~com:wrapper args
-
-let mapply_herd_redirect_args =
-  let wrapper = full_path_of "herd_redirect.exe" in
-  mapply_herd_wrapper_args ~wrapper ~nohash:false ~check:All ~exits:false
 
 let mapply_herd_test_args =
   let wrapper = full_path_of "herd_test.exe" in
@@ -258,8 +253,9 @@ let check line = if check_tags line then prerr_endline line
 
 let ( let* ) = Result.bind
 
-let do_run_herd_args verbose herd args ?j litmuses =
-  let litmuses = Internal.Base.Iter.of_list litmuses in
+let ( let+ ) r f = Result.map f r
+
+let run_herd_batch ?(verbose=false) ~herd ~args litmuses =
   (*
    * Record stdout and stderr to two sources if we need
    * to reason about them separately.
@@ -272,42 +268,60 @@ let do_run_herd_args verbose herd args ?j litmuses =
     else
       fun line -> lines := line :: !lines in
   let read_err_line line = err_lines := line :: !err_lines in
-  let* r =
-    match j with
-    | None ->
-       Command.NonBlock.run_status
-         ~stdin:litmuses ~stdout:read_line ~stderr:read_err_line herd args
-    | Some j ->
-       let j = max 2 j in
-       let mapply = Filename.concat (Filename.dirname herd) "mapply7" in
-       let args = mapply_args ~j ~com:herd args in
-       Command.NonBlock.run_status
-         ~stdin:litmuses ~stdout:read_line ~stderr:read_err_line mapply args in
-  Ok (r,without_unstable_lines (List.rev !lines), (List.rev !err_lines))
+  let stdin = Internal.Base.Iter.of_list litmuses in
+  let+ status =
+    Command.NonBlock.run_status
+      ~stdin ~stdout:read_line ~stderr:read_err_line herd args in
+  status, List.rev !lines, List.rev !err_lines
 
-let run_herd_args ?(verbose=false) herd args litmus =
-  do_run_herd_args verbose herd args [litmus]
+let run_herd_one ?verbose ~herd ~args litmus =
+  let+ status, stdout, stderr = run_herd_batch ?verbose ~herd ~args [litmus] in
+  {
+    litmus ;
+    status ;
+    stdout = without_unstable_lines stdout ;
+    stderr ;
+  }
 
-let run_herd ?(verbose=false) ~bell ~cat ~conf ~variants ~libdir herd ?j
-    ?timeout ?speedcheck ?checkfilter litmuses =
-  let args =
-    herd_args ~bell ~cat ~conf ~variants ~libdir ~timeout ~speedcheck
-      ~checkfilter
-  in
-  do_run_herd_args verbose herd args ?j litmuses
-
-let run_herd_concurrent ?verbose ~bell ~cat ~conf ~variants ~libdir herd ~j litmuses =
-  let args =
-    herd_args ~bell:bell ~cat:cat ~conf:conf ~variants:variants ~libdir:libdir
-      ~timeout:None ~checkfilter:None ~speedcheck:None
-  in
-  let litmuses = Internal.Base.Iter.of_list litmuses in
-  let j = max 2 j in
+let run_herd ?(verbose=false) ?(j=1) ~herd ~args litmuses =
+  (* mapply assigns task IDs after expanding @ files. *)
+  let litmuses = List.concat_map Index.of_file litmuses in
   let mapply = Filename.concat (Filename.dirname herd) "mapply7" in
-  let args = mapply_herd_redirect_args ?verbose ~j ~herd ~litmuses:[] args in
-  Command.NonBlock.run_status ~stdin:litmuses mapply args
+  let args = mapply_args ~exits:false ~result:true ~j:(max 1 j) ~com:herd args in
+  let stdin = Internal.Base.Iter.of_list litmuses in
+  let litmuses = Array.of_list litmuses in
+  let results = Array.make (Array.length litmuses) None in
+  let record_result HerdResult.{id; status; stdout; stderr} =
+    if id < 0 || id >= Array.length results then
+      Error (Printf.sprintf "Unexpected mapply task ID %d" id)
+    else if results.(id) <> None then
+      Error (Printf.sprintf "Duplicate mapply result for task ID %d" id)
+    else begin
+      if verbose then List.iter check stdout ;
+      results.(id) <- Some {
+        litmus=litmuses.(id) ;
+        status ;
+        stdout=without_unstable_lines stdout ;
+        stderr ;
+      } ;
+      Ok ()
+    end
+  in
+  let with_lines stdout = Command.NonBlock.run ~stdin ~stdout mapply args in
+  let* () = HerdResult.read ~with_lines ~on_frame:record_result in
+  let missing id =
+    HerdResult.Frame_error
+      (Printf.sprintf "Missing mapply result for task ID %d" id)
+  in
+  let rec collect id acc =
+    if id = Array.length results then Ok (List.rev acc)
+    else match results.(id) with
+      | Some result -> collect (id + 1) (result :: acc)
+      | None -> Error (missing id)
+  in
+  collect 0 []
 
-type run_error =
+type expectation_error =
   | Expected_missing
   | Expected_fail_missing
   | Stdout_missing
@@ -319,7 +333,7 @@ type run_error =
       (** exit code, stdout present, stderr present *)
   | Command_error of Command.error
 
-let pp_run_error = function
+let pp_expectation_error = function
   | Expected_missing -> "Expected file was missing"
   | Expected_fail_missing -> "Expected_failure file was missing"
   | Stdout_missing -> "Stdout was missing"
@@ -340,105 +354,69 @@ let read_some_file _litmus ~error name =
       Error error
   )
 
-let do_check_output
-    check nohash litmus expected expected_failure expected_warn t =
+let do_check_output check nohash expected expected_failure expected_warn t =
   let expected = Some expected in
   let check_f f reason ~expected actual =
     if f actual expected then Error reason else Ok ()
   in
-  let check_stdout ~expected actual =
+  let check_stdout litmus ~expected actual =
     check_f (checklog litmus check nohash) Stdout_mismatch ~expected actual
   in
   let check_stderr ~expected actual =
     check_f (checkerrlog check nohash) Stderr_mismatch ~expected actual
   in
-
-  let ( let* ) = Result.bind in
   match t with
-    | 0,[],[] -> Ok () (* Can occur in case of controlled timeout *)
-    | ec, _, _ when ec = 128 + 26 -> (* Timeout with SIGVTALRM *)
-        Error Timed_out
-    | _,[],[] ->
-        Error Stdout_missing
-    | 0,(_::_ as stdout), [] -> (* Herd finished without errors - normal *)
-        let* expected_output =
-          read_some_file ~error:Expected_missing litmus expected
-        in
-        check_stdout ~expected:expected_output stdout
-    | r,[], (_::_ as stderr) when r <> 0 -> (* Herd finished with errors - check expected failure *)
-       let* expected_failure_output =
-         read_some_file ~error:Expected_fail_missing litmus expected_failure
-       in
-       check_stderr ~expected:expected_failure_output stderr
-    | 0,(_::_ as stdout),(_::_ as stderr) -> (* Herd returned both output and errors *)
-        let* expected_output =
-          read_some_file ~error:Expected_missing litmus expected
-        in
-        let* () = check_stdout ~expected:expected_output stdout in
-        let* expected_warn = 
-          read_some_file ~error:(Stderr_not_expected stderr) litmus expected_warn
-        in
-        check_stderr ~expected:expected_warn stderr
-    | r,stdout,stderr ->
-       let some f =
-         match f with
-         | [] -> "no"
-         | _::_ -> "some" in
-       Printf.printf
-         "Failed %s : unexpected exit code %i, %s output %s error.\n"
-         litmus r (some stdout) (some stderr) ;
-       if _dbg then begin
-         let display tag = function
-           | [] -> ()
-           | _::_ as lines ->
-             Printf.printf "** %s %%\n" tag ;
-             List.iter print_endline lines in
-         display "stdout" stdout ;
-         display "stderr" stderr
-       end ;
-       Error (Unknown_exit_code (r, stdout <> [], stderr <> []))
+  | {status=0; stdout=[]; stderr=[]; _} ->
+      (* Can occur in case of controlled timeout *)
+      Ok ()
+  | {status; _} when status = 128 + 26 -> (* Timeout with SIGVTALRM *)
+      Error Timed_out
+  | {stdout=[]; stderr=[]; _} ->
+      Error Stdout_missing
+  | {status=0; stdout=_::_ as stdout; stderr=[]; litmus; _} ->
+      (* Herd finished without errors - normal *)
+      let* expected_output =
+        read_some_file ~error:Expected_missing litmus expected
+      in
+      check_stdout litmus ~expected:expected_output stdout
+  | {status; stdout=[]; stderr=_::_ as stderr; litmus} when status <> 0 ->
+     (* Herd finished with errors - check expected failure *)
+     let* expected_failure_output =
+       read_some_file ~error:Expected_fail_missing litmus expected_failure
+     in
+     check_stderr ~expected:expected_failure_output stderr
+  | {status=0; stdout=_::_ as stdout; stderr=_::_ as stderr; litmus} ->
+      (* Herd returned both output and errors *)
+      let* expected_output =
+        read_some_file ~error:Expected_missing litmus expected
+      in
+      let* () = check_stdout litmus ~expected:expected_output stdout in
+      let* expected_warn =
+        read_some_file ~error:(Stderr_not_expected stderr) litmus expected_warn
+      in
+      check_stderr ~expected:expected_warn stderr
+  | {status; stdout; stderr; litmus} ->
+     let some f =
+       match f with
+       | [] -> "no"
+       | _::_ -> "some" in
+     Printf.printf
+       "Failed %s : unexpected exit code %i, %s output %s error.\n"
+       litmus status (some stdout) (some stderr) ;
+     if _dbg then begin
+       let display tag = function
+         | [] -> ()
+         | _::_ as lines ->
+           Printf.printf "** %s %%\n" tag ;
+           List.iter print_endline lines in
+       display "stdout" stdout ;
+       display "stderr" stderr
+     end ;
+     Error (Unknown_exit_code (status, stdout <> [], stderr <> []))
 
-let read_output_files litmus =
-  let o = read_file (outname litmus)
-  and e = read_file (errname litmus) in
-  o,e
-
-let output_matches_expected ?(check=All) ?(nohash=false) litmus expected =
-  let o,e = read_output_files litmus in
-  do_check_output check nohash litmus expected None None (0,o,e)
-  |> Result.is_ok
-
-let do_herd_output_matches_expected
-    (check:check) nohash
-    do_run litmus expected expected_failure expected_warn =
-  let error_of_command_error e = Command_error e in
-  let check_output =
-    do_check_output check nohash litmus expected expected_failure expected_warn
-  in
-  do_run litmus
-  |> Result.map_error error_of_command_error
-  |> Fun.flip Result.bind check_output
-
-let herd_output_matches_expected
-    ?(verbose=false) ?(check=All) ?(nohash=false)
-    ~bell ~cat ~conf ~variants ~libdir
-    herd litmus expected expected_failure expected_warn =
-  do_herd_output_matches_expected
-    check nohash
-    (fun litmus ->
-       run_herd
-        ~verbose:verbose
-        ~bell:bell ~cat:cat ~conf:conf
-        ~variants:variants ~libdir:libdir herd [litmus])
-    litmus expected expected_failure expected_warn
-
-let herd_args_output_matches_expected
-    ?(verbose=false) ?(check=All) ?(nohash=false)
-    herd args  litmus expected expected_failure expected_warn =
-  do_herd_output_matches_expected
-    check nohash
-    (run_herd_args ~verbose:verbose herd args)
-    litmus expected expected_failure expected_warn
+let output_matches_expected ?(check=All) ?(nohash=false)
+    result expected expected_failure expected_warn =
+  do_check_output check nohash expected expected_failure expected_warn result
 
 let is_litmus path = Filename.check_suffix path ".litmus"
 let is_expected path = Filename.check_suffix path ".litmus.expected"
@@ -459,30 +437,34 @@ let write_file path lines =
   Filesystem.write_file path (fun o -> Channel.write_lines o lines)
 
 
-let promote litmus t =
+let promote ({litmus; _} as t) =
   let expected = expected_of_litmus litmus in
   let expected_failure = expected_failure_of_litmus litmus in
   match t with
-  | 0, [], [] ->
+  | {status; _} when status = 128 + 26 -> (* Timeout with SIGVTALRM *)
+     Printf.printf "Cannot promote %s (herd timed out)\n" litmus ;
+     false
+
+  | {status=0; stdout=[]; stderr=[]; _} ->
      Printf.printf "Failed %s : Returned neither stdout nor stderr\n" litmus ;
      false
 
-  | 0, out, [] ->
+  | {status=0; stdout; stderr=[]; _} ->
      remove_if_exists expected_failure ;
-     write_file expected out ;
+     write_file expected stdout ;
      true
 
-  | r, [], err when r <> 0 ->
+  | {status; stdout=[]; stderr; _} when status <> 0 ->
      remove_if_exists expected ;
-     write_file expected_failure err ;
+     write_file expected_failure stderr ;
      true
 
-  | 0, out, err ->
-     write_file expected out ;
+  | {status=0; stdout; stderr; _} ->
+     write_file expected stdout ;
      let expected_warn = expected_warn_of_litmus litmus in
-     write_file expected_warn err ;
+     write_file expected_warn stderr ;
      true
 
-  | r, _, _  ->
-     Printf.printf "Failed %s : unexpected exit code %i\n" litmus r ;
+  | {status; _}  ->
+     Printf.printf "Failed %s : unexpected exit code %i\n" litmus status ;
      false

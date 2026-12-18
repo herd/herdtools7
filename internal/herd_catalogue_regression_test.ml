@@ -73,33 +73,77 @@ type herd_kinds =
   | Kinds of (string * ConstrGen.kind) list
   | Timeout of string list
 
-let herd_kinds_of_permutation ?j ?timeout flags shelf_dir litmuses p =
-  let prepend path = Filename.concat shelf_dir path in
-  let cmd =
-    TestHerd.run_herd
-      ~verbose:flags.verbose
-      ~bell:(Option.map prepend p.bell)
-      ~cat:(Some (prepend p.cat))
-      ~conf:(flags.conf_path >>= Option.map prepend p.cfg)
-      ~variants:flags.variants
-      ~libdir:flags.libdir
-      ~speedcheck:(if flags.fast then `Fast else `False)
-      flags.herd ?j ?timeout
-  in
-  match cmd litmuses with
-  | Ok (0, stdout, []) ->
-      let kind_of_log l = Log.(l.name, Option.get l.kind) in
-      Kinds (List.map kind_of_log (Log.of_string_list stdout))
-  | Ok (ec, _, _) when ec = 128 + 26 -> (* SIGVTALRM *)
-      Timeout litmuses
-  | Ok (_, _, stderr) ->
+let kinds_of_stdout stdout =
+  let kind_of_log l = Log.(l.name, Option.get l.kind) in
+  List.map kind_of_log (Log.of_string_list stdout)
+
+let kind_or_timeout = function
+  | TestHerd.{status=0; stdout; stderr=[]; _} ->
+      Either.Left (kinds_of_stdout stdout)
+  | TestHerd.{status; litmus; _ } when status = 128 + 26 -> (* SIGVTALRM *)
+      Either.Right litmus
+  | TestHerd.{stderr; litmus; _} ->
       let lines = String.concat "\n" stderr in
-      let msg = Printf.sprintf "Herd returned stderr:\n%s" lines in
-      raise (Error msg)
-  | Result.Error e ->
-      let msg = Printf.sprintf "Herd returned error: %s" (Command.string_of_error e) in
+      let msg =
+        Printf.sprintf "Herd returned stderr for %s:\n%s"
+          litmus lines in
       raise (Error msg)
 
+let batch_timeout stderr =
+  let prefix = "Warning: File \"" and suffix = "\": timed out" in
+  let start = String.length prefix in
+  let timeout_path line =
+    let length = String.length line - start - String.length suffix in
+    if length > 0 && String.starts_with ~prefix line
+        && String.ends_with ~suffix line then
+      Some (String.sub line start length)
+    else None
+  in
+  match List.find_map timeout_path (List.rev stderr) with
+  | Some litmus -> Timeout [litmus]
+  | None -> raise (Error "Herd timed out without naming the litmus test")
+
+let herd_kinds_of_permutation ?j ?timeout flags shelf_dir litmuses p =
+  let prepend path = Filename.concat shelf_dir path in
+  let bell = Option.map prepend p.bell in
+  let cat = Some (prepend p.cat) in
+  let conf = flags.conf_path >>= Option.map prepend p.cfg in
+  let speedcheck = if flags.fast then `Fast else `False in
+  let args =
+    TestHerd.herd_args ~bell ~cat ~conf ~variants:flags.variants
+      ~libdir:flags.libdir ~speedcheck:(Some speedcheck) ~timeout
+      ~checkfilter:None in
+  let command_error e =
+    raise (Error ("Herd returned error: " ^ Command.string_of_error e)) in
+  let run_batch () =
+    (* Keep the batch in a single herd process to check test-name conflicts. *)
+    match TestHerd.run_herd_batch ~verbose:flags.verbose ~herd:flags.herd
+        ~args litmuses with
+    | Ok (0, stdout, []) -> Kinds (kinds_of_stdout stdout)
+    | Ok (ec, _, stderr) when ec = 128 + 26 -> batch_timeout stderr
+    | Ok (_, _, stderr) ->
+        let lines = String.concat "\n" stderr in
+        let msg = Printf.sprintf "Herd returned stderr:\n%s" lines in
+        raise (Error msg)
+    | Result.Error e -> command_error e
+  in
+  let run_parallel j =
+    match TestHerd.run_herd ~verbose:flags.verbose ~herd:flags.herd
+        ~args ~j litmuses with
+    | Ok results ->
+        let kinds, timed_out = List.partition_map kind_or_timeout results in
+        begin match timed_out with
+        | [] -> Kinds (List.concat kinds)
+        | _::_ -> Timeout timed_out
+        end
+    | Result.Error (HerdResult.Source_error e) -> command_error e
+    | Result.Error (HerdResult.Frame_error message) -> raise (Error message)
+    | Result.Error (HerdResult.Callback_exception exn) ->
+        raise (Error (Printexc.to_string exn))
+  in
+  match j with
+  | None -> run_batch ()
+  | Some j -> run_parallel j
 
 (* Shelves. *)
 

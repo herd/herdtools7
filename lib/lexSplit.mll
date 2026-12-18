@@ -45,6 +45,11 @@ and words = parse
 | non_blank+ as w { w::words lexbuf }
 | eof { [] }
 
+and lines acc = parse
+| ([^'\n']* as line) '\n' { lines (line::acc) lexbuf }
+| [^'\n']+ as line { List.rev (line::acc) }
+| eof { List.rev acc }
+
 and parse_array buff d = parse
 | '{'
     {
@@ -86,6 +91,7 @@ let ints s = main (Lexing.from_string s)
 let strings s = strings (Lexing.from_string s)
 let strings_spaces s = strings_spaces (Lexing.from_string s)
 let words s = words (Lexing.from_string s)
+let lines s = lines [] (Lexing.from_string s)
 let split_array s =
   try Lexing.from_string s |> split_array
   with Error ->

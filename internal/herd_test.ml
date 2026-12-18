@@ -57,13 +57,15 @@ let () =
   and expected_failure = Some (TestHerd.expected_failure_of_litmus litmus)
   and expected_warn = Some (TestHerd.expected_warn_of_litmus litmus) in
   let test =
-    TestHerd.herd_args_output_matches_expected
-      ~verbose:flags.verbose ~check:flags.check com ~nohash:flags.nohash
-      wrapped litmus expected expected_failure expected_warn
+    match TestHerd.run_herd_one ~verbose:flags.verbose ~herd:com ~args:wrapped litmus with
+    | Error e -> Error (TestHerd.Command_error e)
+    | Ok result ->
+        TestHerd.output_matches_expected ~check:flags.check ~nohash:flags.nohash
+          result expected expected_failure expected_warn
   in
   match test with
   | Ok () -> exit 0
   | Error e ->
       Printf.printf "Test not ok: %s %s; error %s\n%!"
-          (String.concat " " (com::wrapped)) litmus (TestHerd.pp_run_error e) ;
+          (String.concat " " (com::wrapped)) litmus (TestHerd.pp_expectation_error e) ;
       exit 1
