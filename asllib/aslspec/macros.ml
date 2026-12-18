@@ -30,3 +30,8 @@ let union_macro_name = "cup"
 let listrange_macro_name = "listrange"
 let colon_macro_name = "COLON"
 let terminateas_macro_name = "terminateas"
+
+(* Grammar-related macros *)
+let inline_derivation_macro_name = "derivesinline"
+let parse_separator_macro_name = "parsesep"
+let empty_sentence_macro_name = "emptysentence"
