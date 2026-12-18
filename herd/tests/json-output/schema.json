@@ -621,7 +621,7 @@
       "properties": {
         "relation": {
           "type": "string",
-          "description": "Model-defined or generated relation name, for example rf, po, po:0, iico_data, initrf, or finalrf."
+          "description": "Model-defined or generated relation name, for example rf, po, iico_data, initrf, or finalrf. Generated program-order edges always use po and are retained even when another relation connects the same events."
         },
         "source": {
           "oneOf": [

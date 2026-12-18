@@ -1874,32 +1874,7 @@ module Make (S:SemExtra.S) : S with module S = S  = struct
          "iico_order", es.E.intra_causality_order];
       if PC.showpo && not (StringSet.mem "po" PC.unshow) then begin
         let by_proc_and_poi = PU.make_by_proc_and_poi es in
-        let po = make_visible_po es by_proc_and_poi in
-        let replaces_po = match PC.graph with
-        | Graph.Free -> E.EventRel.empty
-        | Graph.Cluster|Graph.Columns ->
-            let displayed_rels =
-              List.filter
-                (fun (name,_) -> not (StringSet.mem name PC.unshow)) rels in
-            let all_vbss =
-              E.EventRel.unions (List.map snd displayed_rels) in
-            let rf =
-              S.RFMap.fold
-                (fun wt rf rel -> match wt,rf with
-                | S.Load er,S.Store ew when E.is_mem er ->
-                    E.EventRel.add (ew,er) rel
-                | _ -> rel)
-                (select_rfmap conc.S.rfmap) E.EventRel.empty in
-            let r = E.EventRel.union rf all_vbss in
-            E.EventRel.union r (E.EventRel.inverse r) in
-        let po = E.EventRel.diff po replaces_po in
-        E.EventRel.iter
-          (fun (e1,e2) ->
-            let label = match PC.graph, PC.showthread, E.proc_of e1 with
-            | Graph.Free, true, Some proc -> Printf.sprintf "po:%i" proc
-            | _ -> "po" in
-            add_edge label e1 e2)
-          po
+        add_relation ("po", make_visible_po es by_proc_and_poi)
       end;
       let show_rf_relation =
         List.exists (fun (name,_) -> name = "rf") rels in
