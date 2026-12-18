@@ -83,8 +83,9 @@
       },
       "additionalProperties": false
     },
-    "trailingLabels": {
+    "standaloneLabels": {
       "type": "object",
+      "description": "Labels before an omitted directive such as .pagealign or at the end of a function. These have no source instruction or static_poi.",
       "required": [
         "labels"
       ],
@@ -115,13 +116,14 @@
         },
         "source_instructions": {
           "type": "array",
+          "description": "Source instructions and labels in program order. The .pagealign directive and any padding instructions it generates are omitted.",
           "items": {
             "oneOf": [
               {
                 "$ref": "#/$defs/sourceInstruction"
               },
               {
-                "$ref": "#/$defs/trailingLabels"
+                "$ref": "#/$defs/standaloneLabels"
               }
             ]
           }

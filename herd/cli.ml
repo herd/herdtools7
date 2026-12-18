@@ -116,13 +116,17 @@ end) = struct
     let json_test test =
       let module C = S.Cons in
       let instruction_rows code =
+        let label_fields = function
+          | [] -> []
+          | labels -> ["labels", Json.list (List.rev_map Json.string labels)] in
+        let flush_labels labels rows =
+          match label_fields labels with
+          | [] -> rows
+          | fields -> Json.assoc fields :: rows in
         let rec instruction labels rows = function
           | A.Label (label, rest) ->
               instruction (Label.pp label :: labels) rows rest
           | A.Instruction code_instr ->
-              let labels =
-                if labels = [] then []
-                else ["labels", Json.list (List.rev_map Json.string labels)] in
               let row = Json.assoc
                 (["static_poi", Json.int code_instr.A.CodeInstr.static_poi;
                   "source_instruction",
@@ -130,20 +134,16 @@ end) = struct
                       (A.pp_instruction
                         PPMode.Ascii
                         code_instr.A.CodeInstr.instr)]
-                  @ labels) in
+                  @ label_fields labels) in
               [], row :: rows
-          | A.Nop | A.Symbolic _ | A.Macro _ | A.Pagealign | A.Skip _ ->
+          | A.Pagealign | A.Skip _ ->
+              [], flush_labels labels rows
+          | A.Nop | A.Symbolic _ | A.Macro _ ->
               labels, rows in
         let labels, rows = List.fold_left
           (fun (labels, rows) pseudo -> instruction labels rows pseudo)
           ([], []) code in
-        (* Trailing labels have no instruction or static program-order index. *)
-        let rows = match labels with
-          | [] -> rows
-          | _ ->
-              Json.assoc
-                ["labels", Json.list (List.rev_map Json.string labels)] :: rows in
-        List.rev rows in
+        List.rev (flush_labels labels rows) in
       let program =
         List.map
           (fun (proc, code) ->
