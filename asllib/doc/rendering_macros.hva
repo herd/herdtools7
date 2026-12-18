@@ -1,4 +1,9 @@
 %%% HeVeA version of the LaTeX commands defined in rendering_macros.sty
+% HeVeA support for the same-named symbol macros.
+\newcommand{\DefineSpecSymbol}[2][0]{%
+  \newcommand\csname SpecSymbol@#2\endcsname[#1]}
+\newcommand{\SpecSymbol}[1]{\csname SpecSymbol@#1\endcsname}
+
 % For removing hypertarget when instructed by
 % \Render... commands optional argument.
 \def\@render@remove{remove_hypertargets}%
