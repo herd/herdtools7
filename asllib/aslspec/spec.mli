@@ -98,3 +98,16 @@ val filter_rule_for_path : Relation.t -> string -> Rule.t
     @raise [SpecError]
       if [path_str] is not a valid path through the cases of the rule for
       [relation]. *)
+
+val action_rule_for_variant : t -> TypeVariant.t -> Rule.judgment list
+(** [action_rule_for_variant spec variant] returns the checked judgments of the
+    action rule for grammar variant [variant]. Returns an empty list when its
+    nonterminal has no generated build rule.
+
+    For example, a variant labelled [Spec_Production_value_1] selects case
+    [Spec_case_1] of [Spec_Build_value], unless the production supplies an
+    explicit [@case] name. *)
+
+val has_build_rules : t -> Type.t -> bool
+(** [has_build_rules spec def] returns [true] if [def] is a grammar type with
+    generated build rules. *)

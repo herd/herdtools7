@@ -44,10 +44,6 @@ module Make (S : SPEC_VALUE) = struct
     (** [pp_definitions fmt] writes each symbol's macro definitions to [fmt],
         including the entry used by [\SpecSymbol]. *)
   end = struct
-    (* These LaTeX commands are provided by the ASLSpec package. *)
-    let spec_symbol_macro_name = "SpecSymbol"
-    let define_spec_symbol_macro_name = "DefineSpecSymbol"
-
     (** [compatibility_command node id] returns an optional command for existing
         LaTeX documents. For example, [E_Literal] gets [\ELiteral], forwarding
         to [\SpecSymbol{E_Literal}]. For [expr_1], it returns [None] because
@@ -315,14 +311,15 @@ module Make (S : SPEC_VALUE) = struct
       pp_print_text instantiated_prose_description
 
   let pp_relation_definition_macro fmt def =
-    fprintf fmt {|\DefineRelation{%s}{@.%a} %% EndDefineRelation|}
-      def.Relation.name pp_relation_definition def
+    fprintf fmt {|\%s{%s}{@.%a} %% End%s|} define_relation_macro_name
+      def.Relation.name pp_relation_definition def define_relation_macro_name
 
-  (** [pp_production fmt (term, layout)] renders a grammar production without
-      its label or binding names.
+  (** [pp_production ~bindings fmt (term, layout)] renders a grammar production
+      without its generated label. If [bindings] is true, the render includes
+      token payload and child result bindings.
 
       For example, [Production(A, B)] renders as [A B]. *)
-  let pp_production fmt (term, layout) =
+  let pp_production ~bindings fmt (term, layout) =
     let open Term in
     match term with
     | Tuple { label_opt = _; args } -> (
@@ -330,8 +327,9 @@ module Make (S : SPEC_VALUE) = struct
         | [] -> pp_macro fmt empty_sentence_macro_name
         | _ :: _ ->
             (* Ignore the tuple's label and print the symbols separated by spaces. *)
-            let pp_component fmt ((_, term), layout) =
-              pp_type_term fmt (term, layout)
+            let pp_component fmt (((_name, term), layout) as component) =
+              if bindings then pp_opt_named_type_term fmt component
+              else pp_type_term fmt (term, layout)
             in
             pp_aligned_elements
               ~pp_sep:(fun fmt () ->
@@ -341,9 +339,9 @@ module Make (S : SPEC_VALUE) = struct
     | ConstantsSet _ | Function _ ->
         pp_type_term fmt (term, layout)
 
-  (** [pp_variant fmt variant] renders [variant], showing only the components of
-      grammar productions. *)
-  let pp_variant fmt ({ TypeVariant.term; type_kind } as variant) =
+  (** [pp_variant ~bindings fmt variant] renders [variant], showing only the
+      components of grammar productions. [bindings] includes their bindings. *)
+  let pp_variant ~bindings fmt ({ TypeVariant.term; type_kind } as variant) =
     let layout =
       match TypeVariant.math_layout variant with
       | Some layout -> layout
@@ -351,7 +349,7 @@ module Make (S : SPEC_VALUE) = struct
     in
     match type_kind with
     | TypeKind_Generic | TypeKind_AST -> pp_type_term fmt (term, layout)
-    | TypeKind_Grammar _ -> pp_production fmt (term, layout)
+    | TypeKind_Grammar _ -> pp_production ~bindings fmt (term, layout)
 
   (** [pp_type fmt type_name] renders the type name [type_name] in the context
       of rendering a type definition, with special handling for types with
@@ -371,9 +369,12 @@ module Make (S : SPEC_VALUE) = struct
        Otherwise LaTeX compilation fails. *)
     fprintf fmt "%a%a" pp_type type_name pp_mathhypertarget hyperlink_target
 
-  (** [pp_variant_with_hypertarget fmt variant] renders the variant [variant]
-      along with its hypertarget. *)
-  let pp_variant_with_hypertarget fmt ({ TypeVariant.term } as variant) =
+  (** [pp_variant_with_hypertarget ~bindings fmt variant] renders [variant] and
+      its hypertarget. [bindings] includes token payload and child result
+      bindings. *)
+  let pp_variant_with_hypertarget ~bindings fmt
+      ({ TypeVariant.term } as variant) =
+    let pp_variant_with_bindings = pp_variant ~bindings in
     let variant_name_opt = variant_to_label_opt variant in
     let hyperlink_target_opt =
       Option.map SymbolMacros.hypertarget variant_name_opt
@@ -388,19 +389,30 @@ module Make (S : SPEC_VALUE) = struct
           (pp_print_option pp_mathhypertarget)
           hyperlink_target_opt
           (PP.pp_sep_list ~sep:"" pp_mathhypertarget)
-          field_hyperlink_targets pp_variant variant
+          field_hyperlink_targets pp_variant_with_bindings variant
     | _ ->
-        fprintf fmt "%a%a" pp_variant variant
+        fprintf fmt "%a%a" pp_variant_with_bindings variant
           (pp_print_option pp_mathhypertarget)
           hyperlink_target_opt
 
-  (** [pp_type_and_variants ~is_first ~is_last fmt (type_def, variants)] renders
-      the type definition [type_def] along with its list of variants [variants]
-      using the formatter [fmt]. The boolean flags [is_first] and [is_last]
-      indicate whether this is the first or last type in a list of types being
-      rendered. *)
-  let pp_type_and_variants ?(lhs_hypertargets = true) ?(is_first = true)
-      ?(is_last = true) fmt ({ Type.type_kind; Type.name }, variants) =
+  (** [pp_type_and_variants ?pp_action ~is_first ~is_last fmt (type_def,
+       variants)] renders the type definition [type_def] along with its list of
+      variants [variants] using the formatter [fmt]. The boolean flags
+      [is_first] and [is_last] indicate whether this is the first or last type
+      in a list of types being rendered. If supplied, [pp_action] adds bindings
+      and renders the action below each grammar production. *)
+  let pp_type_and_variants ?pp_action ?(lhs_hypertargets = true)
+      ?(is_first = true) ?(is_last = true) fmt
+      ({ Type.type_kind; Type.name }, variants) =
+    let pp_variant_with_action fmt variant =
+      pp_variant_with_hypertarget ~bindings:(Option.is_some pp_action) fmt
+        variant;
+      (* If an action printer is supplied, the action is rendered in the right column,
+         under the variant itself. *)
+      Option.iter
+        (fun render_action -> fprintf fmt {|\\@.\ & %a|} render_action variant)
+        pp_action
+    in
     let equality_symbol, join_symbol =
       match type_kind with
       | TypeKind_Grammar { is_inline } ->
@@ -427,7 +439,7 @@ module Make (S : SPEC_VALUE) = struct
     in
     let _first_line =
       fprintf fmt {|@.%a %a\ & %a|} pp_typename name pp_macro equality_symbol
-        pp_variant_with_hypertarget first_variant
+        pp_variant_with_action first_variant
     in
     let _add_latex_line_break_only_if_more_variants =
       if List.length variants > 1 then fprintf fmt {|\\@.|}
@@ -439,7 +451,7 @@ module Make (S : SPEC_VALUE) = struct
         (fun counter variant ->
           let () =
             fprintf fmt {|@[<h>%a\ & %a@]|} pp_macro join_symbol
-              pp_variant_with_hypertarget variant
+              pp_variant_with_action variant
           in
           let _add_latex_line_break_except_on_last_line =
             if counter < num_variants_tail - 1 then fprintf fmt {|\\@.|}
@@ -456,22 +468,23 @@ module Make (S : SPEC_VALUE) = struct
     let hyperlink_target = SymbolMacros.hypertarget name in
     fprintf fmt "%a$%a$" pp_texthypertarget hyperlink_target pp_type name
 
-  (** [pp_type_definition fmt def] renders the type definition [def] with the
-      formatter [fmt]. *)
-  let pp_type_definition fmt ({ Type.variants } as def) =
+  (** [pp_type_definition ?pp_action fmt def] renders the type definition [def]
+      with the formatter [fmt]. For grammar types, [pp_action] adds bindings and
+      the action for each production. *)
+  let pp_type_definition ?pp_action fmt ({ Type.variants } as def) =
     match variants with
     | [] ->
         (* A basic type like `typedef A` *)
         pp_basic_type fmt def
     | _ :: _ ->
         (* A complex type like `typedef A = V1 | ... | Vk` *)
-        pp_type_and_variants fmt (def, variants)
+        pp_type_and_variants ?pp_action fmt (def, variants)
 
-  (** [pp_type_definition_macro fmt def] registers the rendering of [def] using
-      [\DefineType]. *)
+  (** [pp_type_definition_macro fmt def] renders [def] using [\DefineType]. *)
   let pp_type_definition_macro fmt def =
-    fprintf fmt {|\DefineType{%s}{%a} %% EndDefineType|} def.Type.name
-      pp_type_definition def
+    fprintf fmt {|\%s{%s}{%a} %% End%s|} define_type_macro_name def.Type.name
+      (pp_type_definition ?pp_action:None)
+      def define_type_macro_name
 
   (** A module for rendering subsets of type definitions. *)
   module RenderTypeSubsets : sig
@@ -529,8 +542,8 @@ module Make (S : SPEC_VALUE) = struct
       pp_pointers ~lhs_hypertargets fmt pointers
 
     let pp_render_types_macro fmt def =
-      fprintf fmt {|\DefineRenderTypes{%s}{%a} %% EndDefineRenderTypes|}
-        def.TypesRender.name pp_render_types def
+      fprintf fmt {|\%s{%s}{%a} %% End%s|} define_render_types_macro_name
+        def.TypesRender.name pp_render_types def define_render_types_macro_name
   end
 
   (** A module for rendering rules that comprise relation definitions.*)
@@ -743,10 +756,19 @@ module Make (S : SPEC_VALUE) = struct
             (PP.pp_sep_list ~sep:", " pp_expr)
             terms_with_layouts
 
-    (** [pp_judgment fmt judgment] renders the judgment [judgment] with the
-        formatter [fmt]. *)
-    let pp_judgment fmt ({ Rule.expr } as judgment) =
+    (** [pp_judgment ~rhs_only fmt judgment] renders [judgment]. [rhs_only]
+        shows only the right side of a transition, for action results. *)
+    let pp_judgment ?(rhs_only = false) fmt ({ Rule.expr } as judgment) =
       let layout = Rule.judgment_layout judgment in
+      (* Handle [rhs_only]. *)
+      let expr, layout =
+        match expr with
+        | Expr.Transition { lhs; rhs } when rhs_only -> (
+            match apply_layout_to_list layout [ lhs; rhs ] with
+            | [ _; result ] -> result
+            | _ -> assert false)
+        | expr -> (expr, layout)
+      in
       (* The spaces are required to avoid weird LaTeX issues arising
          when several braces are adjacent. *)
       fprintf fmt " { %a } " pp_expr (expr, layout)
@@ -758,24 +780,38 @@ module Make (S : SPEC_VALUE) = struct
       | None -> ()
       | Some name -> fprintf fmt "[%s]" (StringOps.escape_underscores name)
 
-    let pp_math_expanded_rule fmt { ExpandRules.name_opt; judgments } =
+    (** [pp_math_rule_from_judgments ?name ~conclusion_rhs_only fmt judgments]
+        renders [judgments] as an inference rule with optional case name [name].
+        [conclusion_rhs_only] shows only the right side of the conclusion's
+        transition. *)
+    let pp_math_rule_from_judgments ?name ~conclusion_rhs_only fmt judgments =
+      let judgments =
+        List.filter
+          (fun { Rule.att } -> not (Attributes.has_flag AttributeKey.Hide att))
+          judgments
+      in
       let premises, conclusion = Utils.split_last judgments in
-      let pp_premise fmt premise = pp_judgment fmt premise in
-      let pp_conclusion fmt conclusion = pp_judgment fmt conclusion in
-      fprintf fmt {|\begin{mathpar}@.\inferrule%a{%a}{@.%a@.}@.\end{mathpar}|}
-        pp_case_name_opt name_opt
+      let pp_premise = pp_judgment ~rhs_only:false in
+      let pp_conclusion = pp_judgment ~rhs_only:conclusion_rhs_only in
+      fprintf fmt {|\inferrule%a{%a}{@.%a@.}|} pp_case_name_opt name
         (pp_print_list
          (* The quadruple backslash means the next premise definitely starts on a new line. *)
            ~pp_sep:(fun fmt () -> fprintf fmt {|\hva\\@.|})
            pp_premise)
         premises pp_conclusion conclusion
 
+    (** [pp_math_expanded_rule fmt rule] renders the expanded rule [rule]. *)
+    let pp_math_expanded_rule fmt { ExpandRules.name_opt; judgments } =
+      pp_math_rule_from_judgments ?name:name_opt ~conclusion_rhs_only:false fmt
+        judgments
+
     (** [pp_math_expanded_rules fmt expanded_rules] renders the list of expanded
         rules [expanded_rules] with the formatter [fmt]. *)
     let pp_math_expanded_rules fmt expanded_rules =
       pp_print_list
         ~pp_sep:(fun fmt () -> fprintf fmt "@.@.")
-        pp_math_expanded_rule fmt expanded_rules
+        (pp_mathpar pp_math_expanded_rule)
+        fmt expanded_rules
 
     (** [pp_render_rule fmt rule_render] renders the mathematical inference
         rules referenced by [rule_render] with the formatter [fmt]. *)
@@ -1276,15 +1312,15 @@ module Make (S : SPEC_VALUE) = struct
         [\DefineRule{name}{...}] around the rendering of the mathematical
         inference rules referenced by [def] with the formatter [fmt]. *)
     let pp_render_rule_macro fmt def =
-      fprintf fmt {|\DefineRule{%s}{@.%a@.} %% EndDefineRule|}
-        def.RuleRender.name pp_render_rule def
+      fprintf fmt {|\%s{%s}{@.%a@.} %% End%s|} define_rule_macro_name
+        def.RuleRender.name pp_render_rule def define_rule_macro_name
 
     (** [pp_render_rule_prose_macro fmt def] renders the LaTeX wrapper macro
         [\DefineProse{name}{...}] around the rendering of the prose description
         of the rules referenced by [def] with the formatter [fmt]. *)
     let pp_render_rule_prose_macro fmt def =
-      fprintf fmt {|\DefineProse{%s}{@.%a@.} %% EndDefineProse|}
-        def.RuleRender.name pp_render_rule_prose def
+      fprintf fmt {|\%s{%s}{@.%a@.} %% End%s|} define_prose_macro_name
+        def.RuleRender.name pp_render_rule_prose def define_prose_macro_name
 
     (** [pp_render_rule_math_and_prose_macros fmt def] renders both LaTeX
         wrapper macros for the rendering of the mathematical inference rules and
@@ -1295,6 +1331,25 @@ module Make (S : SPEC_VALUE) = struct
       fprintf fmt "@.@.";
       pp_render_rule_prose_macro fmt def
   end
+
+  (** [pp_nonterminal_with_actions fmt def] renders syntax and actions when
+      every production in the grammar type [def] has a generated build rule.
+      Requires [Spec.has_build_rules S.spec def] to be true. *)
+  let pp_nonterminal_with_actions fmt ({ Type.name } as def) =
+    let pp_action fmt variant =
+      let judgments = Spec.action_rule_for_variant S.spec variant in
+      pp_parenthesized Braces true
+        (fun fmt action_rule ->
+          fprintf fmt "@.  %a@. "
+            (RenderRule.pp_math_rule_from_judgments ?name:None
+               ~conclusion_rhs_only:true)
+            action_rule)
+        fmt judgments
+    in
+    fprintf fmt {|@.\%s{%s}{%a} %% End%s|} define_nonterminal_build_macro_name
+      (Grammar.nonterminal_name name)
+      (pp_type_definition ~pp_action)
+      def define_nonterminal_build_macro_name
 
   (** [pp_constant_definition_macro fmt def] renders the LaTeX wrapper macro
       [\DefineConstant{name}{...}] around the rendering of a constant definition
@@ -1317,8 +1372,9 @@ module Make (S : SPEC_VALUE) = struct
       [def] with the formatter [fmt].*)
   let pp_constant_definition_macro fmt ({ Constant.name } as def) =
     let hyperlink_target = SymbolMacros.hypertarget name in
-    fprintf fmt {|\DefineConstant{%s}{%a%a} %% EndDefineConstant|} name
+    fprintf fmt {|\%s{%s}{%a%a} %% End%s|} define_constant_macro_name name
       pp_texthypertarget hyperlink_target pp_constant_definition def
+      define_constant_macro_name
 
   (** [pp_elem fmt elem] renders an element of the specification. *)
   let pp_elem fmt = function
@@ -1332,7 +1388,12 @@ module Make (S : SPEC_VALUE) = struct
       element of the specification. *)
   let pp_elem_definition_macro fmt = function
     | Elem_Constant def -> pp_constant_definition_macro fmt def
-    | Elem_Type def -> pp_type_definition_macro fmt def
+    | Elem_Type def ->
+        (* rendering generic types, ASTs, and syntax-only macros. *)
+        pp_type_definition_macro fmt def;
+        (* rendering macros only for grammar types with syntax+action. *)
+        if Spec.has_build_rules S.spec def then
+          pp_nonterminal_with_actions fmt def
     | Elem_Relation def -> pp_relation_definition_macro fmt def
     | Elem_RenderTypes def -> RenderTypeSubsets.pp_render_types_macro fmt def
     | Elem_RenderRule def ->
