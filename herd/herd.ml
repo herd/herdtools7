@@ -555,6 +555,10 @@ let () =
     handle_help_or_return ();
     let current = ref 0 in
     Arg.parse_argv ~current Sys.argv (Arg.align options) get_cmd_arg usg_default;
+    if !dumpes && !output_format = PrettyConf.Json then begin
+      eprintf "Error: -dumpes true and -output-format json cannot be used together.\n";
+      exit 2
+    end
   with
   | Arg.Bad msg -> 
     begin
