@@ -1535,6 +1535,7 @@ module Make
         val do_write_tag : V.v -> V.v -> A.inst_instance_id -> unit M.t
         val lift_phy     : A.reg -> Tagcheck.access -> (Access.t -> V.v M.t -> 'a M.t) -> V.v M.t -> Annot.t -> A.inst_instance_id -> ((V.v * ipte) M.t -> V.v -> branch M.t) -> (V.v * ipte) M.t -> V.v -> branch M.t
         val lift_virt    : (Access.t -> V.v M.t -> 'a M.t) -> V.v M.t -> Tagcheck.access -> Annot.t -> A.inst_instance_id -> ('a M.t -> branch M.t) -> branch M.t
+        val lift_tagged  : Dir.dirn -> bool -> Annot.t -> A.inst_instance_id -> (Access.t -> V.v M.t -> B.t M.t) -> V.v M.t -> B.t M.t -> B.t M.t
       end = struct
 
         module Tagcheck : sig
@@ -1729,6 +1730,26 @@ module Make
                 M.para_bind_output_right (mm ma) (fun _ -> mfault ma) in
             delayed_check_tags a_virt None ma ii mok mno in
           M.delay_kont "MTE.lift_virt" ma do_lift_virt
+
+        (* Translate [ma], if the pte is tagged, execute the tagged func, otherwise untagged *)
+        let lift_tagged dir updatedb an ii memop ma untagged =
+          let mok mpte data_va =
+            (* We are required to translate the data VA to check the PTE is tagged        *)
+            (* Note that it is allowed for tag check ops to issue two data VA translation *)
+            M.delay_kont "lift_tagged" mpte (fun (_, ipte) mpte ->
+              let on_tagged = memop Access.PHY (get_oa data_va mpte) in
+              let on_untagged = mpte >>*= fun _ -> untagged in
+              M.choiceT ipte.tagged_v on_tagged on_untagged
+            )
+          in
+          (* Direct access needs to skip lift_kvm: Ideally we'd have used lift_memop but *)
+          (* this check needs access to ipte, hence keeping it at the lift_kvm level     *)
+          if kvm then
+            lift_kvm "lift_tagged" dir updatedb memop ma an ii mok Fun.id DISide.Data
+          else if pac then
+            lift_pac_virt (memop Access.VIR) ma dir an ii Fun.id DISide.Data
+          else
+            memop Access.VIR ma
       end
 
       let lift_morello mop perms ma mv dir an ii branch =
@@ -3615,24 +3636,35 @@ Arguments:
             M.bind_ctrldata (ma >>| mv) _do_ldg
           else
             ma >>| mv >>= _do_ldg in
-        lift_memop rn (MTE.Tagcheck.Direction Dir.R) false false
-          (fun ac ma mv -> do_ldg ac ma mv)
-        (to_perms "w" MachSize.S128) ma mv Annot.N ii
+
+        let memop ac ma = do_ldg ac ma mv in
+        let untagged =
+          (* Write a zero tag into the register before executing the next instr *)
+          let zero_tag = V.Val (Constant.Tag (Misc.tag_of_int 0)) in
+          let* v = mv in
+          let* v = M.op Op.SetTag v zero_tag in
+          write_reg rt v ii >>= fun _ -> B.nextT in
+        MTE.lift_tagged Dir.R false Annot.N ii memop ma untagged
 
       type double = Once|Twice
 
-      (* Applies a function 'store' once or twice, spanning over the granules *)
-      let store_granules d store a v = match d with
-        | Once -> store a v
+      (* Defers application of a function 'store' once or twice, spanning over the granules *)
+      let store_granules d store ma =
+        match d with
+        | Once -> store ma
         | Twice ->
-            (store a v >>|
-              (M.op1 (Op.AddK MachSize.granule_nbytes) a >>=
-              fun a -> store a v)) >>! ()
+            M.delay_kont "stg" ma (fun _ ma ->
+              let second_ma = ma >>= M.op1 (Op.AddK MachSize.granule_nbytes) in
+              M.delay_kont "stg" (store ma) (fun result first ->
+                match result with
+                (* A PE may issue these writes in parallel *)
+                | B.Next _ -> (first >>| store second_ma) >>= fun (_,result) -> M.unitT result
+                | _ -> first))
 
       (* Generic tag store operation *)
-      let do_store_tag_op d rn store ma mv ii =
+      let do_store_tag_one rn store ma mv ii =
         let mop ac ma mv =
-          let store a v = store_granules d (store ac) a v in
+          let store = store ac in
           if Access.is_physical ac then
             (* additional ctrl dep on address *)
             M.bind_ctrldata_data ma mv store
@@ -3661,25 +3693,36 @@ Arguments:
             )
           )
 
-      let do_stg d rt rn ii ma =
+      let do_stg d rt ii ma =
         let mv = read_reg_data rt ii >>= MTE.tag_extract in
-        let do_stg _ac a v =  M.op1 Op.TagLoc a >>= fun tag_addr -> MTE.do_write_tag tag_addr v ii in
-        do_store_tag_op d rn do_stg ma mv ii
+        let store a v = (M.op1 Op.TagLoc a) >>= fun tag_addr -> MTE.do_write_tag tag_addr v ii in
+        M.delay_kont "tag write" mv (fun _ mv ->
+          let memop ac ma =
+            (if Access.is_physical ac then
+               M.bind_ctrldata_data ma mv store
+             else
+               (ma >>| mv) >>= fun (a,v) -> store a v)
+            >>= B.next1T in
+          let store_one ma =
+            MTE.lift_tagged Dir.W true Annot.N ii memop ma B.nextT in
+          store_granules d store_one ma)
 
       let do_stz d rn ii ma =
+        let do_store_tag_op d rn store ma mv ii =
+          store_granules d (fun ma -> do_store_tag_one rn store ma mv ii) ma in
         let sz = MachSize.granule in
         let do_stz ac a v = do_write_mem sz Annot.N aexp ac a v ii in
         do_store_tag_op d rn do_stz (ma >>= loc_extract) mzero ii
 
       (* Tag store with optional write-back continuation *)
       let stg d rt rn k idx_mode ii =
-        with_tag_writeback rn k idx_mode ii (do_stg d rt rn ii)
+        with_tag_writeback rn k idx_mode ii (do_stg d rt ii)
 
       (* Tag store zeroed with optional write-back continuation *)
       let do_stzg d rt rn k idx_mode ii =
         let@ ma    = with_tag_writeback rn k idx_mode ii in
         let do_stz = do_stz d rn ii ma in
-        let do_stg = do_stg d rt rn ii ma in
+        let do_stg = do_stg d rt ii ma in
         if kvm then
           (* The two operations include their own translations, if
              there is a fault, it has to be ordered after any other
