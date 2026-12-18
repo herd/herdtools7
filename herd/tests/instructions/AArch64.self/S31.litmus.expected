@@ -1,0 +1,10 @@
+Test S31 Required
+States 1
+0:X2=1;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Condition forall (0:X2=1)
+Observation S31 Always 1 0
+Hash=11aac1bf27236e269f2d834cbc46b2b2
+
