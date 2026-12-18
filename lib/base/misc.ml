@@ -157,7 +157,6 @@ let to_c_name =
 (* Compatibility *)
 let find_opt = List.find_opt
 let filter_map = List.filter_map
-let split_on_char = String.split_on_char
 
 (********************)
 (* Position parsing *)
