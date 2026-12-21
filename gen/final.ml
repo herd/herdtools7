@@ -72,7 +72,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
       Code.proc -> C.A.arch_reg option -> C.C.node ->
       eventmap * fenv -> eventmap * fenv
 
-    include Fault.S with type loc_global := v and type fault_type := FaultType.No.t
+    include Fault.S with type loc_global := v and type fault_type := FaultType.AArch64.t
 
     type faults = FaultAtomSet.t
 
@@ -82,7 +82,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
     type final = prop ConstrGen.constr
 
-    type locations = (C.A.location, v, FaultType.No.t) LocationsItem.t
+    type locations = (C.A.location, v, FaultType.AArch64.t) LocationsItem.t
 
     val exists_condition : is_pos:bool -> fenv -> faults * faults -> final
     val forall_condition : C.C.event list list -> C.A.location C.C.EventMap.t -> faults * faults -> final
@@ -117,7 +117,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
     let show_in_cond n =
       match n.C.C.evt.C.C.dir,n.C.C.evt.C.C.check_fault with
       (* A faulting read produces no value, even with -nooptcond. *)
-      | Some Dir.R,Some (_,true) -> false
+      | Some Dir.R,Some {C.C.expected=true;_} -> false
       | _ ->
       if O.optcond then
         let valid_edge m =
@@ -254,7 +254,7 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
       let same_id_fault _ _ = assert false
 
-      module FaultType = FaultType.No
+      module FaultType = FaultType.AArch64
       type fault_type = FaultType.t
       let pp_fault_type = FaultType.pp
       let fault_type_compare = FaultType.compare
@@ -291,10 +291,10 @@ module Make : functor (O:Config) -> functor (C:ArchRun.S) ->
 
     open ConstrGen
 
-    type prop = (C.A.location, v, FaultType.No.t) ConstrGen.prop
+    type prop = (C.A.location, v, FaultType.AArch64.t) ConstrGen.prop
     type final = prop ConstrGen.constr
 
-    type locations = (C.A.location, v, FaultType.No.t) LocationsItem.t
+    type locations = (C.A.location, v, FaultType.AArch64.t) LocationsItem.t
 
     module Run = Run_gen.Make(O)(C)
 

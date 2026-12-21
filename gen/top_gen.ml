@@ -806,12 +806,12 @@ let opt_coherence = function
                (fun (positive_faults,negative_faults) node ->
                   let event = node.C.evt in
                   match event.C.check_fault,event.C.loc,event.C.bank with
-                  | Some (label,do_fault),Data loc,(Ord|CapaTag|CapaSeal) ->
+                  | Some {C.label; expected=do_fault; fault_type},Data loc,(Ord|CapaTag|CapaSeal) ->
                     let proc_num = event.C.proc in
                     (* No location and label information if we are in `async` *)
                     let fault =
-                      if do_async then ((proc_num,None),None,None)
-                      else ((proc_num,Some label),Some (F.S loc),None) in
+                      if do_async then ((proc_num,None),None,fault_type)
+                      else ((proc_num,Some label),Some (F.S loc),fault_type) in
                     if do_fault then
                       F.FaultAtomSet.add fault positive_faults,negative_faults
                     else
@@ -929,8 +929,8 @@ let opt_coherence = function
     type location = A.location
     let dump_location = A.pp_location
 
-    type fault_type = FaultType.No.t
-    let dump_fault_type = FaultType.No.pp
+    type fault_type = FaultType.AArch64.t
+    let dump_fault_type = FaultType.AArch64.pp
   end)
 
   let add_proc_to_prog prog =
