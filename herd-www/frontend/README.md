@@ -27,8 +27,8 @@ dependencies and outputs, which a later full-directory export would include.
 
 ## Requirements and installation
 
-Use Node.js 22 (22.14 or later) and npm 10 or newer. With nvm, `nvm use` selects
-Node.js 22 from `.nvmrc`.
+Use Node.js 26 (26.15 or later) and npm 10 or newer. With nvm, `nvm use` selects
+Node.js 26 from `.nvmrc`.
 
 From this directory:
 
@@ -108,7 +108,7 @@ public/
 └── weblib/
 ```
 
-For local development, select Node 22 and run this from the repository root:
+For local development, select Node 26 and run this from the repository root:
 
 ```bash
 opam exec -- make -C herd-www simulator-dev

@@ -35,12 +35,16 @@ vi.mock('../../../components/editorView', () => ({
     language,
     openFiles,
     selectedFile,
+    fileOptions,
+    displayFileOptions,
     setOpenFiles,
     setSelectedFile,
   }: {
     language: 'litmus' | 'cat';
     openFiles: openFiles;
     selectedFile: string;
+    fileOptions: MockSelectItem[];
+    displayFileOptions: boolean;
     setOpenFiles: (value: SetStateAction<openFiles>) => void;
     setSelectedFile: (value: SetStateAction<string>) => void;
   }) => {
@@ -51,6 +55,9 @@ vi.mock('../../../components/editorView', () => ({
       <div data-testid={`${language}-editor`}>
         <span data-testid={`selected-${language}`}>{selectedFile}</span>
         <pre data-testid={`files-${language}`}>{JSON.stringify(openFiles)}</pre>
+        <pre data-testid={`options-${language}`} data-visible={displayFileOptions}>
+          {JSON.stringify(fileOptions)}
+        </pre>
         <button
           type="button"
           data-testid={`add-${language}`}
@@ -234,6 +241,56 @@ describe('Default', () => {
       expect(window.location.search).toBe('?catalogue_directory=AArch64&cat=sc&test=MP');
       expect(component.getByText('Configuration').classList.contains('default__action-button-label')).toBe(true);
       expect(component.getByText('Run all tests').classList.contains('default__action-button-label')).toBe(true);
+    });
+  });
+
+  it.each([
+    {
+      name: 'retains earlier releases',
+      cats: ['cats/sc.cat', 'cats/sc-v00.cat', 'cats/ArmARM-N.a/sc.cat', 'cats/ArmARM-M.d/sc.cat'],
+      visible: ['cats/sc.cat', 'cats/ArmARM-M.d/sc.cat'],
+    },
+    {
+      name: 'keeps the canonical model accessible when it is the only choice',
+      cats: ['cats/sc.cat', 'cats/ArmARM-N.a/sc.cat'],
+      visible: ['cats/sc.cat'],
+    },
+  ])('filters picker choices while preserving a shared model alias: $name', async ({ cats, visible }) => {
+    window.history.replaceState({}, '', '/?cat=ArmARM-N.a%2Fsc&test=MP');
+    herdMocks.fetch_json.mockResolvedValue({
+      record: 'AArch64',
+      cats,
+      illustrative_tests: ['tests/MP.litmus'],
+      cfgs: ['cfgs/new-web.cfg'],
+    });
+
+    const component = render(<Default />);
+
+    await waitFor(() => {
+      expect(component.getByTestId('selected-cat').textContent).toBe('cats/ArmARM-N.a/sc.cat');
+      expect(herdMocks.fetch_raw).toHaveBeenCalledWith('catalogue/aarch64/cats/ArmARM-N.a/sc.cat');
+      expect(JSON.parse(component.getByTestId('options-cat').textContent!)).toEqual(
+        visible.map(value => ({ text: value, value })),
+      );
+      expect(component.getByTestId('options-cat').getAttribute('data-visible')).toBe('true');
+      expect(window.location.search).toContain('cat=ArmARM-N.a%2Fsc');
+    });
+  });
+
+  it('hides the model picker when only the default remains after filtering', async () => {
+    herdMocks.fetch_json.mockResolvedValue({
+      record: 'AArch64',
+      cats: ['cats/sc.cat', 'cats/sc-v00.cat', 'cats/ArmARM-N.a/sc.cat'],
+      illustrative_tests: ['tests/MP.litmus'],
+      cfgs: ['cfgs/new-web.cfg'],
+    });
+
+    const component = render(<Default />);
+
+    await waitFor(() => {
+      expect(component.getByTestId('selected-cat').textContent).toBe('cats/sc.cat');
+      expect(component.getByTestId('options-cat').textContent).toBe('[]');
+      expect(component.getByTestId('options-cat').getAttribute('data-visible')).toBe('false');
     });
   });
 
@@ -636,6 +693,8 @@ describe('Default', () => {
 
     await waitFor(() => expect(component.container.querySelector('#herdOutput')?.textContent).toContain('Ok'));
     expect(component.container.querySelector('#herdOutput')?.textContent).toBe('Ok\n');
+    expect(component.getByRole('heading', { name: 'Architecturally allowed executions' })).toBeTruthy();
+    expect(component.getByText('Review Herd output and generated architecturally allowed executions for the current run.')).toBeTruthy();
     expect(component.container.querySelectorAll('#outputImagesList > li')).toHaveLength(1);
     expect(component.container.querySelector('#outputImagesList > li')?.getAttribute('data-engine')).toBe('dot');
 

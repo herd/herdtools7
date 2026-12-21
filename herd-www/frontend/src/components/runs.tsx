@@ -61,7 +61,7 @@ function renderDisplayedRun(displayedRun: IRunWithResult) {
           <div className="run-output__panel-heading">
             <div>
               <span className="run-output__label">Visual output</span>
-              <h3>Event structures</h3>
+              <h3>Architecturally allowed executions</h3>
             </div>
             <span className="run-output__format">{displayedRun.output.eventStructures.length} generated</span>
           </div>

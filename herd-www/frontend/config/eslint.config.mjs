@@ -1,6 +1,7 @@
 import globals from 'globals';
 import { fileURLToPath } from "node:url";
 import eslint from "@eslint/js";
+import { fixupPluginRules } from "@eslint/compat";
 import eslintConfigPrettier from "eslint-config-prettier";
 import eslintInclusiveLanguage from "eslint-plugin-inclusive-language";
 import tseslint from "typescript-eslint";
@@ -31,7 +32,7 @@ export default tseslint.config(
     },
     {
         plugins: {
-            'inclusive-language': eslintInclusiveLanguage,
+            'inclusive-language': fixupPluginRules(eslintInclusiveLanguage),
         }
     },
     {

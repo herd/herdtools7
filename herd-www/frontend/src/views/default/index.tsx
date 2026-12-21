@@ -12,7 +12,7 @@ import { fetch_raw, fetch_json, jerdIt, jerdAsPromise } from '../../services/her
 
 import { useLocalStorageState } from '../../utils/localStorageState';
 import { getCatIncludeBase } from '../../utils/catIncludes';
-import { resolveCatSelections } from '../../utils/catSelections';
+import { getVisibleCatOptions, resolveCatSelections } from '../../utils/catSelections';
 
 import EditorView from '../../components/editorView';
 import History from '../../components/history';
@@ -807,6 +807,9 @@ function Workbench({ catalogueIndex }: { catalogueIndex: CatalogueIndex }) {
     );
   };
 
+  const visibleCatOptions = getVisibleCatOptions(cat_options ?? []);
+  const availableCatOptions = visibleCatOptions.filter((option) => !openCats[option.value]);
+
   return (
     <section className="default">
 
@@ -913,7 +916,7 @@ function Workbench({ catalogueIndex }: { catalogueIndex: CatalogueIndex }) {
                 title="Memory model"
                 description="Select or edit the model used to evaluate the test."
                 record={record}
-                fileOptions={cat_options?.filter((option) => { return !openCats[option.value]; })}
+                fileOptions={availableCatOptions}
                 fileTypes=".cat"
                 openFiles={openCats}
                 setOpenFiles={setOpenCats}
@@ -923,7 +926,7 @@ function Workbench({ catalogueIndex }: { catalogueIndex: CatalogueIndex }) {
                 handleError={handleError}
                 language='cat'
                 disabled={isLoading}
-                displayFileOptions={cat_options ? cat_options.length > 1 : false}
+                displayFileOptions={visibleCatOptions.length > 1 || availableCatOptions.length > 0}
               />
             </div>
 
@@ -935,7 +938,7 @@ function Workbench({ catalogueIndex }: { catalogueIndex: CatalogueIndex }) {
           <div>
             <span className="herd-eyebrow">Results</span>
             <h2 id="results-title">Simulation output</h2>
-            <p>Review Herd output and generated event structures for the current run.</p>
+            <p>Review Herd output and generated architecturally allowed executions for the current run.</p>
           </div>
           {displayedRun ? <span className="default__result-badge"><span className="fa-solid fa-check"></span> Run available</span> : null}
         </div>

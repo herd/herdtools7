@@ -12,13 +12,13 @@ Runtime builds need Git, Python 3.9+, rsync, OCaml >= 5.1.0, opam and
 dune >= 3.20.0 (required by js_of_ocaml >= 6.4.0), plus the remaining
 dependencies in `herd-www.opam`.
 
-Building the complete website also needs Node.js 22 (version 22.14 or later)
+Building the complete website also needs Node.js 26 (version 26.15 or later)
 and npm 10 or newer, installed separately from opam. Node.js runs the tools that
 build the browser interface; npm installs the JavaScript libraries they need.
 These tools are only needed on the build machine. The finished website consists
 of static files that can be copied to any web server.
-If you use the nvm Node.js version manager, select Node 22 with `nvm install 22`
-and `nvm use 22`.
+If you use the nvm Node.js version manager, select Node 26 with `nvm install 26`
+and `nvm use 26`.
 
 Install the OCaml dependencies once:
 

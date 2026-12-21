@@ -28,7 +28,7 @@ it("requires the token prefix in declarations and references", async () => {
 it("reserves resolved open-* selectors for approved hooks outside the adapter", async () => {
   const code = ".open-tabs {\n  &-list {\n    color: red;\n  }\n}\n";
   const shared = await lint(code);
-  expect(shared.results[0].warnings).toContainEqual(expect.objectContaining({ rule: "selector-class-pattern" }));
+  expect(shared.results[0].warnings).toContainEqual(expect.objectContaining({ rule: "scss/selector-class-pattern" }));
   expect(shared.errored).toBe(true);
   expect((await lint(code, "src/ui/open/styles.scss")).errored).toBe(false);
   expect((await lint(".open-button { color: red; }\n")).errored).toBe(false);

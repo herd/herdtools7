@@ -1,8 +1,8 @@
 import * as monaco from 'monaco-editor';
 
-import 'monaco-editor/esm/vs/editor/standalone/browser/iPadShowKeyboard/iPadShowKeyboard';
+import 'monaco-editor/features/iPadShowKeyboard/register';
 
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+import editorWorker from 'monaco-editor/editor/editor.worker?worker'
 
 import {loader} from '@monaco-editor/react';
 

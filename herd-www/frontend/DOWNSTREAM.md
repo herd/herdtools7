@@ -5,7 +5,7 @@ configuration, tests and lockfile. The consumer compiles this source with its ow
 UI/site adapters, styles, content and assets. The combined `www-frontend` archive
 also supplies the Herd browser runtime, including `jerd.js`, `catalogue/` and
 `weblib/`, so one download supplies both inputs. No runtime download runs during
-installation. Node 22.14+ within Node 22 and npm 10+ are required to build the UI.
+installation. Node 26.15+ within Node 26 and npm 10+ are required to build the UI.
 
 The archive is a development handoff. The frontend licence remains undecided and
 `package.json` remains private; this is not a public npm release. Its version and

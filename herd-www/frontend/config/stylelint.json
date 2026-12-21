@@ -1,9 +1,8 @@
 {
     "extends": "stylelint-config-standard-scss",
     "rules": {
-        "scss/at-import-no-partial-leading-underscore": null,
-        "scss/at-import-partial-extension": null,
         "scss/load-no-partial-leading-underscore": null,
+        "scss/load-partial-extension": null,
         "color-function-notation": null,
         "comment-empty-line-before": null,
         "comment-whitespace-inside": null,
@@ -16,7 +15,8 @@
             { "message": "Use --ui-* or --herd-* tokens" }
         ],
         "selector-type-no-unknown": [true, { "ignore": [] }],
-        "selector-class-pattern": [
+        "selector-class-pattern": null,
+        "scss/selector-class-pattern": [
             "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?(?:--[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?|(?:(?:lg|dark):)?u-[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[0-9]+|%)?)$",
             {
                 "resolveNestedSelectors": true,
@@ -29,7 +29,7 @@
         {
             "files": ["../src/*.scss", "../src/!(ui|editions)/**/*.scss"],
             "rules": {
-                "selector-class-pattern": [
+                "scss/selector-class-pattern": [
                     "^(?!open-(?!(?:button|select|dropdown|file-select|tabs|default-dropdown)$))(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?(?:--[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?|(?:(?:lg|dark):)?u-[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[0-9]+|%)?)$",
                     {
                         "resolveNestedSelectors": true,

@@ -12,7 +12,12 @@ export const defaultDismissOptions: NotificationComponentDismissOptions = {
   timeout: 5000,
 }
 
-function Notification({ data, interfaceDispatch, dismiss = defaultDismissOptions }: NotificationComponent): ReactElement {
+export const defaultErrorDismissOptions: NotificationComponentDismissOptions = {
+  enabled: false,
+  timeout: 60000,
+}
+
+function Notification({ data, interfaceDispatch, dismiss = data.type === NOTIFICATIONS_TYPE.ERROR ? defaultErrorDismissOptions : defaultDismissOptions }: NotificationComponent): ReactElement {
   useEffect(() => {
     if (!dismiss.enabled) {
       return;

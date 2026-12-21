@@ -1,7 +1,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { rollupVersion, version as viteVersion } from "vite";
+import { rolldownVersion, rollupVersion, version as viteVersion } from "vite";
 import { expect, it, vi } from "vitest";
 import config from "../vite.config";
 import { validateRuntime } from "../validateRuntime";
@@ -46,7 +46,7 @@ it.each([
     info: vi.fn(),
     warn: vi.fn(),
     error: (error) => { throw new Error(typeof error === "string" ? error : error.message); },
-    meta: { rollupVersion, viteVersion, watchMode: false },
+    meta: { rolldownVersion, rollupVersion, viteVersion, watchMode: false },
   }, template, { path: "/index.html", filename: "index.html" });
   if (typeof html !== "string") throw new Error("Expected rendered HTML");
 
