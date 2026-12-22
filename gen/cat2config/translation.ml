@@ -139,6 +139,10 @@ let filter_tedge sd ie src tgt tedge =
   in
   match tedge with
   | { head = Concrete _; _ } -> filter [ tedge ]
+  (* Only communication macros can describe external edges. *)
+  | { head = Macro name; _ }
+    when ie = Some Code.Ext && not (List.mem name [ "Rf"; "Fr"; "Co" ]) ->
+      []
   | { head = Macro name; _ } -> filter_macro sd ie src tgt tedge name
 
 (* Partial structures
