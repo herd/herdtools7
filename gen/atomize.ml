@@ -69,7 +69,7 @@ module Make (F:Fence.S)(A:Atom.S) =
           let r = String.index s ':' in
           let name  = String.sub s 0 r
           and es = String.sub s (r+1) (String.length s - (r+1)) in
-          let es = E.parse_edges es in
+          let es = Relax.parse_single_edges es in
           name,es
         with
         | Not_found | Invalid_argument _ ->
@@ -89,7 +89,7 @@ module Make (F:Fence.S)(A:Atom.S) =
         done with End_of_file -> ()
 
       let zyva_argv es =
-        let es = E.parse_edges es |> atomize in
+        let es = Relax.parse_single_edges es |> atomize in
         printf "%s\n" (pp_edges es)
 
       let zyva = function

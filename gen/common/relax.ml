@@ -46,6 +46,12 @@ module type S = sig
   val parse_expand_relaxs :
     ?ppo:((relax -> relax list -> relax list) -> relax list -> relax list)
         -> (string,string) Ast.t -> relax list
+  (* Parse aliases and wildcards, returning all expanded edge sequences. *)
+  val parse_edges :
+    ?ppo:((relax -> relax list -> relax list) -> relax list -> relax list)
+        -> string -> edge list list
+  (* For callers that require one expansion without cycle validation. *)
+  val parse_single_edges : string -> edge list
   val show : Config.show -> unit
 
   module MacroTable : sig
@@ -210,9 +216,7 @@ and type edge = E.edge
                 [] in
             add_legacy_syntax (sprintf "BCDp%s*W" (F.pp_dp dp)) choices
 
-          (* Add concrete fence cumulativity aliases for one fence.  These are
-             the historical fixed shapes: ABC uses RW, AC uses R*, and BC uses
-             *W, all for concrete Same/Diff locations. *)
+          (* Add concrete fence cumulativity aliases for one fence. *)
           let add_fence_cumulativity_aliases fe =
             (* Add one concrete fence cumulativity alias, for example
                `ACDMB.SYdRW = [Rfe,DMB.SYdRW]`. *)
@@ -269,15 +273,14 @@ and type edge = E.edge
               F.fold_cumul_fences
                 (fun fe k ->
                   add_fence_cumulativity_aliases fe ;
-                  if E.wildcard then add_fence_cumulativity_wildcard fe ;
+                  add_fence_cumulativity_wildcard fe ;
                   k)
                 () in
             (* Add dependency BC-cumulativity aliases.  Wildcard location
                aliases are added separately from concrete Same/Diff aliases. *)
             F.fold_dp
               (fun dpw k ->
-                if E.wildcard then
-                  add_bc_dp_cumulativity_alias_macro dpw ;
+                add_bc_dp_cumulativity_alias_macro dpw ;
                 Code.fold_sd
                   (fun sd k ->
                     add_bc_dp_cumulativity_alias dpw sd ;
@@ -297,12 +300,10 @@ and type edge = E.edge
                   (fun ie k -> [edge ie]::k)
                   []
                 |> add_legacy_syntax (sprintf "%s*" name) in
-              if E.wildcard then begin
-                add_ifetch_alias_macro "Iff" rf ;
-                add_ifetch_alias_macro "Irf" rf ;
-                add_ifetch_alias_macro "Fif" fr ;
-                add_ifetch_alias_macro "Ifr" fr
-              end ;
+              add_ifetch_alias_macro "Iff" rf ;
+              add_ifetch_alias_macro "Irf" rf ;
+              add_ifetch_alias_macro "Fif" fr ;
+              add_ifetch_alias_macro "Ifr" fr ;
               fold_ie
                 (fun ie () ->
                   add_ifetch_alias "Iff" rf ie ;
@@ -375,6 +376,7 @@ and type edge = E.edge
               ()
 
           let () =
+            (* Parsing accepts all syntax; E.wildcard only controls -show. *)
             (* Backward-compatible aliases for A-, B-, and AB-cumulativity candidates. *)
             add_cumulativity_macros () ;
             (* Backward-compatible aliases for instruction-fetch edges. *)
@@ -382,11 +384,11 @@ and type edge = E.edge
             (* Legacy edge-level aliases for relax parsing. *)
             add_edge_legacy_aliases () ;
             (* Edge-level wildcards for relax parsing. *)
-            if E.wildcard then add_edge_wildcards () ;
+            add_edge_wildcards () ;
             (* Legacy edge-level wildcards for relax parsing. *)
-            if E.wildcard then add_edge_legacy_wildcards () ;
+            add_edge_legacy_wildcards () ;
             (* Legacy wildcards for pre-defined edge sets. *)
-            if E.wildcard then add_predefined_legacy_syntax ()
+            add_predefined_legacy_syntax ()
         end
 
         let relax_to_sequence relax = match relax with
@@ -460,6 +462,14 @@ and type edge = E.edge
                      Warn.user_error
                        "predicate %s is only supported by diy7 search." pred)
 
+        let parse_edges ?ppo s =
+          parse_ast Parser.main s |> parse_expand_relaxs ?ppo
+
+        let parse_single_edges s =
+          match parse_edges s with
+          | [es] -> es
+          | _ -> Warn.user_error "Expected exactly one edge sequence: %s" s
+
         (* After wildcard and macro expansion, remove invalid relaxations
            whose adjacent concrete edges cannot appear consecutively.
            Pseudo-edges (annotations and insert edge) are ignored in the check.
@@ -520,7 +530,7 @@ and type edge = E.edge
             | elements -> printf "%s:\n%s\n" title elements ; in
           let show_edges () =
             pp_names "edges" E.fold_edge_lookup_table ;
-            pp_names "macros" MacroTable.fold_wildcard ; in
+            if E.wildcard then pp_names "macros" MacroTable.fold_wildcard ; in
           let show_legacy_syntax () =
             pp_names "legacy syntax (deprecated)"
                 MacroTable.fold_backward_compatibility; in

@@ -100,7 +100,35 @@ module Make(O:Config) (M:Builder.S) =
         dump_stdout t
 
 
-    module P = LineUtils.Make(M.E)
+    let valid_cycles = function
+      (* Keep the existing diagnostics for inputs without alternatives.
+         This also preserves the empty cycle used to select standard input. *)
+      | [_] as cycles -> cycles
+      | cycles ->
+          cycles
+          |> M.R.remove_invalid_relaxes
+          |> List.filter_map
+               (fun es ->
+                 try
+                   let es,_,_ = M.E.resolve_edges es |> M.C.make in
+                   Some es
+                 with Base.Misc.Fatal _ | Base.Misc.UserError _ -> None)
+          |> List.sort_uniq (List.compare M.E.compare)
+
+    let parse_cycle pp_rs =
+      let cycles =
+        Base.Misc.fold_cross
+          (List.map (M.R.parse_edges ~ppo:M.ppo) pp_rs)
+          (fun es k -> List.concat es::k) []
+        |> valid_cycles in
+      match cycles with
+      | [es] -> es
+      | _ -> Warn.user_error "`diyone7` only accepts exactly one input cycle."
+
+    module P = LineUtils.Make(struct
+      type edge = M.E.edge
+      let parse_edges s = parse_cycle [s]
+    end)
 
     let parse_line s = P.parse s
 
@@ -118,14 +146,7 @@ module Make(O:Config) (M:Builder.S) =
 (********)
     let do_zyva name_opt pp_rs =
       try begin
-        let parsed_cycle =
-          M.R.parse_sequence_ast Parser.main pp_rs
-          |> M.R.parse_expand_relaxs ~ppo:M.ppo in
-        let es =
-          match parsed_cycle with
-            | [x] -> x
-            | _ ->
-              Warn.user_error "`diyone7` only accepts exactly one input cycle." in
+        let es = parse_cycle pp_rs in
         if O.debug.Debug_gen.parser then
           Printf.eprintf
             "Parsed edges: %s\n" (M.E.pp_edges es) ;

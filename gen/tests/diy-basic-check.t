@@ -230,6 +230,13 @@ An invalid `diyone7` input that expands to several cycles
   $ diyone7 -arch AArch64 'PodWR|[Fre,PodWR]'
   diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
   [2]
+Wildcard inputs with zero or multiple valid cycles are rejected
+  $ diyone7 -arch AArch64 -metadata false -cycleonly true 'Pod*R Rfe PodWR Fre'
+  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  [2]
+  $ diyone7 -arch AArch64 -oneloc -metadata false -cycleonly true 'Po*WR Fre Po*WR Fre'
+  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  [2]
 Alignment filter behaviour between local `Pos**` and internal communication in `diy7` in `default` mode
   $ diy7 -arch AArch64 -filter-check Rfi DpAddrdW
   Sequence `Rfi` `DpAddrdW` passes the internal filter in mode `default`
@@ -592,3 +599,22 @@ An `ABC` relax macro unfolds before raw edge parsing
   Fre
   ***reject***
   
+
+`mexpand7` expands legacy aliases and preserves the input name and edge order
+  $ printf 'T: Wse PodWW Rfe PodRW\n' | mexpand7 -arch AArch64
+  T: Coe PodWW Rfe PodRW
+  $ printf 'T: Wsi WseLL DpdR DpdW CtrldR CtrldW FencedWW\n' | mexpand7 -arch AArch64
+  T: Coi CoeLL DpAddrdR DpDatadW DpCtrlIsbdR DpCtrldW DMB.SYdWW
+  $ printf 'T: Wsi Wse DpdR DpdW CtrldR CtrldW FencedWW\n' | mexpand7 -arch PPC
+  T: Coi Coe DpAddrdR DpDatadW DpCtrlIsyncdR DpCtrldW SyncdWW
+  $ printf 'T: ACDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: Rfe DMB.SYdRW PodRW
+  $ printf 'T: BCDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: DMB.SYdRW Rfe PodRW
+  $ printf 'T: ABCDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: Rfe DMB.SYdRW Rfe PodRW
+
+`mexpand7` rejects input with multiple expansions
+  $ printf 'T:Rf\n' | mexpand7 -arch AArch64
+  Fatal error: exception Base.Misc.UserError("Expected exactly one edge sequence: Rf")
+  [2]
