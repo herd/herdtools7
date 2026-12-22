@@ -869,12 +869,25 @@ let fold_tedges f r =
         f (pp_dp_macro dp sd e) choices k)
       k
 
-  let add_default_dp_wildcard tag dpo f k = match dpo with
-  | None -> k
-  | Some dp ->
-      add_dp_macros
-        (fun _dp sd d -> sprintf "%s%s%s" tag (pp_sd_macro sd) (pp_dir_macro d))
-        dp f k
+  let add_default_dp_wildcard tag read_default write_default f k =
+    fold_sd_extr_macros
+      (fun sd e choices k ->
+        (* Choose from the target as written, before expanding wildcards.
+           Historically, Dp** and Ctrl** selected the read default once and
+           then expanded to both R and W targets.  Thus, on AArch64, Ctrl**
+           includes CtrlIsb to writes, whereas Ctrl*W uses plain Ctrl (PPC
+           similarly uses CtrlIsync versus Ctrl).  Keep this distinction for
+           backward compatibility: only an explicit W selects the write default. *)
+        let dpo = match e with Some W -> write_default | Some R | None -> read_default in
+        let choices =
+          List.filter_map
+            (fun (sd,d) ->
+              Option.map (fun dp -> [plain_edge (Dp (dp,sd,Dir d))]) dpo)
+            choices in
+        match choices with
+        | [] -> k
+        | _ -> f (sprintf "%s%s%s" tag (pp_sd_macro sd) (pp_dir_macro e)) choices k)
+      k
 
   let add_default_dp_alias tag dpo sd d f k = match dpo with
   | None -> k
@@ -956,8 +969,8 @@ let fold_tedges f r =
     (* Ws is kept as a backward-compatible alias for Co. *)
     |> add_com "Ws" (fun ie -> Communication (Co,ie))
     (* Old default dependency wildcard syntax, for example Dp* and Ctrl*R. *)
-    |> add_default_dp_wildcard "Dp" F.ddr_default f
-    |> add_default_dp_wildcard "Ctrl" F.ctrlr_default f
+    |> add_default_dp_wildcard "Dp" F.ddr_default F.ddw_default f
+    |> add_default_dp_wildcard "Ctrl" F.ctrlr_default F.ctrlw_default f
     (* Old syntax for strong-fence wildcards, for example Fence***. *)
     |> add_strong_fence_wildcards f
 

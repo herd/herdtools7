@@ -273,9 +273,9 @@ Alignment filter behaviour between local `Pos**` and internal communication in `
   Sequence `DpAddrdW` `PosWW` passes the internal filter in mode `sc`
 
 Backward-compatible edge aliases are accepted by the edge parser
-  $ diy7 -arch AArch64 -relax 'Dp** Ctrl** DpData' -unfold-only 2>&1
+  $ diy7 -arch AArch64 -relax 'Dp** Ctrl**' -unfold-only 2>&1
   ***relax***
-  DpAddrsW DpAddrsR DpAddrdW DpAddrdR DpDatasW DpDatasR DpDatadW DpDatadR DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
   ***safe***
   
   ***reject***
@@ -287,6 +287,70 @@ Backward-compatible edge aliases are accepted by the edge parser
   
   ***reject***
   
+Legacy wildcard targets retain the read default, unlike explicit write targets
+  $ diy7 -arch AArch64 -relax 'Dp**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsyncsW DpCtrlIsyncsR DpCtrlIsyncdW DpCtrlIsyncdR
+  ***safe***
+  ***reject***
+
+Direction-specific defaults are retained by explicit legacy dependency targets
+  $ diy7 -arch AArch64 -relax 'Dp*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsR DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Dp*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpDatasW DpDatadW
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsbsR DpCtrlIsbdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlsW DpCtrldW
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsR DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpDatasW DpDatadW
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsyncsR DpCtrlIsyncdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlsW DpCtrldW
+  ***safe***
+  ***reject***
+
   $ diy7 -arch AArch64 -relax R -unfold-only 2>&1
   ***relax***
   Read
