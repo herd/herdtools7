@@ -44,8 +44,8 @@ let do_cu = Variant_gen.has Variant_gen.ConstrainedUnpredictable C.variant
 let has_pair_access =
   let open MachSize in
   match C.naturalsize with
-  | Word|Quad -> true
-  | Byte|Short|S128 -> false
+  | Word|Double -> true
+  | Byte|Short|Quad -> false
 
 
 open Code
@@ -723,7 +723,7 @@ end = struct
     let fold_size sz r =
       List.fold_right (fun o r -> f (sz,o) r) (get_off sz) r in
     r |> fold_size Byte |> fold_size Short |> fold_size Word
-      |> fold_size Quad |> fold_size S128
+      |> fold_size Double |> fold_size Quad
 
   let fold_accesses f r =
     let add_orders make r =
@@ -963,13 +963,13 @@ let is_ifetch = StructuredAtom.is_ifetch
 
    let pp_plain = StructuredAtom.pp StructuredAtom.plain
    let pair_opt_to_ld : [ld_pair_opt | st_pair_opt] -> ld_pair_opt = function
-     | `PaA when not (MachSize.equal C.naturalsize MachSize.Quad) ->
+     | `PaA when not (MachSize.equal C.naturalsize MachSize.Double) ->
         Warn.user_error "PaA (LDAP) requires a 64-bit type, such as -type int64_t"
      | `Pa -> `Pa | `PaN -> `PaN | `PaIQ -> `PaIQ | `PaA -> `PaA
      | `PaIL | `PaL -> assert false
 
    let pair_opt_to_st : [ld_pair_opt | st_pair_opt] -> st_pair_opt = function
-     | `PaL when not (MachSize.equal C.naturalsize MachSize.Quad) ->
+     | `PaL when not (MachSize.equal C.naturalsize MachSize.Double) ->
         Warn.user_error "PaL (STLP) requires a 64-bit type, such as -type int64_t"
      | `Pa -> `Pa | `PaN -> `PaN | `PaIL -> `PaIL | `PaL -> `PaL
      | `PaIQ | `PaA -> assert false

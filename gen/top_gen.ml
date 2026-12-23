@@ -771,7 +771,7 @@ let opt_coherence = function
           let globals = C.get_globals ~init:initial_values cycle in
           let global_typ =
             if do_morello
-            then TypBase.Std (TypBase.Unsigned,MachSize.S128)
+            then TypBase.Std (TypBase.Unsigned,MachSize.Quad)
             else O.typ in
           let global_typ = Typ global_typ in
           List.fold_left

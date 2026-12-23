@@ -59,8 +59,8 @@ module
       let unit64 mop sz =
         let open MachSize in
         match sz with
-        | S128 -> Warn.fatal "S128 size for RISCV"
-        | Quad -> M.unitT
+        | Quad -> Warn.fatal "Quad size for RISCV"
+        | Double -> M.unitT
         | sz -> mop sz
 
       let sxt_op = unit64 (fun sz -> M.op1 (Op.Sxt sz))
