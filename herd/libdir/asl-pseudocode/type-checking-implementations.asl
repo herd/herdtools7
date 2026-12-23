@@ -18,45 +18,6 @@ begin
   return FALSE;
 end;
 
-readonly func ImpDefBool(s: string) => boolean
-begin
-  return ARBITRARY: boolean;
-end;
-
-readonly func ImpDefInt(s: string) => integer
-begin
-  return ARBITRARY: integer;
-end;
-
-readonly func ImpDefBits{N}(s: string) => bits(N)
-begin
-  return ARBITRARY: bits(N);
-end;
-
-readonly func ImpDefBit(s: string) => bits(1)
-begin
-  return ImpDefBits{1}(s);
-end;
-
-readonly func ImpDefMemoryAttributes(s: string) => MemoryAttributes
-begin
-  return ARBITRARY: MemoryAttributes;
-end;
-
-type IMPLEMENTATION_DEFINED of exception {-};
-
-func ImpDef(s: string)
-begin
-  throw IMPLEMENTATION_DEFINED {-};
-end;
-
-type UNIMPLEMENTED of exception {-};
-
-noreturn func Unimplemented()
-begin
-  throw UNIMPLEMENTED {-};
-end;
-
 noreturn func ReservedEncoding()
 begin
   Unimplemented();
@@ -90,3 +51,9 @@ var EDPCSRhi: bits(32) {
 
 constant NUM_VMIDBITS = 16; /* Was the value before M.c */
 constant NUM_ASIDBITS = 16; /* Was the value before M.c */
+
+constant NUM_TRC_CLAIM_TAGS = 32;
+constant NUM_ERROR_RECORDS = 42;
+constant NUM_SCA_GRANULE_BYTES = 42;
+constant NUM_AMU_CG1_MONITORS = 4; // Needed for type-checking
+constant NUM_AMU_CG0_MONITORS = 4; // Needed for type-checking

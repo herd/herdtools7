@@ -764,7 +764,7 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
                   "n" ^= reg rn;
                   "tagchecked" ^= litb (rn <> SP);
                   "regsize" ^= variant v;
-                  "elsize" ^= variant v;
+                  "datasize" ^= variant v;
                   "acquire" ^= litb (rt <> ZR);
                 ] )
       | I_LDAR (v, ((XX | AX) as a), rt, rn) ->

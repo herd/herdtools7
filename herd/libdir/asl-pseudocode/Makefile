@@ -26,7 +26,7 @@ SYSREGS_NAME := $(SYSREGS_PREFIX)-$(ARCHITECTURE_RELEASE)
 SYSREGS_OFILE := system_registers.asl
 SYSREGS_TAR_GZ := $(SYSREGS_NAME).tar.gz
 
-FEATURES_NAME := $(FEATURES_PREFIX)-$(ARCHITECTURE_RELEASE)/Features.json
+FEATURES_NAME := Features.json
 FEATURES_OFILE := features.asl
 FEATURES_TAR_GZ := $(FEATURES_PREFIX)-$(ARCHITECTURE_RELEASE).tar.gz
 
@@ -131,8 +131,7 @@ just-build: a64 a32 regs features
 # edited by hand to include a field that is not supported by `bundler.py`.
 IGNORE_REGS := $\
 		ERRGSR<m>,$\
-		CNTVOFF<n>,$\
-		TRBMPAM_EL1
+		CNTVOFF<n>
 
 # The following registers are the ones for which we get an error of the form
 #   the type {REGISTER_NAME}_TYPE does not have field Foo.
@@ -140,6 +139,7 @@ IGNORE_REGS := $\
 ALLOW_CONDITIONAL_FIELDS_FOR := $\
 		CONTEXTIDR,$\
 		EDVIDSR,$\
+		EDPCSR,$\
 		MPAM0_EL1,$\
 		MPAM1_EL1,$\
 		MPAM2_EL2,$\
@@ -186,6 +186,7 @@ ALLOW_INCLUDED_FIELDS_FOR := $\
 		PAR,$\
 		RGSR_EL1,$\
 		TRBDEVID1,$\
+		TRBMPAM_EL1,$\
 		MPAMIDR_EL1
 
 # The following registers have names that clash with some declarations in
@@ -236,7 +237,7 @@ pmu_event_types.asl: shared_pseudocode.asl
 ASLREF := aslref
 
 .PHONY: type-check
-type-check: $(FEATURES_OFILE) all_system_registers.asl all_instructions.asl shared_pseudocode.asl type-checking-implementations.asl pmu_event_types.asl trbmpam_el1.asl
+type-check: $(FEATURES_OFILE) all_system_registers.asl all_instructions.asl shared_pseudocode.asl type-checking-implementations.asl pmu_event_types.asl
 	$(ASLREF) --no-exec --version-eac1 $^
 
 
