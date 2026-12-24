@@ -52,6 +52,12 @@ module type S = sig
         -> string -> edge list list
   (* For callers that require one expansion without cycle validation. *)
   val parse_single_edges : string -> edge list
+  (* Expand one cycle, resolving alternatives and requiring one valid result.
+     The caller supplies cycle validation; singleton inputs retain their
+     existing diagnostics by being returned without validation. *)
+  val parse_cycle :
+    ?ppo:((relax -> relax list -> relax list) -> relax list -> relax list)
+        -> (edge list -> edge list) -> string list -> edge list
   val show : Config.show -> unit
 
   module MacroTable : sig
@@ -502,6 +508,26 @@ and type edge = E.edge
                       (fun edge -> not (E.is_insert_store edge))
                       E.can_precede relax)
           |> List.sort_uniq compare
+
+        let parse_cycle ?ppo resolve inputs =
+          let cycles =
+            Base.Misc.fold_cross
+              (List.map (fun s -> parse_edges ?ppo s) inputs)
+              (fun es k -> List.concat es::k) [] in
+          let cycles = match cycles with
+            (* Also preserve the empty cycle used by diyone7 for standard input. *)
+            | [_] -> cycles
+            | cycles ->
+                cycles
+                |> remove_invalid_relaxes
+                |> List.filter_map
+                     (fun es ->
+                       try Some (resolve (E.resolve_edges es))
+                       with Base.Misc.Fatal _ | Base.Misc.UserError _ -> None)
+                |> List.sort_uniq (List.compare E.compare) in
+          match cycles with
+          | [es] -> es
+          | _ -> Warn.user_error "Expected exactly one valid input cycle."
 
         (* Print the syntax accepted by -list/-show.  Edge syntax is split
            between primitive edges, aliases and wildcards, matching the lookup

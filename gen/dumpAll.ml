@@ -202,7 +202,7 @@ module Make(Config:Config)(T:Builder.S)
         let cys =
           List.rev_map
             (fun cy ->
-              T.R.parse_single_edges cy
+              T.R.parse_cycle T.C.validate [cy]
               |> T.E.resolve_edges
               |> normalise)
             cys in

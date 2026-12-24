@@ -219,23 +219,23 @@ A C test for forall
   forall (true /\ ([x]=1 /\ ([y]=1 /\ (0:r0=1 /\ (1:r0=1 \/ 1:r0=0) \/ 0:r0=0 /\ (1:r0=1 \/ 1:r0=0)))))
 An invalid `diyone7` input that expands to several cycles
   $ diyone7 -arch AArch64 'PodWR|Fre'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 '[PodWR|Fre]'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 'PodWR?'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 'PodWR|[Fre,PodWR]'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
 Wildcard inputs with zero or multiple valid cycles are rejected
   $ diyone7 -arch AArch64 -metadata false -cycleonly true 'Pod*R Rfe PodWR Fre'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 -oneloc -metadata false -cycleonly true 'Po*WR Fre Po*WR Fre'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
 Alignment filter behaviour between local `Pos**` and internal communication in `diy7` in `default` mode
   $ diy7 -arch AArch64 -filter-check Rfi DpAddrdW
@@ -599,6 +599,26 @@ An `ABC` relax macro unfolds before raw edge parsing
   Fre
   ***reject***
   
+
+`norm7` resolves legacy wildcard aliases to the single valid cycle
+  $ norm7 -arch AArch64 'ACDMB.SYd*W Rfe PodRW'
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  $ norm7 -arch AArch64 'ABCDMB.SYd** PodRW'
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  $ norm7 -arch AArch64 'PodWR|PodRR' Fre 'PodWR|PodWW' Fre
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 'Po*WR Fre PodWR Fre'
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 '[PodWR|PodWR] Fre PodWR Fre'
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 'Pod*R Rfe PodWR Fre'
+  Expected exactly one valid input cycle.
+  [2]
+
+`classify7` resolves legacy wildcard cycles before normalisation
+  $ printf 'T: ACDMB.SYd*W Rfe PodRW\nU: ABCDMB.SYd** PodRW\n' | classify7 -arch AArch64 -diyone
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
 
 `mexpand7` expands legacy aliases and preserves the input name and edge order
   $ printf 'T: Wse PodWW Rfe PodRW\n' | mexpand7 -arch AArch64

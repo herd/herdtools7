@@ -100,30 +100,8 @@ module Make(O:Config) (M:Builder.S) =
         dump_stdout t
 
 
-    let valid_cycles = function
-      (* Keep the existing diagnostics for inputs without alternatives.
-         This also preserves the empty cycle used to select standard input. *)
-      | [_] as cycles -> cycles
-      | cycles ->
-          cycles
-          |> M.R.remove_invalid_relaxes
-          |> List.filter_map
-               (fun es ->
-                 try
-                   let es,_,_ = M.E.resolve_edges es |> M.C.make in
-                   Some es
-                 with Base.Misc.Fatal _ | Base.Misc.UserError _ -> None)
-          |> List.sort_uniq (List.compare M.E.compare)
-
     let parse_cycle pp_rs =
-      let cycles =
-        Base.Misc.fold_cross
-          (List.map (M.R.parse_edges ~ppo:M.ppo) pp_rs)
-          (fun es k -> List.concat es::k) []
-        |> valid_cycles in
-      match cycles with
-      | [es] -> es
-      | _ -> Warn.user_error "`diyone7` only accepts exactly one input cycle."
+      M.R.parse_cycle ~ppo:M.ppo M.C.validate pp_rs
 
     module P = LineUtils.Make(struct
       type edge = M.E.edge

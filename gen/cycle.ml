@@ -113,6 +113,10 @@ module type S = sig
 (* Resolve edge direction and build cycle *)
  val resolve_edges : edge list -> edge list * node
 
+(* Resolve directions and validate locations and cycle structure, without
+   assigning values or propagating faults. *)
+  val validate : edge list -> edge list
+
 (* Finish edge cycle, adding complete events, returns initial environment *)
   val finish : node -> node * Value.env
 
@@ -1342,8 +1346,7 @@ let set_dep_v nss =
 
 (* zyva... *)
 
-let finish n =
-  Label.reset ();
+let check_locations n =
   reset_variable_counter ();
 (* Set locations *)
   let sd,n =
@@ -1376,6 +1379,11 @@ let finish n =
   (* Check if the cycle is valid, function may fail hence
      terminate the program *)
   check_cycle n;
+  n
+
+let finish n =
+  Label.reset ();
+  let n = check_locations n in
 
   if O.debug.Debug_gen.cycle then begin
     eprintf "LOCATIONS\n" ;
@@ -1461,6 +1469,11 @@ let resolve_edges = function
       let c = remove_store c in
       set_dir c ;
       extract_edges c,c
+
+let validate es =
+  let es,c = resolve_edges es in
+  ignore (check_locations c);
+  es
 
 let make es =
   let es,c = resolve_edges es in
