@@ -61,6 +61,17 @@ let unexpected_grammar_binding loc name =
 let duplicate_grammar_binding loc name =
   spec_error loc @@ Format.asprintf "Duplicate binding of %s" name
 
+(** [duplicate_grammar_case loc nonterminal name] reports a repeated [@case]
+    name in [nonterminal] at [loc]. *)
+let duplicate_grammar_case loc nonterminal name =
+  spec_error loc
+  @@ Format.asprintf "Duplicate case %s in nonterminal %s." name nonterminal
+
+(** [cases_in_grammar_action loc] reports a case block in a grammar action. *)
+let cases_in_grammar_action loc =
+  spec_error loc
+    "Grammar actions cannot contain case blocks. Use a helper relation instead."
+
 (** [reserved_identifier loc ~prefix name] reports that [name] starts with a
     reserved [prefix] at source location [loc]. *)
 let reserved_identifier loc ~prefix name =

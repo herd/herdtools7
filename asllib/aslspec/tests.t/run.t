@@ -8,6 +8,19 @@
   $ aslspec expressions_correct.spec
   $ aslspec symbol_names.spec --render
 
+# Generated builders and action rendering support recursive calls, payloads and all action forms.
+  $ aslspec grammar_builders.spec --render
+
+# Grammar actions cannot contain case blocks.
+  $ aslspec grammar_action_cases.bad
+  Specification Error: grammar_action_cases.bad:2:23: Grammar actions cannot contain case blocks. Use a helper relation instead.
+  [1]
+
+# A build action must produce the declared result type.
+  $ aslspec grammar_build_output.bad
+  Specification Error: grammar_build_output.bad:4:32: The type Bool inferred for the output judgment child does not match any of the output types Z
+  [1]
+
 # Identifiers beginning with Spec_ are reserved.
   $ aslspec reserved_identifier.bad
   Syntax Error: reserved_identifier.bad:1:9: Identifier Spec_Custom uses the reserved prefix Spec_.

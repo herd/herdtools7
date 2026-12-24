@@ -286,8 +286,10 @@ Before processing, ASLSpec merges all grammar blocks from the input files into
 one grammar. Productions can therefore refer to tokens and nonterminals declared
 in any block.
 
-ASLSpec currently renders syntax. Result annotations and construction actions
-are parsed and pretty-printed, but are not yet checked.
+ASLSpec checks result annotations for unparameterised definitions and their
+construction actions when they do not use parameterised nonterminals. Empty
+definitions and definitions using parameterised nonterminals have signatures
+without rules.
 
 ## Tokens and nonterminals
 
@@ -376,7 +378,10 @@ grammar {
 ```
 
 Here `check_literal` is an ordinary relation defined elsewhere, and
-`@case checked` names the production.
+`@case checked` names the production. Case names must be unique within a
+nonterminal.
+
+Rule bodies cannot contain case blocks. Put branching in helper relations.
 
 ## Parameterised nonterminals
 
@@ -615,7 +620,7 @@ aslspec asl.spec --pp-final-spec > processed.txt
 ```
 
 For grammar inputs, `--pp-final-spec` also shows the generated token and parse-tree
-types. Their names use these prefixes:
+types and the supported build relations. Their names use these prefixes:
 
 1. `Spec_Nonterminal_` names generated parse-tree types, such as
    `Spec_Nonterminal_literal`.
@@ -624,6 +629,7 @@ types. Their names use these prefixes:
 3. `Spec_Production_` names generated production labels, such as
    `Spec_Production_literal_1`. Productions are numbered from one within each
    nonterminal definition.
+4. `Spec_Build_` names generated build relations, such as `Spec_Build_literal`.
 
 # Using definitions in LaTeX
 Running aslspec with `--render` writes a generated LaTeX file, named
@@ -650,8 +656,28 @@ Each kind of definition produces a render command:
 - A rule rendering definition `rr` produces `\RenderRule{rr}` and
   `\RenderProse{rr}`.
 
-For a grammar nonterminal, use `\RenderNonterminal{literal}`. Construction
-actions, production subsets, and grouped nonterminals are not yet rendered.
+For example, consider these grammar definitions:
+
+```
+ast literal = L_Int(value: Z);
+
+grammar {
+  %token <Z> INT_LIT
+
+  let value : literal := i=INT_LIT; < L_Int >
+  let atom : literal := v=value; { v }
+}
+```
+
+`\RenderNonterminal{value}` shows `value --> INT_LIT`, omitting the binding
+and action. `\RenderNonterminalBuild{value}` puts `i` above `INT_LIT` and
+`{ L_Int(i) }` below the production: `i` is the integer carried by the token.
+Similarly, `\RenderNonterminalBuild{atom}` puts `v` above `value` and `{ v }`
+below the production: `v` is the literal AST built from that child.
+
+Only premises written in the action are shown. This command requires generated
+build rules for all productions of the nonterminal. Production subsets and
+grouped nonterminals are not yet rendered.
 
 For example, a `.tex` file that has loaded the generated macros can use:
 
@@ -662,8 +688,9 @@ For example, a `.tex` file that has loaded the generated macros can use:
 \RenderRelation{annotate_expr}
 \RenderRule{annotate_expr_ELit}
 \RenderProse{annotate_expr_ELit}
-\RenderNonterminal{literal}
-\RenderNonterminal[remove_hypertargets]{literal}
+\RenderNonterminal{value}
+\RenderNonterminal[remove_hypertargets]{value}
+\RenderNonterminalBuild[remove_hypertargets]{value}
 ```
 
 When the ASL document macros are also loaded,
@@ -675,6 +702,7 @@ inference rule for the same rule-rendering name:
 ```
 
 The optional argument `[remove_hypertargets]` is supported by `\RenderType`,
-`\RenderTypes`, `\RenderConstant`, and `\RenderNonterminal`.
+`\RenderTypes`, `\RenderConstant`, `\RenderNonterminal`, and
+`\RenderNonterminalBuild`.
 It is not supported by `\RenderRule`,
 `\RenderProse`, or `\RenderRelation`.

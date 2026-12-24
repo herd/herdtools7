@@ -557,11 +557,7 @@ it must declare a new variable.
 \end{flalign*}
 
 \hypertarget{def-nslice}{}
-\begin{flalign*}
-\Nslice \derives \ & \Nexpr &\\
-              |\  & \Nexpr \parsesep \Tcolon \parsesep \Nexpr &\\
-              |\  & \Nexpr \parsesep \Tpluscolon \parsesep \Nexpr &
-\end{flalign*}
+\RenderNonterminal{slice}
 
 \hypertarget{def-nbitfields}{}
 \begin{flalign*}
@@ -608,6 +604,8 @@ it must declare a new variable.
 \end{flalign*}
 
 \hypertarget{def-nexpr}{}
+% Target for the partial expression declaration in syntax.spec.
+\hypertarget{type-Spec_Nonterminal_expr}{}
 \begin{flalign*}
 \Nexpr \derives\  & \Nvalue &\\
                     |\  & \Tidentifier &\\
