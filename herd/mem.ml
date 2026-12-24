@@ -726,7 +726,8 @@ module Make(C:Config) (S:Sem.Semantics) : S with module S = S	=
            let e = "Fault inside a fault handler" in
            EM.warncodeT e true
         | Some fh_code, false ->
-           add_code true fetch_proc proc env seen fh_code
+           (* The handler belongs to the executing thread, even after a cross-thread jump. *)
+           add_code true proc proc env seen fh_code
         | None, true ->
            EM.unitcodeT false
         | None, false ->
