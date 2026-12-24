@@ -63,12 +63,12 @@ For example, \listingref{NoEmptyBody} shows a subprogram declaration whose body 
 \Nrecurselimit   \derives \ & \Trecurselimit \parsesep \Nexpr &\\
 |\              & \emptysentence &\\
 \Nparamsopt \derives \ & \emptysentence &\\
-                   |\ & \Tlbrace \parsesep \ClistZero{\Nopttypedidentifier} \parsesep \Trbrace &\\
+                   |\ & \Tlbrace \parsesep \ClistOne{\Nopttypedidentifier} \parsesep \Trbrace &\\
 \Nopttypedidentifier \derives \ & \Tidentifier \parsesep \option{\Nasty} &\\
 \Nfuncargs          \derives \ & \Tlpar \parsesep \ClistZero{\Ntypedidentifier} \parsesep \Trpar &\\
 \Nreturntype        \derives \ & \Tarrow \parsesep \Nty &\\
 \Nfuncbody          \derives \ & \Tbegin \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon &\\
-\Nstmtlist \derives \ & \emptysentence \;|\; \Nstmtlist &\\
+\Nstmtlist \derives \ & \ListOne{\Nstmt} &\\
   \Naccessors \derives \ &
     \Nisreadonly \parsesep \Tgetter \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon \parsesep \\ & \wrappedline
     \Tsetter \parsesep \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon &\\
@@ -327,7 +327,7 @@ transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
 
 \begin{mathpar}
 \inferrule[non\_empty]{
-  \vparsednode = \Nparamsopt(\Tlbrace, \namednode{\ids}{\ClistZero{\Nopttypedidentifier}}, \Trbrace)\\
+  \vparsednode = \Nparamsopt(\Tlbrace, \namednode{\ids}{\ClistOne{\Nopttypedidentifier}}, \Trbrace)\\
   \buildclist[\Nopttypedidentifier](\ids) \astarrow \astversion{\ids}
 }{
   \buildparamsopt(\vparsednode) \astarrow
