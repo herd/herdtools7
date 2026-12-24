@@ -68,15 +68,17 @@ module Make(Co:Config)(F:Fence.S)(A:Atom.S) = struct
   module R = Relax.Make(F)(E)
   module N = Namer.Make(F)(A)(E)
   module Norm = Normaliser.Make(Co)(E)
+  module C = Cycle.Make(struct
+    include Co
+    let same_loc = false
+    let allow_back = false
+    let hexa = false
+  end)(E)
 
 
   let zyva relaxs =
     try
-      let parsed_relax = R.parse_expand_relaxs (R.parse_sequence_ast Parser.main relaxs) in
-      let es = match parsed_relax with
-        | [x] -> x
-        | _ ->
-          Warn.user_error "`norm7` only accepts exactly one input cycle." in
+      let es = R.parse_cycle C.validate relaxs in
       let base,es,_ = Norm.normalise_family (E.resolve_edges es) in
       let name =  N.mk_name base ?scope:None es in
       Printf.printf "%s: %s\n" name (E.pp_edges es)

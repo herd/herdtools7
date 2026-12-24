@@ -52,9 +52,19 @@ end
 
 module Make(Co:Config)(F:Fence.S)(A:Atom.S) = struct
   module E = Edge.Make(Edge.Config)(F)(A)
+  module R = Relax.Make(F)(E)
   module N = Namer.Make(F)(A)(E)
   module Norm = Normaliser.Make(Co)(E)
-  module P = LineUtils.Make(E)
+  module C = Cycle.Make(struct
+    include Edge.Config
+    let same_loc = false
+    let allow_back = false
+    let hexa = false
+  end)(E)
+  module P = LineUtils.Make(struct
+    type edge = E.edge
+    let parse_edges s = R.parse_cycle C.validate [s]
+  end)
 
   let parse_line s = P.parse s
 

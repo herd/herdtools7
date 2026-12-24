@@ -5,4 +5,9 @@
 
 (cram
  (package herdtools7)
- (deps %{bin:diy7} %{bin:diyone7}))
+ (deps
+  %{bin:diy7}
+  %{bin:diyone7}
+  %{bin:mexpand7}
+  %{bin:norm7}
+  %{bin:classify7}))

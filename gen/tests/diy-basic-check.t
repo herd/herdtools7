@@ -219,16 +219,23 @@ A C test for forall
   forall (true /\ ([x]=1 /\ ([y]=1 /\ (0:r0=1 /\ (1:r0=1 \/ 1:r0=0) \/ 0:r0=0 /\ (1:r0=1 \/ 1:r0=0)))))
 An invalid `diyone7` input that expands to several cycles
   $ diyone7 -arch AArch64 'PodWR|Fre'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 '[PodWR|Fre]'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 'PodWR?'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
   $ diyone7 -arch AArch64 'PodWR|[Fre,PodWR]'
-  diyone7: Fatal error: `diyone7` only accepts exactly one input cycle.
+  diyone7: Fatal error: Expected exactly one valid input cycle.
+  [2]
+Wildcard inputs with zero or multiple valid cycles are rejected
+  $ diyone7 -arch AArch64 -metadata false -cycleonly true 'Pod*R Rfe PodWR Fre'
+  diyone7: Fatal error: Expected exactly one valid input cycle.
+  [2]
+  $ diyone7 -arch AArch64 -oneloc -metadata false -cycleonly true 'Po*WR Fre Po*WR Fre'
+  diyone7: Fatal error: Expected exactly one valid input cycle.
   [2]
 Alignment filter behaviour between local `Pos**` and internal communication in `diy7` in `default` mode
   $ diy7 -arch AArch64 -filter-check Rfi DpAddrdW
@@ -273,9 +280,9 @@ Alignment filter behaviour between local `Pos**` and internal communication in `
   Sequence `DpAddrdW` `PosWW` passes the internal filter in mode `sc`
 
 Backward-compatible edge aliases are accepted by the edge parser
-  $ diy7 -arch AArch64 -relax 'Dp** Ctrl** DpData' -unfold-only 2>&1
+  $ diy7 -arch AArch64 -relax 'Dp** Ctrl**' -unfold-only 2>&1
   ***relax***
-  DpAddrsW DpAddrsR DpAddrdW DpAddrdR DpDatasW DpDatasR DpDatadW DpDatadR DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
   ***safe***
   
   ***reject***
@@ -287,6 +294,70 @@ Backward-compatible edge aliases are accepted by the edge parser
   
   ***reject***
   
+Legacy wildcard targets retain the read default, unlike explicit write targets
+  $ diy7 -arch AArch64 -relax 'Dp**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsbsW DpCtrlIsbsR DpCtrlIsbdW DpCtrlIsbdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsW DpAddrsR DpAddrdW DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl**' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsyncsW DpCtrlIsyncsR DpCtrlIsyncdW DpCtrlIsyncdR
+  ***safe***
+  ***reject***
+
+Direction-specific defaults are retained by explicit legacy dependency targets
+  $ diy7 -arch AArch64 -relax 'Dp*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsR DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Dp*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpDatasW DpDatadW
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsbsR DpCtrlIsbdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch AArch64 -relax 'Ctrl*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlsW DpCtrldW
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpAddrsR DpAddrdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Dp*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpDatasW DpDatadW
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl*R' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlIsyncsR DpCtrlIsyncdR
+  ***safe***
+  ***reject***
+  $ diy7 -arch PPC -relax 'Ctrl*W' -unfold-only 2>&1 | sed '/^$/d'
+  ***relax***
+  DpCtrlsW DpCtrldW
+  ***safe***
+  ***reject***
+
   $ diy7 -arch AArch64 -relax R -unfold-only 2>&1
   ***relax***
   Read
@@ -528,3 +599,42 @@ An `ABC` relax macro unfolds before raw edge parsing
   Fre
   ***reject***
   
+
+`norm7` resolves legacy wildcard aliases to the single valid cycle
+  $ norm7 -arch AArch64 'ACDMB.SYd*W Rfe PodRW'
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  $ norm7 -arch AArch64 'ABCDMB.SYd** PodRW'
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  $ norm7 -arch AArch64 'PodWR|PodRR' Fre 'PodWR|PodWW' Fre
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 'Po*WR Fre PodWR Fre'
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 '[PodWR|PodWR] Fre PodWR Fre'
+  SB: PodWR Fre PodWR Fre
+  $ norm7 -arch AArch64 'Pod*R Rfe PodWR Fre'
+  Expected exactly one valid input cycle.
+  [2]
+
+`classify7` resolves legacy wildcard cycles before normalisation
+  $ printf 'T: ACDMB.SYd*W Rfe PodRW\nU: ABCDMB.SYd** PodRW\n' | classify7 -arch AArch64 -diyone
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+  LB+dmb.sy+po: DMB.SYdRW Rfe PodRW Rfe
+
+`mexpand7` expands legacy aliases and preserves the input name and edge order
+  $ printf 'T: Wse PodWW Rfe PodRW\n' | mexpand7 -arch AArch64
+  T: Coe PodWW Rfe PodRW
+  $ printf 'T: Wsi WseLL DpdR DpdW CtrldR CtrldW FencedWW\n' | mexpand7 -arch AArch64
+  T: Coi CoeLL DpAddrdR DpDatadW DpCtrlIsbdR DpCtrldW DMB.SYdWW
+  $ printf 'T: Wsi Wse DpdR DpdW CtrldR CtrldW FencedWW\n' | mexpand7 -arch PPC
+  T: Coi Coe DpAddrdR DpDatadW DpCtrlIsyncdR DpCtrldW SyncdWW
+  $ printf 'T: ACDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: Rfe DMB.SYdRW PodRW
+  $ printf 'T: BCDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: DMB.SYdRW Rfe PodRW
+  $ printf 'T: ABCDMB.SYdRW PodRW\n' | mexpand7 -arch AArch64
+  T: Rfe DMB.SYdRW Rfe PodRW
+
+`mexpand7` rejects input with multiple expansions
+  $ printf 'T:Rf\n' | mexpand7 -arch AArch64
+  Fatal error: exception Base.Misc.UserError("Expected exactly one edge sequence: Rf")
+  [2]

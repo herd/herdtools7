@@ -28,6 +28,7 @@ let opts = [Util.arch_opt arch]
 module Make (F:Fence.S)(A:Atom.S) =
     struct
       module E = Edge.Make(Edge.Config)(F)(A)
+      module R = Relax.Make(F)(E)
 
       let is_atom es =
         List.exists
@@ -48,7 +49,7 @@ module Make (F:Fence.S)(A:Atom.S) =
           let r = String.index s ':' in
           let name  = String.sub s 0 r
           and es = String.sub s (r+1) (String.length s - (r+1)) in
-          let es = E.parse_edges es in
+          let es = R.parse_single_edges es in
           name,es
         with
         | Not_found | Invalid_argument _ ->

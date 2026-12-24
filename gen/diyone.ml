@@ -100,7 +100,13 @@ module Make(O:Config) (M:Builder.S) =
         dump_stdout t
 
 
-    module P = LineUtils.Make(M.E)
+    let parse_cycle pp_rs =
+      M.R.parse_cycle ~ppo:M.ppo M.C.validate pp_rs
+
+    module P = LineUtils.Make(struct
+      type edge = M.E.edge
+      let parse_edges s = parse_cycle [s]
+    end)
 
     let parse_line s = P.parse s
 
@@ -118,14 +124,7 @@ module Make(O:Config) (M:Builder.S) =
 (********)
     let do_zyva name_opt pp_rs =
       try begin
-        let parsed_cycle =
-          M.R.parse_sequence_ast Parser.main pp_rs
-          |> M.R.parse_expand_relaxs ~ppo:M.ppo in
-        let es =
-          match parsed_cycle with
-            | [x] -> x
-            | _ ->
-              Warn.user_error "`diyone7` only accepts exactly one input cycle." in
+        let es = parse_cycle pp_rs in
         if O.debug.Debug_gen.parser then
           Printf.eprintf
             "Parsed edges: %s\n" (M.E.pp_edges es) ;

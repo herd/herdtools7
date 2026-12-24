@@ -39,13 +39,14 @@ end
 
 module Make (Co:Config) (A:Arch_gen.S) = struct
   module E = Edge.Make(Edge.Config)(A)(A)
+  module R = Relax.Make(A)(E)
 
   let parse_line s =
     try
       let r = String.index s ':' in
       let name  = String.sub s 0 r
       and es = String.sub s (r+1) (String.length s - (r+1)) in
-      let es = E.parse_edges es in
+      let es = R.parse_single_edges es in
       name,es
     with
     | Not_found | Invalid_argument _ ->
@@ -56,8 +57,7 @@ module Make (Co:Config) (A:Arch_gen.S) = struct
       (fun k e ->
         match E.get_ie e with
         | Ext -> k+1
-        | Int -> k
-        | UnspecCom -> assert false)
+        | Int -> k)
       0 es
 
   let filter chan =

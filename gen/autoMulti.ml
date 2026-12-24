@@ -29,7 +29,7 @@ module Make(A:AutoArch.S) = struct
 
   let pp = R.pp_set_set
 
-  let interpret all o = R.relaxs_of all (A.E.parse_edges o.L.cycle)
+  let interpret all o = R.relaxs_of all (R.parse_single_edges o.L.cycle)
 
   let intest i = R.Set.unions (R.SetSet.elements i)
 

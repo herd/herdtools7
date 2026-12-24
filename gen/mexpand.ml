@@ -28,13 +28,14 @@ end
 
 module Make(Co:Config) (A:Arch_gen.S) = struct
   module E = Edge.Make(Edge.Config)(A)(A)
+  module R = Relax.Make(A)(E)
 
   let parse_line s =
     try
       let r = String.index s ':' in
       let name  = String.sub s 0 r
       and es = String.sub s (r+1) (String.length s - (r+1)) in
-      let es = E.parse_edges es in
+      let es = R.parse_single_edges es in
       name,es
     with
     | Not_found | Invalid_argument _ ->
