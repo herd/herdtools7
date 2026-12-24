@@ -62,8 +62,8 @@ let args_of_tuple id_to_defining_node label =
         "Expected labelled tuple type variant for label %s, found %a." label
         pp_definition_node node
 
-(** [math_macro_opt_for_node node] returns the optional math macro associated
-    with the definition node [node]. *)
+(** [math_macro_opt_for_node node] returns the command specified by [node]'s
+    [@math_macro] attribute, or [None] if the attribute is absent. *)
 let math_macro_opt_for_node = function
   | Node_Type def -> Type.math_macro def
   | Node_Relation def -> Relation.math_macro def
@@ -329,6 +329,11 @@ let defining_node_for_id self id =
   match defining_node_opt_for_id self id with
   | Some def -> def
   | None -> failwith ("Undefined element: " ^ id)
+
+let type_parameter_name_opt self type_name =
+  match defining_node_for_id self type_name with
+  | Node_Type { Type.param_opt = Some param } -> Some param
+  | _ -> None
 
 let relation_for_id self id =
   match defining_node_for_id self id with
