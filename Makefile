@@ -112,6 +112,28 @@ test.aarch64assumptions:
 		-assumptions-path ./tools/libdir/aarch64assumptions.cat
 	@ echo "cat2table AArch64 assumptions: OK"
 
+# HERDLIB takes precedence over -set-libdir, so unset it for historical models.
+.PHONY: test.herd.snapshots
+test.herd.snapshots: | build
+	@set -e; unset HERDLIB; \
+	check() { \
+		output=$$("$(HERD)" -exit true -set-libdir "$$snapshot" \
+			-model "$$snapshot/aarch64.cat" "readers-guide/litmus-tests/$$1.litmus"); \
+		if ! printf '%s\n' "$$output" | grep -Fq "Observation $$1 $$2 "; then \
+			echo "Expected $$1 $$2 in $$snapshot" >&2; \
+			printf '%s\n' "$$output" >&2; \
+			exit 1; \
+		fi; \
+	}; \
+	for snapshot in "$(HERD_LIB_DIR)"/aarch64/ArmARM-*; do \
+		test -f "$$snapshot/aarch64.cat" || { echo "Missing $$snapshot/aarch64.cat" >&2; exit 1; }; \
+		echo "Testing $$snapshot"; \
+		check MP Sometimes; \
+		check SB Sometimes; \
+		check coRR Never; \
+		check IRIW+dmb.lds Never; \
+	done
+
 test.herd.inst.ASL-pseudo-arch: NOHASH=-nohash
 test.herd.inst.ASL: NOHASH=-nohash
 

@@ -4,6 +4,9 @@
   + `make test`, "basic" test suite, peformed by CI for every push in PR's
   + `make test-local` subset of `make test` that should run without an
     Internet connection.
+  + `make test.herd.snapshots` checks MP, SB, coRR and IRIW+dmb.lds from the
+    Reader's Guide against each ArmARM snapshot in `herd/libdir/aarch64`.
+    This manual target runs independently of `make test` and PR CI.
   + `make cata-test` tests from the catalogue that run in decent time,
     included in `make test`.
   + `make cata-test-asl`, all ASL catalogue tests.
