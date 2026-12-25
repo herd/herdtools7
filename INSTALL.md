@@ -27,6 +27,10 @@ Requirements
 - logs
 - Python (version >= 3.9)
 
+Building the web interface additionally requires OCaml >= 5.1.0 and
+dune >= 3.20.0. The latter is required by js_of_ocaml >= 6.4.0.
+See [herd-www/README.md](herd-www/README.md) for web build instructions.
+
 We strongly recommend to have this base software installed through the opam
 package manager. This means an opam switch needs to be prepared before
 installing the dependencies of the project. For example:

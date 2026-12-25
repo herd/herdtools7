@@ -1,38 +1,40 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+"""Convert a repository catalogue shelf to browser JSON."""
 
-import importlib
+import argparse
 import json
 import os
-import sys
-from glob import glob
+from pathlib import Path
+import runpy
 
-def discover_release_cats():
-    """
-    Discover extra aarch64.cat files under:
-        cats/*/aarch64.cat
+from catalogue_metadata import shelf_defaults
 
-    Returns paths relative to the book directory, e.g.:
-        cats/ArmARM-L.b/aarch64.cat
-    """
-    matches = glob(os.path.join('cats', '*', 'aarch64.cat'))
-    # Normalize to forward slashes for JSON / browser use
-    return sorted(m.replace(os.sep, '/') for m in matches)
 
-def jsonify(fname):
-    m = importlib.import_module(fname)
+def read_shelf(path):
+    path = path.resolve()
+    previous = Path.cwd()
+    try:
+        # Some repository shelves discover tests with relative glob patterns.
+        os.chdir(path.parent)
+        values = runpy.run_path(str(path))
+    finally:
+        os.chdir(previous)
+    fields = ("record", "cats", "cfgs", "illustrative_tests", "bells", "compatibilities")
+    return {name: values[name] for name in fields if name in values}
 
-    base_cats = list(m.cats)
-    extra_cats = discover_release_cats()
 
-    j = json.dumps({
-        'record' : m.record,
-        'cats' : base_cats + extra_cats,
-        'illustrative_tests' : m.illustrative_tests,
-        'cfgs' : m.cfgs,
-        'bells' : m.bells if 'bells' in dir(m) else None,
-        'compatibilities' : m.compatibilities if 'compatibilities' in dir(m) else None,
-    })
-    print(j)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("shelf", type=Path, nargs="?", default=Path("shelf.py"))
+    args = parser.parse_args()
+    shelf = read_shelf(args.shelf)
+    shelf["cats"] = shelf["cats"] + sorted(
+        cat.relative_to(args.shelf.parent).as_posix()
+        for cat in args.shelf.parent.glob("cats/*/aarch64.cat")
+    )
+    shelf["defaults"] = shelf_defaults(shelf)
+    print(json.dumps(shelf))
+
 
 if __name__ == "__main__":
-    jsonify('shelf')
+    main()
