@@ -65,6 +65,7 @@ type 'aop op1 =
   | ArithRightShift of int
   | AddK of int
   | AndK of string
+  | ModK of int  (* Modulo k operation on a location *)
   | Mask of MachSize.sz
   | Sxt of MachSize.sz (* Sign extension *)
   | Rbit of MachSize.sz (* Reverse bits *)
@@ -73,6 +74,8 @@ type 'aop op1 =
   | RevBytes of MachSize.sz * MachSize.sz (* Reverse Bytes *)
   | TagLoc       (* Get tag memory location from location *)
   | CapaTagLoc
+  | TagValue     (* Extract numerical tag from a location *)
+  | TagFromValue (* Construct a tag from a numerical value *)
   | TagExtract   (* Extract tag from tagged location *)
   | LocExtract   (* Extract actual location from location *)
   | UnSetXBits of int * int

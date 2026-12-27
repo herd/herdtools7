@@ -1,0 +1,1 @@
+Warning: File "./herd/tests/instructions/AArch64.MTE/D004.litmus": Invalid offset for instruction ADDG. Immediate offset expected to be aligned to 16 and not exceeding 1008

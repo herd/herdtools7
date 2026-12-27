@@ -249,6 +249,14 @@ let addk = function
         (BV.to_z_unsigned bv |> Z.add (Z.of_int k) |> BV.of_z (BV.length bv))
 | s1 -> Warn.fatal "ASLScalar invalid op: %s addk" (pp false s1)
 
+let modk = function
+| S_Int i -> fun k -> S_Int (Z.(mod) i (Z.of_int k))
+| S_BitVector bv ->
+    fun k ->
+    S_BitVector
+      (BV.to_z_unsigned bv |> Z.(mod) (Z.of_int k) |> BV.of_z (BV.length bv))
+| s1 -> Warn.fatal "ASLScalar invalid op: %s modk" (pp false s1)
+
 let bit_at i1 = function
   | S_Int i2 ->
       let r = if Z.testbit i2 i1 then Z.one else Z.zero in

@@ -114,6 +114,7 @@ type 'aop op1 =
   | ArithRightShift of int
   | AddK of int
   | AndK of string
+  | ModK of int  (* Modulo k operation on a location *)
   | Mask of MachSize.sz
   | Sxt of MachSize.sz
   | Rbit of MachSize.sz
@@ -122,6 +123,8 @@ type 'aop op1 =
   | RevBytes of MachSize.sz * MachSize.sz
   | TagLoc       (* Get tag memory location from location *)
   | CapaTagLoc
+  | TagValue     (* Extract numerical tag from a location *)
+  | TagFromValue (* Construct a tag from a numerical value *)
   | TagExtract   (* Extract tag from tagged location *)
   | LocExtract   (* Extract actual location from location *)
   | UnSetXBits of int * int (* Unset x bits to the left from y*)
@@ -148,6 +151,7 @@ let pp_op1 hexa pp_aop o = match o with
 | ArithRightShift i -> sprintf ">>[%i]" i
 | AddK i  -> (if hexa then sprintf "+[0x%x]" else sprintf "+[%i]") i
 | AndK i  -> sprintf "&[%s]" i
+| ModK i  -> (if hexa then sprintf "%%[0x%x]" else sprintf "%%[%i]") i
 | Inv -> "~"
 | Abs -> "abs"
 | Mask sz  -> sprintf "mask%02i" (MachSize.nbits sz)
@@ -157,6 +161,8 @@ let pp_op1 hexa pp_aop o = match o with
    sprintf "rev-%02i-%02i" (MachSize.nbits csz) (MachSize.nbits sz)
 | TagLoc ->  "tagloc"
 | CapaTagLoc -> "capatagloc"
+| TagValue -> "tagvalue"
+| TagFromValue -> "tagfromvalue"
 | TagExtract -> "tagextract"
 | LocExtract -> "locextract"
 | UnSetXBits (nbBits, from) -> sprintf "unset %i bits to the left from %ith bit" nbBits from

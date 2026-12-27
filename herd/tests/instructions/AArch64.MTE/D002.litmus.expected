@@ -1,0 +1,11 @@
+Test D002 Required
+States 1
+0:X1=x:blue; 0:X2=x:black; 0:X3=x:white;
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Flag combining-vmsa-and-memtag-is-not-supported
+Condition forall (0:X1=x:blue /\ 0:X2=x:black /\ 0:X3=x:white)
+Observation D002 Always 1 0
+Hash=a6442466dd34d9036105abc601094bfa
+

@@ -27,6 +27,8 @@ let addk x k = match k with
   | 1 -> Int128.succ x
   | _ -> Int128.add x (Int128.of_int k)
 
+let modk x k = Int128.rem x (Int128.of_int k)
+
 let machsize = MachSize.S128
 let pp hexa v =
   Printf.sprintf "%s" (if hexa then (Int128.to_string_hex v) else (Int128.to_string v))

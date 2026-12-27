@@ -1,0 +1,11 @@
+Test D001 Required
+States 1
+0:X1=3; Fault(P0:L0,x:red,TagCheck);
+Ok
+Witnesses
+Positive: 1 Negative: 0
+Flag combining-vmsa-and-memtag-is-not-supported
+Condition forall (0:X1=3 /\ fault(P0:L0,x,TagCheck))
+Observation D001 Always 1 0
+Hash=37545ec794574fa59dccc85052107c70
+

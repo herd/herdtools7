@@ -66,6 +66,7 @@ module type S = sig
   val shift_right_arithmetic : t -> int -> t
   val bit_at : int -> t -> t
   val addk : t -> int -> t
+  val modk : t -> int -> t 
   val lt : t -> t -> bool
   val le : t -> t -> bool
   val mask : MachSize.sz -> t -> t
