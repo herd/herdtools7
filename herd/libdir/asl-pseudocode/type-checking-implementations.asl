@@ -52,8 +52,19 @@ var EDPCSRhi: bits(32) {
 constant NUM_VMIDBITS = 16; /* Was the value before M.c */
 constant NUM_ASIDBITS = 16; /* Was the value before M.c */
 
-constant NUM_TRC_CLAIM_TAGS = 32;
-constant NUM_ERROR_RECORDS = 42;
-constant NUM_SCA_GRANULE_BYTES = 42;
+var AMCG1IDR_COUNTER_MASK: integer = 0;
+var AMCG1IDR_OFFSET_MASK: integer = 0;
 constant NUM_AMU_CG1_MONITORS = 4; // Needed for type-checking
 constant NUM_AMU_CG0_MONITORS = 4; // Needed for type-checking
+constant NUM_TRC_CLAIM_TAGS: integer {0..31} = 12; // Random number
+constant NUM_CTX_CMPs = 42;
+var INDEX_MAX_CTX_CMP = 42;
+constant NUM_BREAKPOINTS = 43; // Needs to be bigger than INDEX_MAX_CTX_CMP in at least one assert in shared_pseudocode
+constant NUM_WATCHPOINTS = 42;
+constant NUM_ABL_CMPs = 42;
+constant NUM_ERROR_RECORDS = 42;
+constant NUM_SCA_GRANULE_BYTES = 42;
+
+
+// Introduced by us:
+config IGNORE_TRANSLATE_ADDRESS_ASSERTION: boolean = FALSE;

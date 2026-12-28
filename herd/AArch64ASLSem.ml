@@ -449,8 +449,10 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
               "let r = UInt(immr);\n\
                let s = UInt(imms);\n\
                var wmask : bits(datasize);\n\
-               var tmask : bits(datasize) ;\n\
-               (wmask,tmask) = DecodeBitMasks{datasize}(N, imms, immr, FALSE);"
+               var tmask : bits(datasize);\n\
+               var undef : boolean;\n\
+               (undef,wmask,tmask) = DecodeBitMasks{datasize}(N, imms, immr, FALSE);\n\
+               if undef then EndOfDecode(Decode_UNDEF); end;"
           in
           let fname =
             "dpimm/bitfield/" ^
@@ -895,6 +897,7 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
                   | `Pa | `PaN -> pass
                   | (`PaA) -> "acquire" ^= litb true
                   | (`PaIQ) -> "acqrel" ^= litb true);
+                "lscp" ^= litb true;
                 "rt_unknown" ^= litb false;
                 "wb_unknown" ^= litb false;
               ])
@@ -921,6 +924,7 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
                 "nontemporal" ^= litb (pa = `PaN);
                 "offset" ^= offset;
                 "tagchecked" ^= litb (wback || rn <> SP);
+                "lscp" ^= litb true;
                 (match pa with
                   | `Pa | `PaN -> pass
                   | (`PaL) -> "acquire" ^= litb true

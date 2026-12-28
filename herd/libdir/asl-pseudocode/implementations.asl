@@ -32,6 +32,7 @@ type MAIRType of MAIR_EL1_Type;
 type S2PIRType of S2PIR_EL2_Type;
 type S1PIRType of S2PIRType;
 type SCRType of SCR_Type;
+type SCTLRType of SCTLR_EL1_Type;
 
 // Our extractor for the system register types does not yet support those.
 type BRBINF_EL1_Type of bits(64);
@@ -350,3 +351,12 @@ end;
 // Not defined in the arm arm
 constant NUM_VMIDBITS = 16; /* Was the value before M.c */
 constant NUM_ASIDBITS = 16; /* Was the value before M.c */
+constant NUM_TRC_CLAIM_TAGS = 32; /* Random */
+
+// =============================================================================
+
+// Added by unpacking script to edit in place shared_pseudocode
+
+// We ignore the assertion at the beginning of TranslateAddress because herd
+// does not support it.
+config IGNORE_TRANSLATE_ADDRESS_ASSERTION: boolean = TRUE;
