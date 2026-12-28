@@ -1,5 +1,5 @@
-(* diyone7 -hexa -arch AArch64 -variant fullmixed -type uint64_t -metadata false -oneloc Q q0 PosRW Rfi *)
-AArch64 CoRW1+posq.q0q0-rfiq0q.q0
+(* diyone7 -hexa -arch AArch64 -variant fullmixed -type uint64_t -metadata false -oneloc Q d0 PosRW Rfi *)
+AArch64 CoRW1+posq.d0d0-rfid0q.d0
 Variant=mixed
 {
  uint64_t x=0;

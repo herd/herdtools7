@@ -1,5 +1,5 @@
-(* diyone7 -arch AArch64 -metadata false -type int64_t -obs local PodWW q8 Coe PodWR Fre *)
-AArch64 R+popq8+po
+(* diyone7 -arch AArch64 -metadata false -type int64_t -obs local PodWW d8 Coe PodWR Fre *)
+AArch64 R+popd8+po
 {
  int64_t x=0;
  int64_t y[2]={0,0};

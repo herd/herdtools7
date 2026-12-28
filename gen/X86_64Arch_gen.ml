@@ -81,12 +81,12 @@ module Make
       let fold_acc f k = f Atomic (f NonTemporal k)
 
       let apply_mix f acc m r = match acc,m with
-      | (NonTemporal,(None|Some ((MachSize.Quad|MachSize.Word),_)))
+      | (NonTemporal,(None|Some ((MachSize.Double|MachSize.Word),_)))
       | ((Plain|Atomic),_) ->
           f (acc,m) r
       |  (NonTemporal,Some ((MachSize.Short|MachSize.Byte),_))
         -> r
-      | (NonTemporal,Some (MachSize.S128,_)) -> assert false
+      | (NonTemporal,Some (MachSize.Quad,_)) -> assert false
 
       let fold_atom f r =
         let r = MixedImpl.fold_mixed (fun mix r -> f (Plain,Some mix) r) r in

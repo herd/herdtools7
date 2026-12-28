@@ -1,5 +1,5 @@
-(* diyone7 -arch AArch64 -metadata false -oneloc -type int64_t PosRW q8 Rfi *)
-AArch64 CoRW1+pospq8-rfiq8p
+(* diyone7 -arch AArch64 -metadata false -oneloc -type int64_t PosRW d8 Rfi *)
+AArch64 CoRW1+pospd8-rfid8p
 {
  int64_t x[2]={0,0};
  0:X0=x; int64_t 0:X1=0;
