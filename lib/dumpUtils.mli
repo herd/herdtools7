@@ -14,6 +14,10 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
+val dump_location_item :
+  ('loc -> string) -> ('v -> string) -> ('ftype -> string) ->
+  ('loc,'v,'ftype) LocationsItem.t -> string
+
 val dump_locations :
   ('loc -> string) -> ('v -> string) -> ('ftype -> string) ->
   ('loc ,'v,'ftype) LocationsItem.t list -> string

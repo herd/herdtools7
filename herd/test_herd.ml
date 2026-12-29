@@ -33,6 +33,7 @@ type
      size_env : 'size_env ; type_env : 'type_env ;
      filter : 'prop option ;
      cond : 'prop ConstrGen.constr ;
+     locations : MiscParser.locations ;
      flocs : 'loc ConstrGen.rloc list ;
      ffaults: 'fset;
      observed : 'locset ;
@@ -243,6 +244,7 @@ module Make(A:Arch_herd.S) =
 
     let build name t =
       check_post_condition_symbols_exist t ;
+      let locations = t.MiscParser.locations in
       let t = Alloc.allocate_regs t in
       let
           {MiscParser.init = init ;
@@ -309,6 +311,7 @@ module Make(A:Arch_herd.S) =
        init_state = init_state ;
        filter = filter ;
        cond = final ;
+       locations ;
        flocs = flocs ; ffaults;
        observed = observed ;
        displayed = displayed ;
@@ -345,6 +348,7 @@ module Make(A:Arch_herd.S) =
        type_env = A.type_env_empty ;
        filter = None ;
        cond = fake_constr ;
+       locations = [] ;
        flocs = [] ; ffaults = A.FaultAtomSet.empty;
        observed = A.RLocSet.empty;
        displayed = A.RLocSet.empty;

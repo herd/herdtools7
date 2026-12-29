@@ -92,6 +92,14 @@ module Make (C: Config) (A : S) = struct
     | CutOff msg -> Printf.sprintf "CutOff:%s" msg
     | NoAction -> ""
 
+  let pp_action_json = function
+    | Access (d, l, v, sz, _) -> Some (A.pp_access_json d l v sz)
+    | Fault _ -> Some (A.pp_action_kind "fault")
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Branching _ -> Some (A.pp_action_kind "branching")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+    | NoAction -> Some (A.pp_action_kind "no_action")
+
   let is_local = function
     | Access (_, A.Location_reg (_, r), _, _, _) -> A.is_local r
     | Access _|Fault _|Barrier _|Branching _|CutOff _|NoAction

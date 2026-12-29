@@ -80,6 +80,12 @@ end = struct
   | Commit -> "Commit"
   | CutOff msg -> "CutOff:" ^ msg
 
+  let pp_action_json = function
+    | Access (d,l,v,_,_,sz) -> Some (A.pp_access_json d l v sz)
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Commit -> Some (A.pp_action_kind "commit")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+
 (* Utility functions to pick out components *)
 
   let access_of _ = None

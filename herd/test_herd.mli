@@ -33,6 +33,7 @@ type
      init_state : 'state ; size_env : 'size_env ; type_env : 'type_env ;
      filter : 'prop option ;
      cond : 'prop ConstrGen.constr ;
+     locations : MiscParser.locations ;
      flocs : 'loc ConstrGen.rloc list ;
      ffaults : 'fset;
      observed : 'locset ;

@@ -1,0 +1,12 @@
+AArch64 S31
+(* P0 executes SVC in P1's code, then fetches its own handler.
+   X9 exports H so that the handler fetch must read from P0:H. *)
+{
+0:X8=P1:L0;
+0:X9=P0:H;
+}
+ P0     | P1          | P0.F         ;
+ BR X8  | B end       | H: MOV W2,#1 ;
+        | L0: SVC #0  |              ;
+        | end:        |              ;
+forall (0:X2=1)

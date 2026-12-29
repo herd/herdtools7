@@ -117,6 +117,17 @@ end = struct
         (V.pp_v v)
   | CutOff msg -> "CutOff:" ^ msg
 
+  let pp_action_json = function
+    | Access (d,l,v,_,_,sz) -> Some (A.pp_access_json d l v sz)
+    | Fence _ -> Some (A.pp_action_kind "fence")
+    | RMW _ -> Some (A.pp_action_kind "rmw")
+    | Lock _ -> Some (A.pp_action_kind "lock")
+    | Unlock _ -> Some (A.pp_action_kind "unlock")
+    | TryLock _ -> Some (A.pp_action_kind "try_lock")
+    | ReadLock _ -> Some (A.pp_action_kind "read_lock")
+    | SRCU _ -> Some (A.pp_action_kind "srcu")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+
 (* Utility functions to pick out components *)
 
   let access_of _ = None
@@ -256,7 +267,7 @@ end = struct
     | Fence _ -> true
     | _ -> false
 
-  let barrier_of _ = assert false
+  let barrier_of _ = None
 
   let same_barrier_id _ _ = assert false
 

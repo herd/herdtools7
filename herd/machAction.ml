@@ -189,6 +189,18 @@ end = struct
   | NoAction -> "Empty"
   | Arch a -> A.ArchAction.pp a
 
+  let pp_action_json = function
+    | Access (d,l,v,_,_,sz,_) -> Some (A.pp_access_json d l v sz)
+    | Barrier _ -> Some (A.pp_action_kind "barrier")
+    | Commit _ -> Some (A.pp_action_kind "commit")
+    | Amo _ -> Some (A.pp_action_kind "amo")
+    | Fault _ -> Some (A.pp_action_kind "fault")
+    | CutOff _ -> Some (A.pp_action_kind "cutoff")
+    | Inv _ -> Some (A.pp_action_kind "inv")
+    | CMO _ -> Some (A.pp_action_kind "cmo")
+    | NoAction -> Some (A.pp_action_kind "no_action")
+    | Arch _ -> Some (A.pp_action_kind "arch")
+
 (* Utility functions to pick out components *)
   let access_of = function
     | Access (_,_,_,_,_,_,ac) -> Some ac

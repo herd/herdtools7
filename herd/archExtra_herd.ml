@@ -131,6 +131,8 @@ module type S = sig
 
   val pp_global : global_loc -> string
   val pp_location_old : location -> string
+  val pp_action_kind : string -> Json.t
+  val pp_access_json : Dir.dirn -> location -> v -> MachSize.sz -> Json.t
 
   val symbol : location -> Constant.symbol option
   val offset : location -> int option
@@ -194,8 +196,9 @@ module type S = sig
     type_env -> FaultAtomSet.t ->
     (string -> string) -> final_state -> string
 
-  (* Set of final states *)
+  (* Sets and maps of final states *)
   module StateSet : MySet.S with type elt = final_state
+  module StateMap : MyMap.S with type key = final_state
 
 (*********)
 (* State *)
@@ -453,6 +456,16 @@ module Make(C:Config) (I:I) : S with module I = I
 (* This redefines pp_location from Base.Location.Make ... *)
       let pp_location = do_pp_location do_brackets
       and pp_location_old = do_pp_location Misc.identity
+
+      let pp_action_kind kind = Json.assoc ["kind", Json.string kind]
+
+      let pp_access_json dir loc value size =
+        Json.assoc
+          ["kind", Json.string "access";
+           "direction", Json.string (Dir.pp_dirn dir);
+           "location", Json.string (pp_location loc);
+           "size", Json.string (MachSize.pp size);
+           "value", Json.string (I.V.pp_v value)]
 
       let some_undetermined_vars_in_loc l =  match l with
       | Location_reg _ ->  false
@@ -1015,20 +1028,21 @@ module Make(C:Config) (I:I) : S with module I = I
           String.concat "" noflts ^
           pp_solver
 
-      module StateSet =
-        MySet.Make
-          (struct
-            type t = final_state
+      module FinalState = struct
+        type t = final_state
 
-            let compare (st1,flt1,solver1) (st2,flt2,solver2) =
-              match RState.compare I.V.compare st1 st2 with
-              | 0 -> begin
-                match FaultSet.compare flt1 flt2 with
-                | 0 -> I.CS.compare_solver_state solver1 solver2
-                | r -> r
-              end
-              | r -> r
-          end)
+        let compare (st1,flt1,solver1) (st2,flt2,solver2) =
+          match RState.compare I.V.compare st1 st2 with
+          | 0 -> begin
+            match FaultSet.compare flt1 flt2 with
+            | 0 -> I.CS.compare_solver_state solver1 solver2
+            | r -> r
+          end
+          | r -> r
+      end
+
+      module StateSet = MySet.Make(FinalState)
+      module StateMap = MyMap.Make(FinalState)
 
       module Mixed (SZ : ByteSize.S) = struct
 
