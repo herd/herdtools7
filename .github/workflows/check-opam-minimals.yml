@@ -5,13 +5,15 @@ on:
   pull_request:
     paths:
       - 'VERSION.txt'
-      - 'version-gen.sh'
-      # This workflow file
-      - '.github/workflows/check-opam-minimals.yml'
-      # Definition of herdtools project
-      - 'herdtools7.opam'
-      # Definition of aslref.opam
+      - 'dune'
+      - 'dune-project'
+      - 'herdtools7*.opam'
+      - 'asllib/dune'
       - 'asllib/dune-project'
+      - 'lib/dune'
+      - 'Makefile*'
+      - '.github/actions/setup-opam/**'
+      - '.github/workflows/check-opam-minimals.yml'
 
   # On demand
   workflow_dispatch:

@@ -27,14 +27,24 @@ build: [
     "herd/libdir/asl-pseudocode/SysReg_xml_A_profile_FAT-2026-06.tar.gz"
     "herd/libdir/asl-pseudocode/AARCHMRS_A_profile_FAT-2026-06.tar.gz"
   ] {herdtools7-asl-pseudocode:installed}
-  [make "build-release" "PREFIX=%{prefix}%" "J=%{jobs}%"]
+  [
+    "dune"
+    "build"
+    "-p"
+    "herdtools7,aslref"
+    "-j"
+    jobs
+    "herdtools7.install"
+    "@runtest" {with-test}
+  ]
+  ["dune" "install" "-p" name "--prefix" prefix "--create-install-files" name]
 ]
-install: [make "install-herdtools" "PREFIX=%{prefix}%"]
 # @todo Add "build-doc" field
 # @todo Add "build-test" field
 depends: [
   "ocaml" {>= "4.14.0"}
   "dune"  {>= "3.14.0" }
+  "dune-site" {>= "3.14.0"}
   "menhir" {>= "20231231"}
   "zarith" {>= "1.13"}
   "conf-which"
