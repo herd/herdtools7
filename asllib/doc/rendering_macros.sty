@@ -2,6 +2,33 @@
 %% Macros for defining and for rendering generated LaTeX elements
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% \DefineSpecSymbol[argument-count]{name}{content} registers content under name.
+%% name and content are required; argument-count is optional and defaults to 0.
+%% argument-count specifies how many parameters (#1, #2, ...) content uses.
+%% \SpecSymbol{name} takes one required argument: name.
+%%
+%% Without symbol arguments: \DefineSpecSymbol{Colour}{\Colour}
+%%                           \SpecSymbol{Colour} calls \Colour.
+%% With symbol arguments:    \DefineSpecSymbol{Tree}{\Tree}
+%%                           \SpecSymbol{Tree}{T} calls \Tree{T}.
+%% In the second form, T is consumed by \Tree, not by \SpecSymbol.
+%%
+%% The symbol name is an argument, so its spelling may include digits,
+%% underscores, and apostrophes, for example \SpecSymbol{hello_world2'}.
+\makeatletter
+\newcommand{\DefineSpecSymbol}[3][0]{%
+  \expandafter\newcommand\csname SpecSymbol@#2\endcsname[#1]{#3}%
+}
+\newcommand{\SpecSymbol}[1]{%
+  \@ifundefined{SpecSymbol@#1}{%
+    \PackageError{rendering_macros}{SpecSymbol '#1' is not defined! Use \string\DefineSpecSymbol\space to define it}{}%
+  }{%
+    \csname SpecSymbol@#1\endcsname%
+  }%
+}
+\makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% \DefineConstant{name}{content} - Define a macro for later rendering constants
 %% \RenderConstant{name} - Render the defined constant
 \makeatletter

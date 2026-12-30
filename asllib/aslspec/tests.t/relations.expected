@@ -6,60 +6,115 @@
 % Macros for symbols
 % ------------------
 
-\newcommand\Int[0]{ \hyperlink{ast-Int}{\textsc{Int}} } % Generated from Int
-\newcommand\Num[0]{ \hyperlink{type-Num}{\textsf{Num}} } % Generated from Num
-\newcommand\Number[0]{ \hyperlink{ast-Number}{\textsc{Number}} } % Generated from Number
-\newcommand\Plus[0]{ \hyperlink{ast-Plus}{\textsc{Plus}} } % Generated from Plus
-\newcommand\String[0]{ \hyperlink{ast-String}{\textsc{String}} } % Generated from String
-\newcommand\annotateexpr[0]{ \hyperlink{relation-annotateexpr}{\textit{annotate\_expr}} } % Generated from annotate_expr
-\newcommand\annotateplus[0]{ \hyperlink{relation-annotateplus}{\textit{annotate\_plus}} } % Generated from annotate_plus
-\newcommand\evalplus[0]{ \hyperlink{relation-evalplus}{\textit{eval\_plus}} } % Generated from eval_plus
-\newcommand\expr[0]{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
-\newcommand\none[0]{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
-\newcommand\type[0]{ \hyperlink{ast-type}{\textsf{type}} } % Generated from type
-\newcommand\typeerror[0]{ \hyperlink{type-typeerror}{\textsf{type\_error}} } % Generated from type_error
+\DefineSpecSymbol[0]{ASTLabels}{\ASTLabels} % Generated from ASTLabels
+\DefineSpecSymbol[0]{Bool}{\Bool} % Generated from Bool
+\DefineSpecSymbol[0]{False}{\False} % Generated from False
+\DefineSpecSymbol[0]{Int}{ \hyperlink{ast-Int}{\textsc{Int}} } % Generated from Int
+\newcommand\Int{\SpecSymbol{Int}} % Keeping compatibility command from Int
+\DefineSpecSymbol[0]{N}{\N} % Generated from N
+\DefineSpecSymbol[0]{Num}{ \hyperlink{type-Num}{\textsf{Num}} } % Generated from Num
+\newcommand\Num{\SpecSymbol{Num}} % Keeping compatibility command from Num
+\DefineSpecSymbol[0]{Number}{ \hyperlink{ast-Number}{\textsc{Number}} } % Generated from Number
+\newcommand\Number{\SpecSymbol{Number}} % Keeping compatibility command from Number
+\DefineSpecSymbol[0]{Plus}{ \hyperlink{ast-Plus}{\textsc{Plus}} } % Generated from Plus
+\newcommand\Plus{\SpecSymbol{Plus}} % Keeping compatibility command from Plus
+\DefineSpecSymbol[0]{Q}{\Q} % Generated from Q
+\DefineSpecSymbol[0]{String}{ \hyperlink{ast-String}{\textsc{String}} } % Generated from String
+\newcommand\String{\SpecSymbol{String}} % Keeping compatibility command from String
+\DefineSpecSymbol[0]{True}{\True} % Generated from True
+\DefineSpecSymbol[0]{Z}{\Z} % Generated from Z
+\DefineSpecSymbol[0]{and}{\land} % Generated from and
+\DefineSpecSymbol[0]{annotate_expr}{ \hyperlink{relation-annotate_expr}{\textit{annotate\_expr}} } % Generated from annotate_expr
+\newcommand\annotateexpr{\SpecSymbol{annotate_expr}} % Keeping compatibility command from annotate_expr
+\DefineSpecSymbol[0]{annotate_plus}{ \hyperlink{relation-annotate_plus}{\textit{annotate\_plus}} } % Generated from annotate_plus
+\newcommand\annotateplus{\SpecSymbol{annotate_plus}} % Keeping compatibility command from annotate_plus
+\DefineSpecSymbol[0]{assign}{\eqdef} % Generated from assign
+\DefineSpecSymbol[0]{binary_and}{\land} % Generated from binary_and
+\DefineSpecSymbol[0]{binary_or}{\lor} % Generated from binary_or
+\DefineSpecSymbol[0]{cond_case}{\condcase} % Generated from cond_case
+\DefineSpecSymbol[0]{cond_op}{\condop} % Generated from cond_op
+\DefineSpecSymbol[0]{empty_list}{\emptylist} % Generated from empty_list
+\DefineSpecSymbol[0]{empty_set}{\emptyset} % Generated from empty_set
+\DefineSpecSymbol[0]{equal}{\equal} % Generated from equal
+\DefineSpecSymbol[0]{eval_plus}{ \hyperlink{relation-eval_plus}{\textit{eval\_plus}} } % Generated from eval_plus
+\newcommand\evalplus{\SpecSymbol{eval_plus}} % Keeping compatibility command from eval_plus
+\DefineSpecSymbol[0]{exists}{\existsop} % Generated from exists
+\DefineSpecSymbol[0]{expr}{ \hyperlink{ast-expr}{\textsf{expr}} } % Generated from expr
+\newcommand\expr{\SpecSymbol{expr}} % Keeping compatibility command from expr
+\DefineSpecSymbol[0]{forall}{\forallop} % Generated from forall
+\DefineSpecSymbol[0]{greater_or_equal}{\greaterorequal} % Generated from greater_or_equal
+\DefineSpecSymbol[0]{greater_than}{\greaterthan} % Generated from greater_than
+\DefineSpecSymbol[0]{if_then_else}{\ifthenelseop} % Generated from if_then_else
+\DefineSpecSymbol[0]{iff}{\IFF} % Generated from iff
+\DefineSpecSymbol[0]{implies}{\implies} % Generated from implies
+\DefineSpecSymbol[0]{is_integer}{\isintegerop} % Generated from is_integer
+\DefineSpecSymbol[0]{is_not_integer}{\isnotintegerop} % Generated from is_not_integer
+\DefineSpecSymbol[0]{less_or_equal}{\lessorequal} % Generated from less_or_equal
+\DefineSpecSymbol[0]{less_than}{\lessthan} % Generated from less_than
+\DefineSpecSymbol[0]{list_and}{\listand} % Generated from list_and
+\DefineSpecSymbol[0]{list_exists}{\listexists} % Generated from list_exists
+\DefineSpecSymbol[0]{list_forall}{\listforall} % Generated from list_forall
+\DefineSpecSymbol[0]{list_or}{\listor} % Generated from list_or
+\DefineSpecSymbol[0]{none}{ \hyperlink{constant-none}{\textsf{none}} } % Generated from none
+\newcommand\none{\SpecSymbol{none}} % Keeping compatibility command from none
+\DefineSpecSymbol[0]{not}{\opnot} % Generated from not
+\DefineSpecSymbol[0]{not_equal}{\notequal} % Generated from not_equal
+\DefineSpecSymbol[0]{not_single}{\opnotvar} % Generated from not_single
+\DefineSpecSymbol[0]{num_divide}{\numdivide} % Generated from num_divide
+\DefineSpecSymbol[0]{num_exponent}{\numexponent} % Generated from num_exponent
+\DefineSpecSymbol[0]{num_minus}{\numminus} % Generated from num_minus
+\DefineSpecSymbol[0]{num_negate}{\numnegate} % Generated from num_negate
+\DefineSpecSymbol[0]{num_plus}{\numplus} % Generated from num_plus
+\DefineSpecSymbol[0]{num_times}{\numtimes} % Generated from num_times
+\DefineSpecSymbol[0]{or}{\lor} % Generated from or
+\DefineSpecSymbol[0]{reverse_assign}{\reverseeqdef} % Generated from reverse_assign
+\DefineSpecSymbol[0]{some}{\some} % Generated from some
+\DefineSpecSymbol[0]{type}{ \hyperlink{ast-type}{\textsf{type}} } % Generated from type
+\newcommand\type{\SpecSymbol{type}} % Keeping compatibility command from type
+\DefineSpecSymbol[0]{type_error}{ \hyperlink{type-type_error}{\textsf{type\_error}} } % Generated from type_error
+\newcommand\typeerror{\SpecSymbol{type_error}} % Keeping compatibility command from type_error
 
 % -------------------
 % Macros for elements
 % -------------------
 
-\DefineConstant{none}{\texthypertarget{constant-none}$\none$} % EndDefineConstant
+\DefineConstant{none}{\texthypertarget{constant-none}$\SpecSymbol{none}$} % EndDefineConstant
 
-\DefineConstant{empty_set}{\texthypertarget{constant-emptyset}$\emptyset$} % EndDefineConstant
+\DefineConstant{empty_set}{\texthypertarget{constant-empty_set}$\SpecSymbol{empty_set}$} % EndDefineConstant
 
-\DefineConstant{empty_list}{\texthypertarget{constant-emptylist}$\emptylist$} % EndDefineConstant
+\DefineConstant{empty_list}{\texthypertarget{constant-empty_list}$\SpecSymbol{empty_list}$} % EndDefineConstant
 
 \DefineType{Bool}{
 \begin{flalign*}
-\Bool\mathhypertarget{type-Bool} \triangleq\ & \True\mathhypertarget{type-True}\\
-\cup\ & \False\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
+\SpecSymbol{Bool}\mathhypertarget{type-Bool} \triangleq\ & \SpecSymbol{True}\mathhypertarget{type-True}\\
+\cup\ & \SpecSymbol{False}\mathhypertarget{type-False}\end{flalign*}} % EndDefineType
 
-\DefineType{N}{\texthypertarget{type-N}$\N$} % EndDefineType
+\DefineType{N}{\texthypertarget{type-N}$\SpecSymbol{N}$} % EndDefineType
 
-\DefineType{Z}{\texthypertarget{type-Z}$\Z$} % EndDefineType
+\DefineType{Z}{\texthypertarget{type-Z}$\SpecSymbol{Z}$} % EndDefineType
 
-\DefineType{Q}{\texthypertarget{type-Q}$\Q$} % EndDefineType
+\DefineType{Q}{\texthypertarget{type-Q}$\SpecSymbol{Q}$} % EndDefineType
 
-\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\ASTLabels$} % EndDefineType
+\DefineType{ASTLabels}{\texthypertarget{type-ASTLabels}$\SpecSymbol{ASTLabels}$} % EndDefineType
 
-\DefineType{Num}{\texthypertarget{type-Num}$\Num$} % EndDefineType
+\DefineType{Num}{\texthypertarget{type-Num}$\SpecSymbol{Num}$} % EndDefineType
 
 \DefineType{type}{
 \begin{flalign*}
-\type\mathhypertarget{ast-type} \derives\ & \Int\mathhypertarget{ast-Int}\\
-\PIPE\ & \String\mathhypertarget{ast-String}\end{flalign*}} % EndDefineType
+\SpecSymbol{type}\mathhypertarget{ast-type} \derives\ & \SpecSymbol{Int}\mathhypertarget{ast-Int}\\
+\PIPE\ & \SpecSymbol{String}\mathhypertarget{ast-String}\end{flalign*}} % EndDefineType
 
 \DefineType{expr}{
 \begin{flalign*}
-\expr\mathhypertarget{ast-expr} \derives\ & \Number\left(\overtext{\Num}{\texttt{v}}\right)\mathhypertarget{ast-Number}\\
-\PIPE\ & \Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)\mathhypertarget{ast-Plus}\end{flalign*}} % EndDefineType
+\SpecSymbol{expr}\mathhypertarget{ast-expr} \derives\ & \SpecSymbol{Number}\left(\overtext{\SpecSymbol{Num}}{\texttt{v}}\right)\mathhypertarget{ast-Number}\\
+\PIPE\ & \SpecSymbol{Plus}\left(\overtext{\SpecSymbol{expr}}{\texttt{lhs}}, \overtext{\SpecSymbol{expr}}{\texttt{rhs}}\right)\mathhypertarget{ast-Plus}\end{flalign*}} % EndDefineType
 
-\DefineType{type_error}{\texthypertarget{type-typeerror}$\typeerror$} % EndDefineType
+\DefineType{type_error}{\texthypertarget{type-type_error}$\SpecSymbol{type_error}$} % EndDefineType
 
 \DefineRelation{annotate_expr}{
 The relation
 \[
-\mathhypertarget{relation-annotateexpr}\annotateexpr\left(\overtext{\expr}{\texttt{input}}\right) \bigtimes \left(\overtext{\type}{\texttt{inferred\_type}}\cup\overtext{\typeerror}{\TypeErrorConfig}\right)
+\mathhypertarget{relation-annotate_expr}\SpecSymbol{annotate_expr}\left(\overtext{\SpecSymbol{expr}}{\texttt{input}}\right) \bigtimes \left(\overtext{\SpecSymbol{type}}{\texttt{inferred\_type}}\cup\overtext{\SpecSymbol{type_error}}{\TypeErrorConfig}\right)
 \]
 infers the type $\texttt{inferred\_type}$ for the expression
 $\texttt{input}$} % EndDefineRelation
@@ -67,7 +122,7 @@ $\texttt{input}$} % EndDefineRelation
 \DefineRelation{annotate_plus}{
 The function
 \[
-\mathhypertarget{relation-annotateplus}\annotateplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \longrightarrow \overtext{\type}{\texttt{inferred\_type}}
+\mathhypertarget{relation-annotate_plus}\SpecSymbol{annotate_plus}\left(\overtext{\SpecSymbol{Plus}\left(\overtext{\SpecSymbol{expr}}{\texttt{lhs}}, \overtext{\SpecSymbol{expr}}{\texttt{rhs}}\right)}{\texttt{input}}\right) \longrightarrow \overtext{\SpecSymbol{type}}{\texttt{inferred\_type}}
 \]
 infers the type $\texttt{inferred\_type}$ for the plus expression
 $\texttt{input}$} % EndDefineRelation
@@ -75,7 +130,7 @@ $\texttt{input}$} % EndDefineRelation
 \DefineRelation{eval_plus}{
 The relation
 \[
-\mathhypertarget{relation-evalplus}\evalplus\left(\overtext{\Plus\left(\overtext{\expr}{\texttt{lhs}}, \overtext{\expr}{\texttt{rhs}}\right)}{\texttt{input}}\right) \bigtimes \overtext{\Num}{\texttt{output\_val}}
+\mathhypertarget{relation-eval_plus}\SpecSymbol{eval_plus}\left(\overtext{\SpecSymbol{Plus}\left(\overtext{\SpecSymbol{expr}}{\texttt{lhs}}, \overtext{\SpecSymbol{expr}}{\texttt{rhs}}\right)}{\texttt{input}}\right) \bigtimes \overtext{\SpecSymbol{Num}}{\texttt{output\_val}}
 \]
 evaluates the expression $\texttt{input}$ and returns
 $\texttt{output\_val}$} % EndDefineRelation
