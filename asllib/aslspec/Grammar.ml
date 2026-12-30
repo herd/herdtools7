@@ -74,6 +74,18 @@ module Env : sig
 
   val empty : t
 
+  val add_unique_declaration : t -> declaration -> t
+  (** [add_unique_declaration env declaration] records the source [declaration]
+      in [env], rejecting duplicate grammar-symbol names. *)
+
+  val find_declaration : t -> string -> declaration
+  (** [find_declaration env name] returns the source declaration for grammar
+      symbol [name]. Raises [Not_found] if [name] has not been added. *)
+
+  val find_declaration_opt : t -> string -> declaration option
+  (** [find_declaration_opt env name] returns the source declaration for grammar
+      symbol [name], or [None] if [name] has not been added. *)
+
   val add_type_name : t -> symbol_name:string -> type_name:string -> t
   (** [add_type_name env ~symbol_name ~type_name] records the generated
       [type_name] for grammar symbol [symbol_name] in [env]. *)
@@ -115,6 +127,9 @@ module Env : sig
       build-relation cases. *)
 end = struct
   type t = {
+    symbol_to_declaration : declaration StringMap.t;
+        (** Names to declarations: ["INT_LIT"] maps to its [Token] node, and
+            ["value"] to its [Nonterminal] node. *)
     symbol_to_type_name : string StringMap.t;
         (** Generated type names: ["INT_LIT"] maps to
             ["Spec_Token_Type_INT_LIT"], and ["value"] to
@@ -133,11 +148,30 @@ end = struct
 
   let empty =
     {
+      symbol_to_declaration = StringMap.empty;
       symbol_to_type_name = StringMap.empty;
       symbol_to_parse_type = StringMap.empty;
       build_relations = StringMap.empty;
       production_cases = StringMap.empty;
     }
+
+  let add_unique_declaration env declaration =
+    let loc, name =
+      match declaration with
+      | Token { loc; name } | Nonterminal { loc; name } -> (loc, name)
+    in
+    if StringMap.mem name env.symbol_to_declaration then
+      Error.duplicate_definition loc name;
+    {
+      env with
+      symbol_to_declaration =
+        StringMap.add name declaration env.symbol_to_declaration;
+    }
+
+  let find_declaration env name = StringMap.find name env.symbol_to_declaration
+
+  let find_declaration_opt env name =
+    StringMap.find_opt name env.symbol_to_declaration
 
   let add_type_name env ~symbol_name ~type_name =
     {
@@ -190,6 +224,11 @@ let declarations_of ast =
       | Elem_Grammar { declarations } -> declarations | Elem_Ordinary _ -> [])
     ast
 
+(** [register_declarations declarations] builds an environment containing all
+    source declarations, rejecting duplicate grammar-symbol names. *)
+let register_declarations declarations =
+  List.fold_left Env.add_unique_declaration Env.empty declarations
+
 (** [binding_name_opt production_component] returns its binding name, if any.
     [e=expr] returns [Some "e"], [~=expr] returns [Some "expr"], and an unbound
     symbol returns [None]. *)
@@ -209,9 +248,9 @@ let binding_name_opt production_component =
     tuples, [lower_symbol_type] replaces grammar-symbol references with their
     parse-tree types. *)
 module ParseTrees : sig
-  val lower : declaration list -> Env.t
-  (** [lower declarations] generates parse-tree types for [declarations] and
-      returns the environment containing their names and definitions. *)
+  val lower : Env.t -> declaration list -> Env.t
+  (** [lower env declarations] generates parse-tree types for [declarations] and
+      adds their names and definitions to [env]. *)
 end = struct
   (** [register_type_names env declarations] records parse-tree type names in
       [env]. Parameterised nonterminals are registered by name, without their
@@ -345,18 +384,13 @@ end = struct
     in
     Env.add_parse_type env name definition
 
-  let lower declarations =
-    let env = register_type_names Env.empty declarations in
+  let lower env declarations =
+    let env = register_type_names env declarations in
     List.fold_left lower_declaration env declarations
 end
 
 (** Check grammar declarations and symbol references before lowering. *)
 module Check = struct
-  (** Information used to check grammar symbol references. *)
-  type symbol_kind =
-    | TokenKind of { has_payload : bool }
-    | NonterminalKind of { is_parameterised : bool }
-
   (** [is_formal_parameter ~containing_nonterminal name] tests whether [name] is
       [containing_nonterminal]'s formal grammar-symbol parameter. For
       [let list(X : T) : list0(T) := ...], only ["X"] matches. Without a
@@ -366,42 +400,40 @@ module Check = struct
     | None -> false
     | Some parameter -> String.equal parameter.symbol_name name
 
-  (** [check_symbol symbols ~containing_nonterminal symbol] checks [symbol] in a
+  (** [check_symbol env ~containing_nonterminal symbol] checks [symbol] in a
       production of [containing_nonterminal]. It checks that [symbol] and its
-      arguments are declared in [symbols] and that required arguments are
-      present. For example, in:
+      arguments are declared in [env] and that required arguments are present.
+      For example, in:
       {v
         let pattern : pattern :=
           e1=expr; SLICING; e2=expr; < Pattern_Range >
       v}
-      Both [expr] and [SLICING] must be declared in [symbols]. *)
-  let rec check_symbol symbols ~containing_nonterminal (symbol : symbol) =
+      Both [expr] and [SLICING] must be declared in [env]. *)
+  let rec check_symbol env ~containing_nonterminal (symbol : symbol) =
     (* In [let clist(X : T) : list0(T) := ...], references to [X] use its
        local parameter declaration. *)
     if is_formal_parameter ~containing_nonterminal symbol.name then (
       if Option.is_some symbol.argument_opt then
         Error.unexpected_grammar_argument symbol.loc symbol.name)
     else
-      match StringMap.find_opt symbol.name symbols with
+      match Env.find_declaration_opt env symbol.name with
       | None ->
           (* For example, reject [expr] above if it has not been declared. *)
           Error.undefined_reference symbol.loc symbol.name
             containing_nonterminal.name
-      | Some (NonterminalKind { is_parameterised = true }) -> (
+      | Some (Nonterminal { param_opt = Some _ }) -> (
           (* [clist1(pattern)] supplies an argument; [clist1] alone does not. *)
           match symbol.argument_opt with
           | None -> Error.missing_grammar_argument symbol.loc symbol.name
-          | Some argument ->
-              check_symbol symbols ~containing_nonterminal argument)
-      | Some (TokenKind _) | Some (NonterminalKind { is_parameterised = false })
-        ->
+          | Some argument -> check_symbol env ~containing_nonterminal argument)
+      | Some (Token _) | Some (Nonterminal { param_opt = None }) ->
           (* Both [expr] and [SLICING] above reach this branch. *)
           if Option.is_some symbol.argument_opt then
             Error.unexpected_grammar_argument symbol.loc symbol.name
 
-  (** [check_binding symbols ~containing_nonterminal production_component]
-      checks that payload tokens and nonterminals are bound, and payload-free
-      tokens are unbound. For example:
+  (** [check_binding env ~containing_nonterminal production_component] checks
+      that payload tokens and nonterminals are bound, and payload-free tokens
+      are unbound. For example:
       {v
         let pattern : pattern :=
           | e1=expr; SLICING; e2=expr; < Pattern_Range >
@@ -415,18 +447,18 @@ module Check = struct
       1. Checked symbol: [check_symbol] has validated
       [production_component.symbol]. This is established by [check_production].
   *)
-  let check_binding symbols ~containing_nonterminal production_component =
+  let check_binding env ~containing_nonterminal production_component =
     let { symbol; binding; loc } = production_component in
     (* TODO: Check bindings after template instantiation, when every symbol
        is concrete. Formal parameters should then be unreachable here. *)
     if not (is_formal_parameter ~containing_nonterminal symbol.name) then
       let requires_binding =
         (* The "Checked symbol" precondition guarantees this lookup succeeds. *)
-        match StringMap.find symbol.name symbols with
-        | TokenKind { has_payload } ->
+        match Env.find_declaration env symbol.name with
+        | Token { opt_value_term } ->
             (* [MASK_LIT] requires a binding; [SLICING] must be unbound. *)
-            has_payload
-        | NonterminalKind _ ->
+            Option.is_some opt_value_term
+        | Nonterminal _ ->
             (* Both occurrences of [expr] require bindings: [e1] and [e2]. *)
             true
       in
@@ -454,38 +486,22 @@ module Check = struct
             | Rule.Cases _ -> Error.cases_in_grammar_action loc)
           elements
 
-  (** [check_production symbols ~containing_nonterminal production] checks
-      symbol references, required bindings, and unique binding names in
-      [production]. For example, [~=value; value=expr] binds [value] twice. The
-      action must not contain case blocks. *)
-  let check_production symbols ~containing_nonterminal production =
+  (** [check_production env ~containing_nonterminal production] checks symbol
+      references, required bindings, and unique binding names in [production].
+      For example, [~=value; value=expr] binds [value] twice. The action must
+      not contain case blocks. *)
+  let check_production env ~containing_nonterminal production =
     let _bindings =
       List.fold_left
         (fun bindings component ->
-          check_symbol symbols ~containing_nonterminal component.symbol;
-          check_binding symbols ~containing_nonterminal component;
+          check_symbol env ~containing_nonterminal component.symbol;
+          check_binding env ~containing_nonterminal component;
           match binding_name_opt component with
           | None -> bindings
           | Some name -> add_unique_grammar_binding bindings component.loc name)
         StringSet.empty production.components
     in
     check_no_case_blocks production.loc production.action
-
-  (** [add_unique_definition symbols loc name kind] records [name] and [kind],
-      or reports a duplicate definition at [loc]. *)
-  let add_unique_definition symbols loc name kind =
-    if StringMap.mem name symbols then Error.duplicate_definition loc name;
-    StringMap.add name kind symbols
-
-  (** [add_declaration symbols declaration] records the name and kind of
-      [declaration] in [symbols], rejecting duplicate names. *)
-  let add_declaration symbols = function
-    | Token { loc; name; opt_value_term } ->
-        add_unique_definition symbols loc name
-          (TokenKind { has_payload = Option.is_some opt_value_term })
-    | Nonterminal { loc; name; param_opt } ->
-        add_unique_definition symbols loc name
-          (NonterminalKind { is_parameterised = Option.is_some param_opt })
 
   (** [check_case_names nonterminal productions] rejects repeated [@case] names
       within [nonterminal]. (Other nonterminals may reuse these names.) *)
@@ -506,21 +522,19 @@ module Check = struct
     in
     ()
 
-  (** [check declarations] checks declarations for duplicate names, then checks
-      the symbols used in productions. *)
-  let check declarations =
-    (* Maps symbol names to their kinds. *)
-    let empty_symbols = StringMap.empty in
-    let symbols = List.fold_left add_declaration empty_symbols declarations in
+  (** [check env declarations] checks symbol references, arguments, bindings and
+      case names in [declarations], using the declarations registered in [env].
+  *)
+  let check env declarations =
     (* Check all symbol references inside productions, including arguments of
-       parameterised nonterminals, using the complete symbol map. *)
+       parameterised nonterminals, using the complete declaration map. *)
     List.iter
       (function
         | Nonterminal containing_nonterminal ->
             check_case_names containing_nonterminal.name
               containing_nonterminal.productions;
             List.iter
-              (check_production symbols ~containing_nonterminal)
+              (check_production env ~containing_nonterminal)
               containing_nonterminal.productions
         | Token _ -> ())
       declarations
@@ -848,9 +862,10 @@ let lower ast =
      lowering. [ParseTrees.lower] then records type names and generates
      parse-tree types. [Build.lower] registers all builder signatures before
      generating rules, allowing forward references and mutual recursion. *)
-  let () = Check.check declarations in
+  let env = register_declarations declarations in
+  let () = Check.check env declarations in
   let ordinary = ASTUtils.ordinary_elements ast in
-  let env = ParseTrees.lower declarations in
+  let env = ParseTrees.lower env declarations in
   let env = Build.lower env declarations in
   let generated_types =
     Env.parse_types env |> List.map (fun definition -> Elem_Type definition)
