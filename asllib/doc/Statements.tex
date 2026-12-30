@@ -892,7 +892,7 @@ yields a \dynamicerrorterm{}.
 \Nstmt \derives \ & \Tcase \parsesep \Nexpr \parsesep \Tof \parsesep \Ncasealtlist \parsesep \Tend \parsesep \Tsemicolon &\\
 |\ & \Tcase \parsesep \Nexpr \parsesep \Tof \parsesep \Ncasealtlist \parsesep \Totherwise \parsesep \Tarrow &\\
    & \wrappedline\ \Nstmtlist \parsesep \Tend \parsesep \Tsemicolon &\\
-\Ncasealtlist \derives \ & \ClistOne{\Ncasealt} \parsesep &\\
+\Ncasealtlist \derives \ & \ListOne{\Ncasealt} \parsesep &\\
 \Ncasealt \derives \ & \Twhen \parsesep \Ncasepattern \parsesep \option{\Twhere \parsesep \Nexpr} \parsesep \Tarrow \parsesep \Nstmtlist &\\
 \Ncasepattern \derives \ & \Npatternset &\\
 |\ & \Npatternlist &\\
@@ -1020,9 +1020,9 @@ transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
 
 \begin{mathpar}
 \inferrule{
-  \buildclist[\buildcasealt](\vcases) \typearrow \vastnode
+  \buildlist[\buildcasealt](\vcases) \typearrow \vastnode
 }{
-  \buildcasealtlist(\overname{\Ncasealtlist(\vcases : \ClistOne{\Ncasealt})}{\vparsednode}) \astarrow \vastnode
+  \buildcasealtlist(\overname{\Ncasealtlist(\vcases : \ListOne{\Ncasealt})}{\vparsednode}) \astarrow \vastnode
 }
 \end{mathpar}
 
