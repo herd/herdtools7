@@ -1,0 +1,4 @@
+grammar {
+  %token LPAR
+  let value : Bool := p=LPAR; { True }
+}

@@ -71,8 +71,8 @@ html: generated_spec generated_console_output *.tex *.bib *.hva
 	@echo "cd HTML && hacha ASL.html"
 	@$(call ASL_HTML_FAIL_ON_STDERR_WARNING,cd HTML && hacha ASL.html,Hacha)
 
-generated_spec: asl.spec
-	dune exec -- aslspec asl.spec --render;
+generated_spec: *.spec
+	dune exec -- aslspec *.spec --render;
 
 .PHONY: html clean
 clean:

@@ -266,6 +266,7 @@ bound
 bounded
 bounds
 braces
+bracket
 bracketed
 bracketing
 bracketings
