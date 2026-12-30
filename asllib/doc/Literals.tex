@@ -21,71 +21,13 @@ and their corresponding types in comments:
 \FormalRelationsDef[defines the formal relations for literals]{Literals}
 \paragraph{Syntax:} Literals are grammatically derived from $\Nvalue$.
 \paragraph{Abstract Syntax:} Literals are derived in abstract syntax from $\literal$.
-  The function $\buildvalue$ transforms a parse node for $\Nvalue$, except for enumeration labels,
-  into an AST node for $\literal$.
 \paragraph{Typing:} Literals are annotated by $\annotateliteral$.
 \paragraph{Semantics:} Literals are represented in the dynamic semantics by \nativevaluesterm{}
   (see \SemanticsRulesRef{Literals}).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \SyntaxDef[defines the syntax for literals]{Literals}
-\begin{flalign*}
-\Nvalue \derives         \ & \Tintlit &\\
-                        |\ & \Tboollit &\\
-                        |\ & \Treallit &\\
-                        |\ & \Tbitvectorlit &\\
-                        |\ & \Tstringlit &
-\end{flalign*}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\AbstractSyntaxDef[defines the abstract syntax and the abstract syntax builders for literals]{Literals}
-\RenderType[remove_hypertargets]{literal}
-
-\subsection{ASTRule.Value \label{sec:ASTRule.Value}}
-\NotImportedToASLSpecYet{
-\hypertarget{build-value}{}
-The function
-\[
-  \buildvalue(\overname{\parsenode{\Nvalue}}{\vparsednode}) \;\aslto\; \overname{\literal}{\vastnode}
-\]
-transforms a parse node $\vparsednode$ for $\Nvalue$, except for enumeration labels,
-into an AST node $\vastnode$ for $\literal$.
-} % END_OF_UNIMPORTED_RELATION
-
-\begin{mathpar}
-\inferrule[integer]{}{
-  \buildvalue(\Nvalue(\Tintlit(\vi))) \astarrow
-  \overname{\LInt(\vi)}{\vastnode}
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[boolean]{}{
-  \buildvalue(\Nvalue(\Tboollit(\vb))) \astarrow
-  \overname{\LBool(\vb)}{\vastnode}
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[real]{}{
-  \buildvalue(\Nvalue(\Treallit(\vr))) \astarrow
-  \overname{\LReal(\vr)}{\vastnode}
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[bitvector]{}{
-  \buildvalue(\Nvalue(\Tbitvectorlit(\vb))) \astarrow
-  \overname{\LBitvector(\vb)}{\vastnode}
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[string]{}{
-  \buildvalue(\Nvalue(\Tstringlit(\vs))) \astarrow
-  \overname{\LString(\vs)}{\vastnode}
-}
-\end{mathpar}
+\RenderNonterminalBuild[remove_hypertargets]{value}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \TypeRulesDef[defines the typing of literals]{Literals}

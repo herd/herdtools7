@@ -25,6 +25,9 @@
 \csname RenderType@#2\endcsname\fi}
 % Render nonterminals by their grammar names.
 \newcommand{\RenderNonterminal}[2][]{\RenderType[#1]{Spec_Nonterminal_#2}}
+% Nonterminals with bindings and AST construction actions.
+\newcommand{\DefineNonterminalBuild}[2]{\DefineType{Spec_NonterminalBuild_#1}{#2}}
+\newcommand{\RenderNonterminalBuild}[2][]{\RenderType[#1]{Spec_NonterminalBuild_#2}}
 % Types
 \newcommand{\DefineRenderTypes}[2]{\def\csname RenderTypes@#1\endcsname{#2}}
 \newcommand{\RenderTypes}[2][]{%

@@ -63,6 +63,9 @@ module AttributeKey = struct
     | No_LHS_Hypertargets
         (** Suppresses hypertargets for the LHS of type definitions in
             [TypesRender] elements. *)
+    | Hide
+        (** Internal flag for premises to hide when rendering mathematical
+            rules. Not accepted in source specifications. *)
 
   (* A total ordering on attribute keys. *)
   let compare a b =
@@ -77,12 +80,13 @@ module AttributeKey = struct
       | Associative -> 7
       | Custom -> 8
       | Typecast -> 9
+      | Hide -> 10
     in
     let a_int = key_to_int a in
     let b_int = key_to_int b in
     Int.compare a_int b_int
 
-  (** Converts an attribute key with the same string as the corresponding token.
+  (** [to_str key] returns the attribute spelling, for example ["@math_macro"].
   *)
   let to_str = function
     | Prose_Description -> "@description"
@@ -95,6 +99,7 @@ module AttributeKey = struct
     | Associative -> "@associative"
     | Custom -> "@custom"
     | Typecast -> "@typecast"
+    | Hide -> "@hide"
 end
 
 (** A value associated with an attribute key. *)

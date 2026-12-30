@@ -1,0 +1,5 @@
+grammar {
+  %token KEYWORD
+  let child : Bool := KEYWORD; { True }
+  let parent : Z := ~=child; { child }
+}

@@ -90,9 +90,10 @@ subexpression and determine its type.
 \Ndiscardorbasiclexpr \derives\ & \Tminus \;|\; \Nbasiclexpr &
 \end{flalign*}
 
-\begin{flalign*}
-\Ndiscardoridentifier \derives \ & \Tminus \;|\; \Tidentifier &
-\end{flalign*}
+% Keep this target for the existing builder for tuples of fields.
+% TODO: Remove it once the remaining calls are migrated.
+\hypertarget{build-discardoridentifier}{}
+\RenderNonterminalBuild[remove_hypertargets]{discard_or_identifier}
 
 \SyntacticSugarDef{MultiFieldAssignment}
 The syntax
@@ -289,34 +290,6 @@ transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
     \begin{array}{r}
       \builddiscardorbasiclexpr(\Ndiscardorbasiclexpr(\punnode{\Nbasiclexpr})) \astarrow \\
       \overname{\some{ \astof{\vbasiclexpr} }}{\vastnode}
-    \end{array}
-  }
-}
-\end{mathpar}
-
-\ASTRuleDef{DiscardOrIdentifier}
-\hypertarget{build-discardoridentifier}{}
-The function
-\[
-\begin{array}{r}
-  \builddiscardoridentifier(\overname{\parsenode{\Ndiscardoridentifier}}{\vparsednode}) \;\aslto
-  \overname{\Option{\Identifier}}{\vastnode}
-\end{array}
-\]
-transforms a parse node $\vparsednode$ into an AST node $\vastnode$.
-
-\begin{mathpar}
-\inferrule[none]{}{
-  \builddiscardoridentifier(\Ndiscardoridentifier(\Tminus)) \astarrow \overname{\none}{\vastnode}
-}
-\end{mathpar}
-
-\begin{mathpar}
-\inferrule[some]{}{
-  {
-    \begin{array}{r}
-      \builddiscardoridentifier(\Ndiscardoridentifier(\Tidentifier(\id))) \astarrow
-      \overname{\some{ \id }}{\vastnode}
     \end{array}
   }
 }

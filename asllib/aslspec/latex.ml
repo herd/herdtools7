@@ -119,6 +119,11 @@ let pp_texthypertarget fmt target_str =
 let pp_mathhypertarget fmt target_str =
   (pp_one_arg_macro "mathhypertarget" pp_print_string) fmt target_str
 
+(** [pp_mathpar pp_content fmt value] renders [value] using [pp_content] inside
+    a [mathpar] environment. *)
+let pp_mathpar pp_content fmt value =
+  fprintf fmt {|\begin{mathpar}@.%a@.\end{mathpar}|} pp_content value
+
 (** A type enumerating different kinds of parentheses. *)
 type parenthesis = Parens | Braces | Brackets
 

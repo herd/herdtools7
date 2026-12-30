@@ -100,6 +100,11 @@
 %% Both commands accept [remove_hypertargets] for repeated definitions.
 \newcommand{\RenderNonterminal}[2][]{\RenderType[#1]{Spec_Nonterminal_#2}}
 
+%% Render a nonterminal with its bindings and AST construction actions.
+%% The different prefix keeps this rendering separate from syntax alone.
+\newcommand{\DefineNonterminalBuild}[2]{\DefineType{Spec_NonterminalBuild_#1}{#2}}
+\newcommand{\RenderNonterminalBuild}[2][]{\RenderType[#1]{Spec_NonterminalBuild_#2}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% \DefineRelation{name}{content} - Define a macro for later rendering relations
 %% \RenderRelation{name} - Render the defined relation

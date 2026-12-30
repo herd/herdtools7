@@ -1,3 +1,5 @@
+ast literal = Literal(value: Z);
+
 grammar {
   %token <Z> INT_LIT_1 @math_macro \Tintlit
   %token LPAR
@@ -13,12 +15,13 @@ grammar {
   let value : Z :=
     | i=INT_LIT_1; { i }
     | e=expr; { e }
-    | i=INT_LIT_1; < Literal >
     | i=INT_LIT_1; {
         equal(i, i);
         --
         i;
       } @case checked
+
+  let literal : literal := i=INT_LIT_1; < Literal >
 
   let empty : Bool @math_macro \EmptySyntax == { True }
 
