@@ -1,0 +1,96 @@
+.herd-app {
+  --herd-black: #000;
+  --herd-accent: var(--ui-color-violet-60);
+  --herd-accent-bright: var(--ui-color-violet-50);
+  --herd-accent-active: var(--ui-color-violet-70);
+  --herd-accent-focus: var(--ui-color-violet-50);
+  --herd-cyan: var(--ui-color-teal);
+  --herd-page-background: var(--ui-color-slate-100);
+  --herd-surface: var(--ui-color-slate-90);
+  --herd-surface-raised: var(--ui-color-slate-80);
+  --herd-surface-soft: var(--ui-color-slate-70);
+  --herd-border: color-mix(in srgb, var(--ui-color-white) 18%, transparent);
+  --herd-border-strong: color-mix(in srgb, var(--ui-color-white) 24%, transparent);
+  --herd-text: var(--ui-color-slate-05);
+  --herd-heading: var(--ui-color-white);
+  --herd-muted: var(--ui-color-slate-30);
+  --herd-subtle: var(--ui-color-slate-40);
+  --herd-eyebrow: var(--ui-color-violet-10);
+  --herd-link: var(--ui-link-color);
+  --herd-panel-background: color-mix(in srgb, var(--ui-color-white) 4%, transparent);
+  --herd-surface-highlight: color-mix(in srgb, var(--ui-color-white) 4%, transparent);
+  --herd-shadow: 0 18px 45px color-mix(in srgb, var(--herd-black) 18%, transparent);
+  --herd-shadow-strong: 0 28px 90px color-mix(in srgb, var(--herd-black) 32%, transparent);
+  --herd-info-background: color-mix(in srgb, var(--ui-color-teal) 9%, transparent);
+  --herd-info-border: color-mix(in srgb, var(--ui-color-teal) 22%, transparent);
+  --herd-info-text: color-mix(in srgb, var(--ui-color-teal) 55%, var(--ui-color-white));
+  --herd-control-label: var(--ui-color-slate-10);
+  --herd-icon-background: color-mix(in srgb, var(--ui-color-violet) 14%, transparent);
+  --herd-icon-border: color-mix(in srgb, var(--ui-color-violet-10) 22%, transparent);
+  --herd-icon-color: var(--ui-color-violet-10);
+  --herd-success-background: color-mix(in srgb, var(--ui-color-success-dark) 9%, transparent);
+  --herd-success-border: color-mix(in srgb, var(--ui-color-success-dark) 22%, transparent);
+  --herd-success-text: color-mix(in srgb, var(--ui-color-success-dark) 45%, var(--ui-color-white));
+  --herd-success-icon-background: color-mix(in srgb, var(--ui-color-success-dark) 14%, transparent);
+  --herd-success-icon: color-mix(in srgb, var(--ui-color-success-dark) 70%, var(--ui-color-white));
+  --herd-error-text: color-mix(in srgb, var(--ui-color-error-dark) 68%, var(--ui-color-white));
+  --herd-code-background: var(--ui-color-slate-100);
+  --herd-code-text: var(--ui-color-slate-10);
+  --herd-editor-heading-background: linear-gradient(135deg, var(--ui-color-violet-80), var(--ui-color-slate-90));
+  --herd-editor-loading-background: color-mix(in srgb, var(--ui-color-slate-100) 64%, transparent);
+  --herd-editor-tabs-background: var(--ui-color-slate-90);
+  --herd-information-background: var(--herd-surface);
+  --herd-disclaimer-background: var(--herd-surface-raised);
+  --herd-workspace-max-width: 2200px;
+}
+
+// Keep secondary labels readable over the raised panels and hover overlays.
+html[theme="dark"] .herd-app :is(.open-button, .open-dropdown) {
+  --ui-button-color-secondary: var(--herd-text);
+  --ui-button-color-secondary-focus: var(--herd-text);
+  --ui-button-color-secondary-hover: var(--herd-text);
+}
+
+html[theme="light"] .herd-app {
+  --herd-accent: var(--ui-color-blue);
+  --herd-accent-bright: color-mix(in srgb, var(--ui-color-blue) 90%, var(--ui-color-slate));
+  --herd-accent-active: color-mix(in srgb, var(--ui-color-blue) 80%, var(--ui-color-slate));
+  --herd-accent-focus: color-mix(in srgb, var(--ui-color-blue) 90%, var(--ui-color-slate));
+  --herd-cyan: var(--ui-color-blue);
+  --herd-page-background: var(--ui-background-color);
+  --herd-surface: var(--ui-background-color);
+  --herd-surface-raised: var(--ui-color-gray-05);
+  --herd-surface-soft: var(--ui-color-gray-10);
+  --herd-border: var(--ui-color-gray-30);
+  --herd-border-strong: var(--ui-color-gray-60);
+  --herd-text: var(--ui-color-slate);
+  --herd-heading: var(--ui-color-slate);
+  --herd-muted: var(--ui-color-gray-90);
+  --herd-subtle: var(--ui-color-gray-80);
+  --herd-eyebrow: var(--ui-link-color);
+  --herd-link: var(--ui-link-color);
+  --herd-panel-background: var(--ui-color-gray-05);
+  --herd-surface-highlight: color-mix(in srgb, var(--ui-color-blue) 4%, transparent);
+  --herd-shadow: 0 2px 8px color-mix(in srgb, var(--ui-color-slate) 5%, transparent);
+  --herd-shadow-strong: 0 4px 14px color-mix(in srgb, var(--ui-color-slate) 7%, transparent);
+  --herd-info-background: var(--ui-color-blue-10);
+  --herd-info-border: var(--ui-color-blue-30);
+  --herd-info-text: color-mix(in srgb, var(--ui-color-blue) 65%, var(--ui-color-slate));
+  --herd-control-label: var(--ui-color-gray-90);
+  --herd-icon-background: var(--ui-color-blue-10);
+  --herd-icon-border: var(--ui-color-blue-30);
+  --herd-icon-color: var(--ui-link-color);
+  --herd-success-background: color-mix(in srgb, var(--ui-color-success-light) 12%, var(--ui-color-white));
+  --herd-success-border: color-mix(in srgb, var(--ui-color-success-light) 38%, var(--ui-color-white));
+  --herd-success-text: color-mix(in srgb, var(--ui-color-success-light) 70%, var(--ui-color-slate));
+  --herd-success-icon-background: color-mix(in srgb, var(--ui-color-success-light) 18%, var(--ui-color-white));
+  --herd-success-icon: color-mix(in srgb, var(--ui-color-success-light) 82%, var(--ui-color-slate));
+  --herd-error-text: color-mix(in srgb, var(--ui-color-error-light) 88%, var(--ui-color-slate));
+  --herd-code-background: var(--ui-color-gray-05);
+  --herd-code-text: var(--ui-color-slate-80);
+  --herd-editor-heading-background: linear-gradient(135deg, var(--ui-color-white), var(--ui-color-blue-10));
+  --herd-editor-loading-background: color-mix(in srgb, var(--ui-color-white) 72%, transparent);
+  --herd-editor-tabs-background: var(--ui-background-color);
+  --herd-information-background: var(--ui-color-gray-10);
+  --herd-disclaimer-background: var(--ui-background-color);
+}

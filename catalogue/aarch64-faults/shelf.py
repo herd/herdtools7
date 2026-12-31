@@ -1,4 +1,4 @@
-record = "AArch64-faults"
+record = "AArch64 faults"
 
 cats = [
     "cats/aarch64.cat",

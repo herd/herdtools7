@@ -21,6 +21,14 @@ herdtools7 is the successor of the diy tool suite.
 For the aslref tool documentation, see
 [`asllib/README.md`](./asllib/README.md).
 
+For the browser interface and public React simulator source and build, see
+[`herd-www/README.md`](./herd-www/README.md).
+From the repository root, `opam exec -- make -C herd-www simulator` builds the
+public site; `opam exec -- make -C herd-www simulator-bundle` builds the runtime and
+source tarball for downstream integration. See the
+[local build instructions](./herd-www/README.md#local-builds-and-downstream-bundles)
+for prerequisites, output paths and local development with `npm run dev`.
+
 Home
 ====
 

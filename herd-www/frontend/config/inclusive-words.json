@@ -1,0 +1,47 @@
+{
+  "lintStrings": true,
+  "autofix": false,
+  "allowedTerms": [{ "term": "mastercard", "allowPartialMatches": true }],
+  "words": [
+    {
+      "explanation": "The usage of the non-inclusive word '{{word}}' is discouraged, use '{{suggestion}}' instead.",
+      "suggestions": ["people"],
+      "word": "guys"
+    },
+    {
+      "explanation": "To convey the same idea, consider '{{suggestion}}' instead of '{{word}}'.",
+      "suggestions": ["legacy"],
+      "word": "grandfathered"
+    },
+    {
+      "explanation": "To convey the same idea, consider '{{suggestion}}' instead of '{{word}}'.",
+      "suggestions": ["it", "they", "them", "theirs"],
+      "word": ["he", "she", "him", "her", "his", "hers"]
+    },
+    {
+      "explanation": "To convey the same idea, consider '{{suggestion}}' instead of '{{word}}'.",
+      "suggestions": ["people"],
+      "word": "manpower"
+    },
+    {
+      "explanation": "To convey the same idea, consider '{{suggestion}}' instead of '{{word}}'.",
+      "suggestions": ["blocklist", "denylist"],
+      "word": "blacklist"
+    },
+    {
+      "explanation": "To convey the same idea, consider '{{suggestion}}' instead of '{{word}}'.",
+      "suggestions": ["allowlist", "passlist"],
+      "word": "whitelist"
+    },
+    {
+      "explanation": "Instead of '{{word}}', you can use '{{suggestion}}'.",
+      "suggestions": ["primary", "main", "manager"],
+      "word": "master"
+    },
+    {
+      "explanation": "Instead of '{{word}}', you really should consider an alternative like '{{suggestion}}'.",
+      "suggestions": ["secondary", "replica"],
+      "word": "slave"
+    }
+  ]
+}

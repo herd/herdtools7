@@ -1,4 +1,4 @@
-record = "AArch64"
+record = "AArch64 MTE"
 
 cats = [
     "cats/aarch64.cat",

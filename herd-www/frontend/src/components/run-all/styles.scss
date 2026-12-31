@@ -1,0 +1,191 @@
+.run-all__modal-body,
+.run-all,
+.run-all__table-frame,
+.run-all__table {
+  height: 100%;
+  min-height: 0;
+}
+
+.run-all__modal-body {
+  overflow: hidden;
+}
+
+.run-all {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.run-all__controls,
+.run-all__summary {
+  flex: 0 0 auto;
+}
+
+.run-all__table-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.run-all__table {
+  --ui-checkbox-margin-left: 0;
+  --herd-run-all-forbidden-column-width: 8rem;
+  --herd-run-all-result-column-width: 7rem;
+
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  width: 100%;
+
+  thead {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  thead,
+  tbody,
+  tr {
+    width: 100%;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--herd-run-all-forbidden-column-width) var(--herd-run-all-result-column-width);
+  }
+
+  th,
+  td {
+    box-sizing: border-box;
+    width: auto;
+  }
+
+  thead th {
+    align-items: center;
+    background: var(--herd-surface-raised);
+    display: flex;
+    font-size: .875rem;
+    justify-content: flex-start;
+    line-height: 1.25rem;
+    min-width: 0;
+    text-align: left;
+  }
+
+  thead th.run-all__forbidden,
+  thead th.run-all__result {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.run-all__table-scroll {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.run-all__test {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.run-all__forbidden,
+.run-all__result {
+  text-align: center;
+}
+
+.run-all__table .run-all__result--pass,
+.run-all__table .run-all__result--fail,
+.run-all__table .run-all__result--not-run {
+  font-weight: 600;
+}
+
+.run-all__table .run-all__result--not-run {
+  color: var(--herd-muted);
+  white-space: nowrap;
+}
+
+.run-all__table .run-all__result--pass {
+  color: var(--herd-success-text);
+}
+
+.run-all__table .run-all__result--fail {
+  color: var(--herd-error-text);
+}
+
+.run-all__forbidden-heading {
+  align-items: center;
+  display: inline-flex;
+  gap: .375rem;
+  justify-content: center;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.run-all__forbidden-tooltip {
+  --ui-tooltip-content-background-color: var(--herd-surface-raised);
+  --ui-tooltip-content-border-color: var(--herd-border-strong);
+  --ui-tooltip-content-box-shadow: var(--herd-shadow-strong);
+  --ui-tooltip-content-color: var(--herd-text);
+
+  flex: 0 0 auto;
+  line-height: 1;
+  white-space: normal;
+}
+
+.run-all__forbidden-checkbox {
+  display: inline-flex;
+}
+
+.run-all__progress {
+  position: relative;
+}
+
+.run-all__progress-segments {
+  border-radius: 2px;
+  display: flex;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.run-all__progress-segment {
+  flex: 0 0 auto;
+}
+
+.run-all__progress-segment--pass {
+  background: var(--herd-success-text);
+}
+
+.run-all__progress-segment--fail {
+  background: var(--herd-error-text);
+}
+
+.run-all__summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  gap: .5rem 2rem;
+  line-height: 1.5rem;
+  margin-top: .75rem;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.run-all__summary-stat--pass {
+  color: var(--herd-success-text);
+}
+
+.run-all__summary-stat--fail {
+  color: var(--herd-error-text);
+}
+
+@media (max-width: 575px) {
+  .run-all__table {
+    --herd-run-all-forbidden-column-width: 6rem;
+  }
+}
