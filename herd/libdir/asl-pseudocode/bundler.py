@@ -601,16 +601,28 @@ def add_cond(cond1: Optional[str], cond2: Optional[str]) -> Optional[str]:
         return cond1 + " or " + cond2
 
 
+FORBIDDEN_FIELD_NAMES = {"OR"}
+
+
 @dataclass(frozen=True)
 class BuiltField:
     name: str
     range: str
     cond: Optional[str] = None
     bitfields: Optional[dict[str, "BuiltField"]] = None
+    type: Optional[str] = None
 
     def to_asl_bitfield(self) -> str:
+        """Returns a representation in ASL of this bitfield."""
+
         bitfields = BuiltField.format_nested_bitfields(self.bitfields, self.cond)
-        return f"{self.range} {self.name}{bitfields},"
+
+        if self.type is not None:
+            bitfields = f": {self.type}"
+
+        name = self.name if self.name not in FORBIDDEN_FIELD_NAMES else f"{self.name}__"
+
+        return f"{self.range} {name}{bitfields},"
 
     def add_cond(self, cond2) -> "BuiltField":
         return dataclasses.replace(self, cond=add_cond(self.cond, cond2))
@@ -783,6 +795,10 @@ class BuiltFields:
     id: str
     fields: dict[str, BuiltField]
     cond: Optional[str] = None
+    name: Optional[str] = None
+
+    def add_fields(self, fields: dict[str, BuiltField]) -> "BuiltFields":
+        return dataclasses.replace(self, fields=self.fields | fields)
 
     def to_asl_bitfield(self) -> str:
         return BuiltField.format_nested_bitfields(self.fields, self.cond)
@@ -791,16 +807,29 @@ class BuiltFields:
         return f"type {type_name} of bits({length}){self.to_asl_bitfield()};"
 
 
-def built_fields_inter(reg_name: str, bfs: list[BuiltFields]) -> BuiltFields:
+def built_fields_inter(
+    reg_name: str, bfs: list[Tuple[str, BuiltFields]], length: int
+) -> BuiltFields:
     assert len(bfs) > 0
 
-    res = bfs[0]
-    for bf in bfs[1:]:
-        res = BuiltFields(
-            "",
-            built_field_join_dicts(reg_name, res.fields, bf.fields),
-            add_cond(res.cond, bf.cond),
-        )
+    _, res = bfs[0]
+    for _, bf in bfs[1:]:
+        new_fields = built_field_join_dicts(reg_name, res.fields, bf.fields)
+        if new_fields is not None:
+            res = BuiltFields(
+                "",
+                new_fields,
+                add_cond(res.cond, bf.cond),
+            )
+
+    all_slice_range = create_range(0, length)
+    res = res.add_fields(
+        {
+            bf.name: BuiltField(bf.name, range=all_slice_range, type=name)
+            for (name, bf) in bfs
+            if bf.name is not None
+        }
+    )
 
     return res
 
@@ -846,7 +875,11 @@ def build_field(reg_name: str, field: Element) -> list[BuiltField]:
     if (array_indexes := field.find("field_array_indexes")) is not None:
         # TODO check that indexes are coherent with msb/lsb?
         res = inline_array_indexes(
-            array_indexes, field_name, bitfields=bitfields, cond=cond
+            array_indexes,
+            field_name,
+            field,
+            bitfields=bitfields,
+            cond=cond,
         )
     else:
         if RE_FIELD_WITH_SLICES_OPT_V1.fullmatch(field_name) is None:
@@ -914,6 +947,7 @@ def range_specifier_to_asl(
 def inline_array_indexes(
     array_indexes: Element,
     field_name: str,
+    field_elt: Element,
     bitfields: Optional[dict[str,]] = None,
     cond: Optional[str] = None,
 ) -> list[BuiltField]:
@@ -960,15 +994,33 @@ def inline_array_indexes(
         )
         return []
 
+    field_msb = field_elt.findtext("field_msb")
+    field_lsb = field_elt.findtext("field_lsb")
+
+    if not RE_FIELD_WITH_SLICES_V1.fullmatch(field_name.replace(to_replace, "0")):
+        encompassing_bitfield = [
+            BuiltField(
+                name=field_name.replace(to_replace, ""),  # Remove array variable
+                range=f"[{field_msb}:{field_lsb}]",
+                cond=cond,
+                bitfields=bitfields,
+            )
+        ]
+    else:
+        encompassing_bitfield = []
+
     return [
-        BuiltField(
-            field_name.replace(to_replace, str(i)),
-            create_range_from_specifier(i),
-            bitfields=bitfields,
-            cond=cond,
-        )
-        for (array_start, array_end) in ranges
-        for i in range(array_start, array_end - 1, -1)
+        *encompassing_bitfield,
+        *(
+            BuiltField(
+                field_name.replace(to_replace, str(i)),
+                create_range_from_specifier(i),
+                bitfields=bitfields,
+                cond=cond,
+            )
+            for (array_start, array_end) in ranges
+            for i in range(array_start, array_end - 1, -1)
+        ),
     ]
 
 
@@ -1025,6 +1077,8 @@ def build_fields(reg_name, fields: Element) -> BuiltFields:
     fields_id = fields.get("id")
     _logger.debug("Processing fields for fieldset %s.", fields_id)
 
+    fields_name = fields.findtext("fields_name")
+
     built_fields: dict[str, Optional[BuiltField]] = dict()
     for field in fields.findall("field"):
         for bf in build_field(reg_name, field):
@@ -1042,7 +1096,7 @@ def build_fields(reg_name, fields: Element) -> BuiltFields:
 
     _logger.debug("Processed fields for fieldset %s.", fields_id)
 
-    return BuiltFields(fields_id, built_fields, cond)
+    return BuiltFields(fields_id, built_fields, cond, name=fields_name)
 
 
 def sanitise_to_asl_name(name: str) -> str:
@@ -1083,6 +1137,25 @@ def build_accessor(accessor: Element) -> str:
     return res
 
 
+def build_named_subfields(
+    type_name: str, length: int, named_built_fields: Iterable[Tuple[str, BuiltFields]]
+) -> str:
+    """Build a BuiltFields using named subfields."""
+    all_slice_range = create_range(0, length)
+
+    content = "\n  ".join(
+        (
+            "",
+            *(
+                f"{all_slice_range} {bf.name}: {type_name},"
+                for (type_name, bf) in named_built_fields
+            ),
+        )
+    )
+
+    return f"type {type_name} of bits({length}) {{{content}\n}};"
+
+
 def build_fieldset(reg_name, type_name: str, fieldset: Element) -> Iterable[str]:
     assert fieldset.tag == "reg_fieldsets"
 
@@ -1095,18 +1168,22 @@ def build_fieldset(reg_name, type_name: str, fieldset: Element) -> Iterable[str]
     if len(built_fields) == 1:
         return [built_fields[0].to_asl_type(type_name, length)]
 
-    # TODO check that all length are equal
+    named_built_fields = [(f"{type_name}_{bf.id}", bf) for bf in built_fields]
+
     _logger.info(
         "Cannot provide a single static definition for type %s. Defaulting to an intersection of fields.",
         type_name,
     )
+    # TODO check that all length are equal
 
-    inter_built_field = built_fields_inter(reg_name, built_fields)
+    length_int = int(length)
+    main_type_str = built_fields_inter(
+        reg_name, named_built_fields, length_int
+    ).to_asl_type(type_name, length)
 
     return [
-        *(bf.to_asl_type(f"{type_name}_{bf.id}", length) for bf in built_fields),
-        "// Conditional fields are not part of ASLv1, and thus we have to use the type without bitfields.\n",
-        inter_built_field.to_asl_type(type_name, length),
+        *(bf.to_asl_type(name, length) for (name, bf) in named_built_fields),
+        main_type_str,
     ]
 
 
@@ -1172,7 +1249,8 @@ def generate_array_accessors(
         ]
 
     variable_names = [
-        variable_prefix + reg_name.replace(to_replace, str(i)) for i in range(reg_min, reg_max + 1)
+        variable_prefix + reg_name.replace(to_replace, str(i))
+        for i in range(reg_min, reg_max + 1)
     ]
 
     getter_case_body = "\n".join(
@@ -1253,7 +1331,10 @@ def build_global_variable_declarations(
             accessor_names = [reg_name]
 
         declarations.extend(
-            (f"var {variable_prefix}{variable_name}: {type_name};" for variable_name in accessor_names)
+            (
+                f"var {variable_prefix}{variable_name}: {type_name};"
+                for variable_name in accessor_names
+            )
         )
         declarations.extend(
             (

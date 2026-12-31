@@ -252,7 +252,7 @@ end;
 var D128:boolean;
 
 func AArch64_GetS1TTWParams
-  (regime:Regime, el:bits(2), ss:SecurityState, va:bits(64))
+  (regime:Regime, ss:SecurityState, va:bits(64))
   => S1TTWParams
 begin
   assert (regime == Regime_EL10);

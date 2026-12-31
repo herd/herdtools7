@@ -26,7 +26,7 @@ SYSREGS_NAME := $(SYSREGS_PREFIX)-$(ARCHITECTURE_RELEASE)
 SYSREGS_OFILE := system_registers.asl
 SYSREGS_TAR_GZ := $(SYSREGS_NAME).tar.gz
 
-FEATURES_NAME := $(FEATURES_PREFIX)-$(ARCHITECTURE_RELEASE)/Features.json
+FEATURES_NAME := Features.json
 FEATURES_OFILE := features.asl
 FEATURES_TAR_GZ := $(FEATURES_PREFIX)-$(ARCHITECTURE_RELEASE).tar.gz
 
@@ -73,11 +73,21 @@ $(TARGETS_NAME):
 
 TO_CLEANUP += notice.html shared_pseudocode.asl shared_pseudocode.asl.log
 
+ASSERTION_PATTERN = size == 0 || va\[55\] == (va + (size - 1))\[55\];
+ASSERTION_REPLACEMENT = IGNORE_TRANSLATE_ADDRESS_ASSERTION || $(ASSERTION_PATTERN) \
+	\/\/ Assertion guarded because herd does not support it and so needs to be able to ignore it.
+
 shared_pseudocode.asl: $(ISA_A64_NAME)
 	@ cp $^/xhtml/notice.html .
 	@ echo "Extracting the shared ASL pseudocode from xml files ..."
 	@ touch $@
 	@ $(BUNDLER_CMD) --make-shared-pseudocode -o $@ --log-file $@.log $^/shared_pseudocode.xml
+	@ # sed on paragraphs
+	@ sed -e '/./{ H; $$!d; } ; x ; s/type BRBINF_EL1_Type of bits(64) {[^}]*};/\/\/ Removed declaration of BRBINF_EL1_Type./' $@ > $@.new
+	@ mv $@.new $@
+	@ # Comment assertion unsupported by herd
+	@ sed -e 's/assert $(ASSERTION_PATTERN)/assert $(ASSERTION_REPLACEMENT)/' $@ > $@.new
+	@ mv $@.new $@
 	@ echo "You can find extraction log at $@.log"
 
 TO_CLEANUP += aarch64-notice.html $(ISA_A64_NAME).log $(ISA_A64_OFILE)
@@ -99,7 +109,8 @@ $(SYSREGS_OFILE): $(SYSREGS_NAME)
 
 TO_CLEANUP += $(FEATURES_OFILE) $(FEATURES_NAME)
 
-EXTRA_FEATURES := FEAT_RASSA_ACR,FEAT_RASSAv2
+# FEAT_GCIE* are used in shared_pseudocode, and are present in release 2026-09 but not in 2026-12
+EXTRA_FEATURES := FEAT_RASSA_ACR,FEAT_RASSAv2,FEAT_GCIE,FEAT_GCIE_LEGACY
 
 $(FEATURES_OFILE): $(FEATURES_NAME)
 	@ echo "Extracting Features type definition from json file $^"
@@ -131,8 +142,7 @@ just-build: a64 a32 regs features
 # edited by hand to include a field that is not supported by `bundler.py`.
 IGNORE_REGS := $\
 		ERRGSR<m>,$\
-		CNTVOFF<n>,$\
-		TRBMPAM_EL1
+		CNTVOFF<n>
 
 # The following registers are the ones for which we get an error of the form
 #   the type {REGISTER_NAME}_TYPE does not have field Foo.
@@ -140,6 +150,7 @@ IGNORE_REGS := $\
 ALLOW_CONDITIONAL_FIELDS_FOR := $\
 		CONTEXTIDR,$\
 		EDVIDSR,$\
+		EDPCSR,$\
 		MPAM0_EL1,$\
 		MPAM1_EL1,$\
 		MPAM2_EL2,$\
@@ -186,17 +197,16 @@ ALLOW_INCLUDED_FIELDS_FOR := $\
 		PAR,$\
 		RGSR_EL1,$\
 		TRBDEVID1,$\
+		TRBMPAM_EL1,$\
 		MPAMIDR_EL1
 
 # The following registers have names that clash with some declarations in
 # shared_pseudocode.asl. We thus instruct `bundler.py` not to build the
 # clashing accessor declarations.
 DO_NOT_GENERATE_VARIABLES_FOR := $\
-		BRBTGT<n>_EL1,$\
-		BRBSRC<n>_EL1,$\
-		BRBINF<n>_EL1,$\
 		ERRIRQCR<m>,$\
 		SVCR
+
 
 TO_CLEANUP += all-registers-notice.html all_system_registers.asl $(SYSREGS_NAME).log
 
@@ -216,7 +226,7 @@ all_system_registers.asl: $(SYSREGS_NAME)
 		--allow-included-fields-for "$(ALLOW_INCLUDED_FIELDS_FOR)" \
 		--do-not-generate-variables-for "$(DO_NOT_GENERATE_VARIABLES_FOR)" \
 		--ignored-regs "$(IGNORE_REGS)" \
-    $^
+		$^
 	@ echo "You can find extraction log at $^.log"
 
 TO_CLEANUP += instructions-notice.html all_instructions.asl $(ISA_A64_NAME).log
@@ -236,7 +246,7 @@ pmu_event_types.asl: shared_pseudocode.asl
 ASLREF := aslref
 
 .PHONY: type-check
-type-check: $(FEATURES_OFILE) all_system_registers.asl all_instructions.asl shared_pseudocode.asl type-checking-implementations.asl pmu_event_types.asl trbmpam_el1.asl
+type-check: $(FEATURES_OFILE) all_system_registers.asl all_instructions.asl shared_pseudocode.asl type-checking-implementations.asl pmu_event_types.asl
 	$(ASLREF) --no-exec --version-eac1 $^
 
 
