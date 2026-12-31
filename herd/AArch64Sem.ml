@@ -2501,7 +2501,7 @@ Arguments:
         let mop_fail_no_wb ac ma _ =
           (* CASP fails, there are no Explicit Write Effects *)
           let read_mem a = do_read_mem_ret sz an aexp ac a ii
-                >>| (add_size a sz
+                >>|| (add_size a sz
                      >>= fun a -> do_read_mem_ret sz an aexp ac a ii) in
           let noact _ _ = M.mk_singleton_es Act.NoAction ii in
           M.aarch64_cas_no (Access.is_physical ac) ma read_rs
@@ -2511,11 +2511,11 @@ Arguments:
           (* CASP fails, there are Explicit Write Effects writing back *)
           (* the value that is already in memory                       *)
           let read_mem a = rmw_amo_read sz rmw ac a ii
-                >>| (add_size a sz
+                >>|| (add_size a sz
                 >>= fun a -> rmw_amo_read sz rmw ac a ii)
           and write_mem a (v1,v2) =
               rmw_amo_write sz rmw ac a v1 ii
-              >>| (add_size a sz >>= fun a2 ->
+              >>|| (add_size a sz >>= fun a2 ->
                   rmw_amo_write sz rmw ac a2 v2 ii)
               >>= fun _ -> M.unitT () in
           M.aarch64_cas_no (Access.is_physical ac) ma read_rs
@@ -2526,11 +2526,11 @@ Arguments:
           let read_rt = read_reg_data_sz sz rt1 ii
                 >>| read_reg_data_sz sz rt2 ii
           and read_mem a = rmw_amo_read sz rmw ac a ii
-                >>| (add_size a sz
+                >>|| (add_size a sz
                 >>= fun a -> rmw_amo_read sz rmw ac a ii)
           and write_mem a (v1,v2) =
               rmw_amo_write sz rmw ac a v1 ii
-              >>| (add_size a sz >>= fun a2 ->
+              >>|| (add_size a sz >>= fun a2 ->
                   rmw_amo_write sz rmw ac a2 v2 ii)
               >>= fun _ -> M.unitT () in
           M.aarch64_cas_ok (Access.is_physical ac) ma read_rs
